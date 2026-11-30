@@ -9,7 +9,7 @@ struct VaultsViewModelTests {
     private func signedIn(with vaults: [FakeMonica.Vault] = FakeMonica.threeVaults) async throws -> VaultsViewModel {
         harness.monica.settings.vaults = vaults
         try await harness.signIn()
-        return VaultsViewModel(repository: harness.vaultRepository)
+        return VaultsViewModel(repository: harness.vaultRepository, avatars: harness.avatarRepository)
     }
 
     private func names(_ state: VaultsUiState) -> [String]? {
@@ -150,7 +150,7 @@ struct VaultsViewModelTests {
         let copy = harness.relaunchedCopy()
         let relaunched = harness.relaunched(copy: copy)
         let repository = VaultRepository(sessionManager: relaunched, offlineCopy: copy, now: { [harness] in harness.clock.now })
-        return (VaultsViewModel(repository: repository), loadedAt)
+        return (VaultsViewModel(repository: repository, avatars: AvatarRepository(sessionManager: relaunched)), loadedAt)
     }
 
     @Test func `offline, the copy is shown and said not up to date since it was loaded`() async throws {
@@ -207,7 +207,7 @@ struct VaultsViewModelTests {
             FakeMonica.Vault(id: "personal", name: "Personal", isDefault: true),
         ]
         harness.monica.settings.vaultListDelay = 0.3
-        let viewModel = VaultsViewModel(repository: harness.vaultRepository)
+        let viewModel = VaultsViewModel(repository: harness.vaultRepository, avatars: harness.avatarRepository)
 
         let load = Task { await viewModel.load() }
         try await Task.sleep(for: .milliseconds(100))
@@ -218,5 +218,95 @@ struct VaultsViewModelTests {
         #expect(names(viewModel.state) == ["Office", "Book club", "Personal"])
         #expect(viewModel.state.staleSince == nil)
         #expect(!viewModel.state.isRefreshing)
+    }
+
+    // MARK: Photos
+
+    private let photo = Data([0x52, 0x49, 0x46, 0x46])
+
+    /// Two vaults sharing a face: Pam (photo), Dwight (no photo), Jim (photo gone since).
+    private var vaultsWithFaces: [FakeMonica.Vault] {
+        let pam = FakeMonica.Face(id: "pam", name: "Pam Beesly", photo: photo)
+        return [
+            FakeMonica.Vault(id: "work", name: "Work", contactCount: 3, faces: [
+                pam,
+                FakeMonica.Face(id: "dwight", name: "Dwight Schrute"),
+                FakeMonica.Face(id: "jim", name: "Jim Halpert", photo: photo, photoGone: true),
+            ]),
+            FakeMonica.Vault(id: "home", name: "Home", contactCount: 1, faces: [pam]),
+        ]
+    }
+
+    private func address(_ vault: String, _ contact: String) throws -> URL {
+        try url("\(harness.monica.base)/api/v1/vaults/\(vault)/contacts/\(contact)/avatar")
+    }
+
+    private var avatarRequests: Int {
+        harness.monica.requests.count { $0.url.path().hasSuffix("/avatar") }
+    }
+
+    @Test func `the faces shown give the addresses of their photos, once each, in order`() async throws {
+        let viewModel = try await signedIn(with: vaultsWithFaces)
+
+        await viewModel.load()
+
+        #expect(try viewModel.state.faceAddresses == [address("work", "pam"), address("work", "jim"), address("home", "pam")])
+    }
+
+    @Test func `no photo is asked before the list shows`() async throws {
+        let viewModel = try await signedIn(with: vaultsWithFaces)
+
+        await viewModel.loadAvatars()
+
+        #expect(viewModel.state.faceAddresses.isEmpty)
+        #expect(avatarRequests == 0)
+    }
+
+    @Test func `loads the photos of the faces shown, leaving out those that are gone`() async throws {
+        let viewModel = try await signedIn(with: vaultsWithFaces)
+        await viewModel.load()
+
+        await viewModel.loadAvatars()
+
+        #expect(try viewModel.state.avatars == [address("work", "pam"): photo, address("home", "pam"): photo])
+        #expect(avatarRequests == 3)
+    }
+
+    @Test func `photos already shown are not asked again`() async throws {
+        let viewModel = try await signedIn(with: vaultsWithFaces)
+        await viewModel.load()
+        await viewModel.loadAvatars()
+
+        await viewModel.load()
+        await viewModel.loadAvatars()
+
+        // Only the photo that is gone is asked again.
+        #expect(avatarRequests == 4)
+        #expect(viewModel.state.avatars.count == 2)
+    }
+
+    @Test func `offline, the copy shows its details with initials and asks no photo`() async throws {
+        let viewModel = try await signedIn(with: [FakeMonica.Vault(
+            id: "work", name: "Work", contactCount: 1, lastVisitedAt: 1_799_990_000,
+            faces: [FakeMonica.Face(id: "pam", name: "Pam Beesly", photo: photo)], upcomingReminderCount: 2
+        )])
+        await viewModel.load()
+        harness.monica.settings.unreachable = true
+        let offline = VaultsViewModel(repository: harness.vaultRepository, avatars: harness.avatarRepository)
+
+        await offline.load()
+        await offline.loadAvatars()
+
+        guard case let .loaded(vaults) = offline.state.content else {
+            Issue.record("The copy is not shown")
+            return
+        }
+        #expect(vaults.first?.faces == [Face(id: "pam", name: "Pam Beesly")])
+        #expect(vaults.first?.lastVisitedAt == Date(timeIntervalSince1970: 1_799_990_000))
+        #expect(vaults.first?.upcomingReminderCount == 2)
+        #expect(offline.state.staleSince != nil)
+        #expect(offline.state.faceAddresses.isEmpty)
+        #expect(offline.state.avatars.isEmpty)
+        #expect(avatarRequests == 0)
     }
 }

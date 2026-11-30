@@ -10,6 +10,8 @@ final class MonicaClient: Sendable {
     struct Response: Sendable {
         let status: Int
         let data: Data
+        /// What the answer says it is (`image/webp`), for answers that are not always JSON.
+        var contentType: String?
     }
 
     /// The instance address (`https://example.com/monica`), without a trailing slash.
@@ -47,11 +49,18 @@ final class MonicaClient: Sendable {
         try await send(method: "POST", url: url, json: body, token: token)
     }
 
-    /// A request to the API: JSON answers, and a JSON body when there is one.
-    func send(method: String, url: URL, json: Data?, token: String?) async throws(AuthError) -> Response {
+    /// A request to the API: JSON answers unless `accept` asks for something else (`image/*`), and
+    /// a JSON body when there is one.
+    func send(
+        method: String,
+        url: URL,
+        json: Data?,
+        token: String?,
+        accept: String = "application/json"
+    ) async throws(AuthError) -> Response {
         var request = URLRequest(url: url)
         request.httpMethod = method
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(accept, forHTTPHeaderField: "Accept")
         if let json {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = json
@@ -103,7 +112,7 @@ final class MonicaClient: Sendable {
         if (300 ..< 400).contains(http.statusCode) {
             throw .moved
         }
-        return Response(status: http.statusCode, data: data)
+        return Response(status: http.statusCode, data: data, contentType: http.value(forHTTPHeaderField: "Content-Type"))
     }
 }
 

@@ -100,12 +100,14 @@ final class VaultRepository {
 
     // MARK: The instance
 
-    /// Every vault of the account, in the order the person arranged them, whatever their number.
+    /// Every vault of the account, in the web's order (last opened first, never opened last, then
+    /// the order the person arranged them), whatever their number. The instance sorts: an instance
+    /// before Monica PR #8062 ignores `sort` and answers in the arranged order.
     func vaults() async throws(ApiError) -> [Vault] {
         var vaults: [Vault] = []
         var page = 1
         while true {
-            let answer: VaultPage = try await get("/api/v1/vaults?page=\(page)&per_page=\(Self.pageSize)")
+            let answer: VaultPage = try await get("/api/v1/vaults?sort=recent&page=\(page)&per_page=\(Self.pageSize)")
             vaults += answer.data.map(\.vault)
             // An empty page also ends it, in case vaults were deleted while loading.
             if answer.data.isEmpty || vaults.count >= answer.meta.total {
@@ -179,7 +181,10 @@ private extension CachedVault {
             details: vault.description,
             colour: vault.colour.rawValue,
             isDefault: vault.isDefault,
-            contactCount: vault.contactCount
+            contactCount: vault.contactCount,
+            lastVisitedAt: vault.lastVisitedAt,
+            faces: vault.faces?.map { CachedFace(id: $0.id, name: $0.name) },
+            upcomingReminderCount: vault.upcomingReminderCount
         )
     }
 
@@ -192,6 +197,9 @@ private extension CachedVault {
         colour = vault.colour.rawValue
         isDefault = vault.isDefault
         contactCount = vault.contactCount
+        lastVisitedAt = vault.lastVisitedAt
+        faces = vault.faces?.map { CachedFace(id: $0.id, name: $0.name) }
+        upcomingReminderCount = vault.upcomingReminderCount
     }
 
     var vault: Vault {
@@ -202,7 +210,11 @@ private extension CachedVault {
             colour: VaultColour(server: colour),
             isDefault: isDefault,
             contactCount: contactCount,
-            updatedAt: serverUpdatedAt
+            updatedAt: serverUpdatedAt,
+            lastVisitedAt: lastVisitedAt,
+            // No photo address is kept: offline, faces show initials and no photo is asked.
+            faces: faces?.map { Face(id: $0.id, name: $0.name) },
+            upcomingReminderCount: upcomingReminderCount
         )
     }
 }

@@ -1102,6 +1102,66 @@
         }
       }
     },
+    "vault_dates_this_month" : {
+      "comment" : "On a vault's card, under a number: the dates awaiting an answer before the month ends, overdue ones included.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates this month"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates ce mois-ci"
+          }
+        }
+      }
+    },
+    "vault_dates_this_month_spoken %lld" : {
+      "comment" : "Read by VoiceOver on a vault's card: the number of dates awaiting an answer before the month ends.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld date this month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dates this month"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld date ce mois-ci"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dates ce mois-ci"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "vault_default" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1136,6 +1196,66 @@
         }
       }
     },
+    "vault_more_faces %lld" : {
+      "comment" : "On a vault's card, after the faces of up to four contacts: how many more contacts the vault holds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld de plus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld de plus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "vault_nobody_yet" : {
+      "comment" : "On a vault's card, in place of the faces of its contacts, when it has none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody in it yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne dedans pour l’instant"
+          }
+        }
+      }
+    },
     "vault_not_found" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1149,6 +1269,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce coffre n’existe plus."
+          }
+        }
+      }
+    },
+    "vault_not_opened" : {
+      "comment" : "On a vault's card, under its name, when the person never opened the vault on the web.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not opened yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore ouvert"
+          }
+        }
+      }
+    },
+    "vault_opened" : {
+      "comment" : "On a vault's card, under its name. %@ is a relative time, already in the person's language: \"3 days ago\", \"yesterday\", \"now\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opened %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvert %@"
           }
         }
       }

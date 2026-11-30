@@ -183,7 +183,7 @@ struct OfflineCopyTests {
         copy.open(owner: owner, now: start)
 
         let reopened = try #require(copy.context)
-        #expect(OfflineSchemaV1.models.count == 3)
+        #expect(OfflineSchema.models.count == 3)
         #expect(try reopened.fetchCount(FetchDescriptor<CachedVault>()) == 0)
         #expect(try reopened.fetchCount(FetchDescriptor<Freshness>()) == 0)
         #expect(try reopened.fetch(FetchDescriptor<CopyInfo>()).map(\.lastContactAt) == [start])

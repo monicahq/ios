@@ -70,6 +70,7 @@ struct Harness {
     let checker: InstanceChecker
     let sessionManager: SessionManager
     let vaultRepository: VaultRepository
+    let avatarRepository: AvatarRepository
     /// The folder of the offline copy, of its own for each test.
     let copyFolder = temporaryCopyFolder()
     /// What `UIApplication.isProtectedDataAvailable` says for the copies this harness makes.
@@ -97,6 +98,7 @@ struct Harness {
             now: { [clock] in clock.now }
         )
         vaultRepository = VaultRepository(sessionManager: sessionManager, offlineCopy: offlineCopy, now: { [clock] in clock.now })
+        avatarRepository = AvatarRepository(sessionManager: sessionManager, now: { [clock] in clock.now })
     }
 
     /// Another session manager on the same Keychain and the same offline copy folder: the app

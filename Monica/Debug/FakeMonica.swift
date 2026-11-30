@@ -26,12 +26,30 @@
             var colour = "#3f5fd0"
             var isDefault = false
             var contactCount = 0
+            /// Unix seconds of the last visit on the web; nil when never opened.
+            var lastVisitedAt: TimeInterval?
+            /// Its newest contacts, up to four, as the instance lists them.
+            var faces: [Face] = []
+            var upcomingReminderCount = 0
+        }
+
+        /// A face of a vault, and the photo the avatar route serves for it.
+        struct Face: Sendable {
+            var id: String
+            var name: String
+            /// The photo's bytes; nil for a contact without a photo (no `avatar_url`).
+            var photo: Data?
+            var contentType = "image/webp"
+            /// The photo route answers 404 although the address was given (photo deleted since).
+            var photoGone = false
         }
 
         enum Answer: Sendable {
             case json(Int, String)
             case failure(URLError.Code)
             case redirect(String)
+            /// Bytes other than JSON, such as a photo.
+            case data(Int, Data, contentType: String)
             /// The answer, given after a while: to see a screen while it waits.
             indirect case delayed(TimeInterval, Answer)
         }
@@ -64,6 +82,9 @@
             var vaultListFailsAfter: Int?
             /// How long the list of vaults takes to answer.
             var vaultListDelay: TimeInterval = 0
+            /// False plays an instance before Monica PR #8062: no visit, faces nor dates, and the
+            /// `sort` parameter ignored.
+            var sendsCardValues = true
         }
 
         /// What the fake holds and counts. Internal for its extensions in other files.
@@ -253,6 +274,8 @@
                 respond(url: url, status: 302, headers: ["Location": location], body: Data())
             case let .json(status, body):
                 respond(url: url, status: status, headers: ["Content-Type": "application/json"], body: Data(body.utf8))
+            case let .data(status, body, contentType):
+                respond(url: url, status: status, headers: ["Content-Type": contentType], body: body)
             case let .delayed(seconds, answer):
                 DispatchQueue.global().asyncAfter(deadline: .now() + seconds) { [self] in
                     respond(url: url, answer: answer)
