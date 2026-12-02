@@ -39,6 +39,10 @@
                     return delay > 0 ? .delayed(delay, answer) : answer
                 case ("POST", ""):
                     return create(request.body, in: &state.settings)
+                case ("GET", _) where route.split(separator: "/").count == 2:
+                    let parts = route.split(separator: "/").map(String.init)
+                    return dashboard(request, vault: parts[0], route: "/" + parts[1], settings: state.settings)
+                        ?? .json(404, #"{"message":"Not found."}"#)
                 case ("GET", _) where route.hasSuffix("/avatar"):
                     return Self.avatar(route: route, settings: state.settings)
                 case ("GET", _):
@@ -88,9 +92,12 @@
         private static func avatar(route: String, settings: Settings) -> Answer {
             let parts = route.split(separator: "/").map(String.init)
             guard parts.count == 4, parts[1] == "contacts",
-                  let vault = settings.vaults.first(where: { $0.id == parts[0] }),
-                  let face = vault.faces.first(where: { $0.id == parts[2] }),
-                  let photo = face.photo, !face.photoGone
+                  let vault = settings.vaults.first(where: { $0.id == parts[0] })
+            else { return .json(404, #"{"message":"Not found."}"#) }
+            if let photo = dashboardPhoto(vault: vault.id, contact: parts[2], settings: settings) {
+                return .data(200, photo, contentType: "image/webp")
+            }
+            guard let face = vault.faces.first(where: { $0.id == parts[2] }), let photo = face.photo, !face.photoGone
             else { return .json(404, #"{"message":"Not found."}"#) }
             return .data(200, photo, contentType: face.contentType)
         }

@@ -79,4 +79,44 @@ struct OfflineMigrationTests {
         let rows = try #require(try reopened.context?.fetch(FetchDescriptor<CachedVault>()))
         #expect(rows.contains { $0.faces == [CachedFace(id: "pam", name: "Pam Beesly")] && $0.upcomingReminderCount == 2 })
     }
+
+    /// Writes a store as version 2 of the app did (vaults with their faces), then lets it go.
+    private func writeVersion2() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let schema = Schema(versionedSchema: OfflineSchemaV2.self)
+        let container = try ModelContainer(
+            for: schema,
+            configurations: ModelConfiguration(schema: schema, url: folder.appending(path: OfflineCopy.storeName))
+        )
+        let context = ModelContext(container)
+        context.insert(OfflineSchemaV1.CopyInfo(owner: owner, lastContactAt: start))
+        context.insert(OfflineSchemaV1.Freshness(kind: "vaults", updatedAt: start))
+        context.insert(OfflineSchemaV2.CachedVault(
+            serverID: "personal",
+            syncedAt: start,
+            position: 0,
+            name: "Personal",
+            details: nil,
+            colour: "#3f5fd0",
+            isDefault: true,
+            contactCount: 6,
+            faces: [OfflineSchemaV2.CachedFace(id: "pam", name: "Pam Beesly")],
+            upcomingReminderCount: 2
+        ))
+        try context.save()
+    }
+
+    @Test func `a copy of version 2 opens with its vaults intact and no dashboard yet`() throws {
+        try writeVersion2()
+        let copy = OfflineCopy(directory: folder, isProtectedDataAvailable: { true })
+
+        copy.open(owner: owner, now: start.addingTimeInterval(60))
+
+        let context = try #require(copy.context)
+        let rows = try context.fetch(FetchDescriptor<CachedVault>())
+        #expect(rows.map(\.name) == ["Personal"])
+        #expect(rows.first?.faces == [CachedFace(id: "pam", name: "Pam Beesly")])
+        #expect(rows.first?.upcomingReminderCount == 2)
+        #expect(try context.fetchCount(FetchDescriptor<CachedDashboardSection>()) == 0)
+    }
 }

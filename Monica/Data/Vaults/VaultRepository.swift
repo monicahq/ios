@@ -133,12 +133,12 @@ final class VaultRepository {
     /// Creates a vault and returns it as the instance recorded it.
     func create(_ vault: NewVault) async throws(ApiError) -> Vault {
         let response = try await send("POST", "/api/v1/vaults", json: vault.json())
-        let answer: OneVault = try decode(response)
+        let answer: OneVault = try response.decoded()
         return answer.data.vault
     }
 
     private func get<Value: Decodable>(_ path: String) async throws(ApiError) -> Value {
-        try await decode(send("GET", path, json: nil))
+        try await send("GET", path, json: nil).decoded()
     }
 
     private func send(_ method: String, _ path: String, json: Data?) async throws(ApiError) -> MonicaClient.Response {
@@ -146,26 +146,6 @@ final class VaultRepository {
             return try await sessionManager.authorized(method, path, json: json)
         } catch {
             throw ApiError(error)
-        }
-    }
-
-    /// Turns an answer into a value or the error its status stands for.
-    private func decode<Value: Decodable>(_ response: MonicaClient.Response) throws(ApiError) -> Value {
-        switch response.status {
-        case 200 ..< 300:
-            guard let value = try? JSONDecoder().decode(Value.self, from: response.data) else {
-                throw .failed(.unexpectedAnswer)
-            }
-            return value
-        case 403:
-            throw .failed(.notAllowed)
-        case 404:
-            throw .notFound
-        case 422:
-            guard let refusal = Refusal(json: response.data) else { throw .failed(.unexpectedAnswer) }
-            throw .invalid(refusal)
-        default:
-            throw .failed(.unexpectedAnswer)
         }
     }
 }

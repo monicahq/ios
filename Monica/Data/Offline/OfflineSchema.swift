@@ -5,7 +5,8 @@ import SwiftData
 /// erases its own (constitution, principle VIII). A store has shipped, so a change to a model adds
 /// a new schema version (the latest is `OfflineSchema`) and a stage to `OfflineMigrationPlan`;
 /// earlier versions stay here unchanged, for the migration to read stores written with them.
-/// See `specs/004-offline-reading/data-model.md` and `specs/005-vaults-list-details/data-model.md`.
+/// See `specs/004-offline-reading/data-model.md`, `specs/005-vaults-list-details/data-model.md` and
+/// `specs/006-vault-dashboard/data-model.md`.
 ///
 /// Version 1: the list of vaults (`specs/004-offline-reading`). Frozen.
 enum OfflineSchemaV1: VersionedSchema {
@@ -173,20 +174,70 @@ enum OfflineSchemaV2: VersionedSchema {
     }
 }
 
+/// Version 3: the dashboard of each vault, one row per section (`specs/006-vault-dashboard`). The
+/// models of version 2 are unchanged.
+enum OfflineSchemaV3: VersionedSchema {
+    static var versionIdentifier: Schema.Version {
+        Schema.Version(3, 0, 0)
+    }
+
+    static var models: [any PersistentModel.Type] {
+        [OfflineSchemaV1.CopyInfo.self, OfflineSchemaV1.Freshness.self, OfflineSchemaV2.CachedVault.self, CachedDashboardSection.self]
+    }
+
+    /// One section of one vault's dashboard as the instance last answered it, with the five sync
+    /// fields every record carries. Its rows are server-computed (the three latest, the next seven
+    /// days) and never edited here, so they are kept as JSON rather than as records of their own
+    /// (`specs/006-vault-dashboard/research.md`, R4).
+    @Model
+    final class CachedDashboardSection {
+        @Attribute(.unique) var localID: UUID
+        /// Always nil: a section has no id on the instance.
+        var serverID: String?
+        var syncState: SyncState
+        /// Always nil: the instance gives a section no modification time.
+        var serverUpdatedAt: Date?
+        /// When the instance answered it: the section's "Last updated".
+        var syncedAt: Date
+        var vaultID: String
+        /// A `DashboardSectionKind`.
+        var kind: String
+        var count: Int
+        /// The section's `DashboardEntries`, as JSON.
+        var entries: Data
+
+        init(vaultID: String, kind: String, count: Int, entries: Data, syncedAt: Date) {
+            localID = UUID()
+            serverID = nil
+            syncState = .synced
+            serverUpdatedAt = nil
+            self.syncedAt = syncedAt
+            self.vaultID = vaultID
+            self.kind = kind
+            self.count = count
+            self.entries = entries
+        }
+    }
+}
+
 /// The current version of the offline copy.
-typealias OfflineSchema = OfflineSchemaV2
+typealias OfflineSchema = OfflineSchemaV3
 typealias CopyInfo = OfflineSchemaV1.CopyInfo
 typealias Freshness = OfflineSchemaV1.Freshness
 typealias CachedVault = OfflineSchemaV2.CachedVault
 typealias CachedFace = OfflineSchemaV2.CachedFace
+typealias CachedDashboardSection = OfflineSchemaV3.CachedDashboardSection
 
 /// How a store of an older schema becomes the current one.
 enum OfflineMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [OfflineSchemaV1.self, OfflineSchemaV2.self]
+        [OfflineSchemaV1.self, OfflineSchemaV2.self, OfflineSchemaV3.self]
     }
 
     static var stages: [MigrationStage] {
-        [.lightweight(fromVersion: OfflineSchemaV1.self, toVersion: OfflineSchemaV2.self)]
+        [
+            .lightweight(fromVersion: OfflineSchemaV1.self, toVersion: OfflineSchemaV2.self),
+            .lightweight(fromVersion: OfflineSchemaV2.self, toVersion: OfflineSchemaV3.self),
+        ]
     }
 }

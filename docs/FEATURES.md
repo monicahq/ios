@@ -20,3 +20,12 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Vaults: An empty vault says "Nobody in it yet".
 * Vaults: Each card counts the dates this month, overdue ones included.
 * Vaults: Without a connection, cards keep their details and show initials instead of photos, which are never kept on the phone.
+* Vault: Opening a vault now shows its dashboard, as on the web, under a floating bar with your initials, the vault menu and search.
+* Vault: The Timeline section shows the three latest life events, with when they happened and who was there.
+* Vault: The Needs your attention section shows the next reminder dates, overdue ones first and marked.
+* Vault: The Favourite people section shows your favourites with their photo or initials.
+* Vault: The Recently viewed section shows the people you opened last, and is hidden on an instance too old to list them.
+* Vault: Each section folds and unfolds, says when it is empty, and can be tried again on its own when it fails.
+* Vault: The vault menu switches to another vault or goes back to all your vaults.
+* Vault: The tab bar shows Dashboard, People, Things and Knowledge, with only Dashboard available for now.
+* Vault: Without a connection, the dashboard stays readable from the copy on the phone, with "Not up to date".

@@ -38,3 +38,26 @@ struct Refusal: Equatable {
         let errors: [String: [String]]?
     }
 }
+
+extension MonicaClient.Response {
+    /// The value this answer holds, or the error its status stands for, as every repository reads
+    /// an answer of the API.
+    func decoded<Value: Decodable>() throws(ApiError) -> Value {
+        switch status {
+        case 200 ..< 300:
+            guard let value = try? JSONDecoder().decode(Value.self, from: data) else {
+                throw .failed(.unexpectedAnswer)
+            }
+            return value
+        case 403:
+            throw .failed(.notAllowed)
+        case 404:
+            throw .notFound
+        case 422:
+            guard let refusal = Refusal(json: data) else { throw .failed(.unexpectedAnswer) }
+            throw .invalid(refusal)
+        default:
+            throw .failed(.unexpectedAnswer)
+        }
+    }
+}

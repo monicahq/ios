@@ -62,3 +62,14 @@ struct TextButtonStyle: ButtonStyle {
             .contentShape(Capsule())
     }
 }
+
+/// A control drawing its own look (a floating circle, a tab), dimmed while it cannot be used, so it
+/// does not look like it works.
+struct FloatingButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.45)
+    }
+}

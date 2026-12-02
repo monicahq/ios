@@ -85,6 +85,12 @@
             /// False plays an instance before Monica PR #8062: no visit, faces nor dates, and the
             /// `sort` parameter ignored.
             var sendsCardValues = true
+            /// The dashboard of each vault, by vault id; a vault without one has an empty dashboard.
+            var dashboards: [String: Dashboard] = [:]
+            /// Plays an instance before Monica PR #8114: `sort=last-viewed` answers 422.
+            var refusesLastViewed = false
+            /// Dashboard routes that fail as if the network dropped.
+            var failingDashboardRoutes: Set<DashboardRoute> = []
         }
 
         /// What the fake holds and counts. Internal for its extensions in other files.

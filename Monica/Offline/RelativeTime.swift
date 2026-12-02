@@ -22,3 +22,43 @@ func localizedBundle(for locale: Locale) -> Bundle {
     }
     return .main
 }
+
+/// How far `day` is from `today`, in days, weeks, months or years, in the person's language:
+/// "Today", "Yesterday", "In 8 days", "3 days ago", "2 weeks ago". Days are counted as calendar
+/// days, so a day is never "23 hours ago". Written to stand alone, as on a row of the dashboard.
+func relativeDay(_ day: Day, today: Day, locale: Locale) -> String {
+    let days = today.days(to: day)
+    let formatter = RelativeDateTimeFormatter()
+    formatter.locale = locale
+    formatter.unitsStyle = .full
+    formatter.dateTimeStyle = .named
+    formatter.formattingContext = .beginningOfSentence
+    // What is coming is said in days for a month, as reminders count down; what is past rounds to
+    // weeks after a week, as the web's timeline does.
+    let components = switch abs(days) {
+    case ..<7: DateComponents(day: days)
+    case ..<30 where days > 0: DateComponents(day: days)
+    case ..<30: DateComponents(weekOfMonth: days / 7)
+    case ..<365: DateComponents(month: days / 30)
+    default: DateComponents(year: days / 365)
+    }
+    return formatter.localizedString(from: components)
+}
+
+/// When a life event happened, as precisely as it is known: relative for a day, "March 2024" for a
+/// month, the year for a year or a decade, nothing when unknown.
+func lifeEventWhen(_ day: Day, precision: DatePrecision, today: Day, locale: Locale) -> String {
+    guard let date = day.date else { return "" }
+    var style = Date.FormatStyle(locale: locale, calendar: Day.calendar, timeZone: Day.calendar.timeZone)
+    switch precision {
+    case .day:
+        return relativeDay(day, today: today, locale: locale)
+    case .month:
+        style = style.month(.wide).year()
+        return date.formatted(style)
+    case .year, .decade:
+        return date.formatted(style.year())
+    case .unknown:
+        return ""
+    }
+}
