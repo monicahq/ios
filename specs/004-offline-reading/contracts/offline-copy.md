@@ -34,10 +34,13 @@ func save()                                // repositories; a failure is swallow
 
 1. Add its `@Model` with the five sync fields ([data-model.md](../data-model.md)) to the current
    `VersionedSchema` (a new version and a migration stage once the app has shipped a store; the
-   copy is at version 2 since `specs/005-vaults-list-details`, which added vault card values with
-   a lightweight stage and a test opening a version 1 store).
+   copy is at version 3 since `specs/006-vault-dashboard`, which added `CachedDashboardSection` with
+   a lightweight stage and a test opening a version 2 store; version 2 came with
+   `specs/005-vaults-list-details` and its vault card values).
 2. In its repository: a `cachedX() -> Cached<…>?` read; after each successful API answer, apply
    `reconcile` to its rows, set its `Freshness` row for a list, and `save()`. On 404, delete the row.
+   A read-only digest the instance computes, never edited on the phone (a dashboard section), may
+   instead be kept whole as one row replaced by each answer, still with the five sync fields.
 3. In its view model: show the copy at once; on a failed answer with a copy shown, set `staleSince`
    instead of an error.
 4. In its screen: keep `StaleNoticeView(since: state.staleSince)` under the title, outside any

@@ -41,3 +41,63 @@ struct RelativeTimeTests {
             .localizedString(forKey: "stale_notice_gone", value: nil, table: nil) == "Up to date.")
     }
 }
+
+struct RelativeDayTests {
+    struct Case: Sendable {
+        let language: String
+        let days: Int
+        let text: String
+    }
+
+    private let today = Day(year: 2026, month: 12, day: 2)
+
+    private func day(_ offset: Int) -> Day {
+        Day(today.date?.addingTimeInterval(TimeInterval(offset) * 86400) ?? .now, calendar: Day.calendar)
+    }
+
+    @Test(arguments: [
+        Case(language: "en", days: 0, text: "Today"),
+        Case(language: "en", days: -1, text: "Yesterday"),
+        Case(language: "en", days: 1, text: "Tomorrow"),
+        Case(language: "en", days: 8, text: "In 8 days"),
+        Case(language: "en", days: 45, text: "Next month"),
+        Case(language: "en", days: 4, text: "In 4 days"),
+        Case(language: "en", days: -3, text: "3 days ago"),
+        Case(language: "en", days: -14, text: "2 weeks ago"),
+        Case(language: "en", days: -62, text: "2 months ago"),
+        Case(language: "en", days: -800, text: "2 years ago"),
+        Case(language: "fr", days: 0, text: "Aujourd’hui"),
+        Case(language: "fr", days: -1, text: "Hier"),
+        Case(language: "fr", days: -3, text: "Il y a 3 jours"),
+        Case(language: "fr", days: 4, text: "Dans 4 jours"),
+    ])
+    func `says how far a day is, in the person's language`(example: Case) {
+        #expect(relativeDay(day(example.days), today: today, locale: Locale(identifier: example.language)) == example.text)
+    }
+
+    @Test func `counts calendar days, whatever the hour`() {
+        let yesterdayLate = Day(year: 2026, month: 12, day: 1)
+
+        #expect(relativeDay(yesterdayLate, today: today, locale: Locale(identifier: "en")) == "Yesterday")
+    }
+
+    @Test func `a life event known to the day is relative`() {
+        #expect(lifeEventWhen(day(-3), precision: .day, today: today, locale: Locale(identifier: "en")) == "3 days ago")
+    }
+
+    @Test(arguments: [("en", "March 2024"), ("fr", "mars 2024")])
+    func `a life event known to the month shows the month and year`(language: String, text: String) {
+        let march = Day(year: 2024, month: 3, day: 1)
+
+        #expect(lifeEventWhen(march, precision: .month, today: today, locale: Locale(identifier: language)) == text)
+    }
+
+    @Test func `a life event known to the year or decade shows the year, and unknown shows nothing`() {
+        let day = Day(year: 1990, month: 1, day: 1)
+        let english = Locale(identifier: "en")
+
+        #expect(lifeEventWhen(day, precision: .year, today: today, locale: english) == "1990")
+        #expect(lifeEventWhen(day, precision: .decade, today: today, locale: english) == "1990")
+        #expect(lifeEventWhen(day, precision: .unknown, today: today, locale: english) == "")
+    }
+}

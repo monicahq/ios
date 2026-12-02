@@ -9,7 +9,7 @@ struct VaultDestination: Hashable {
 struct VaultsRoute: View {
     @State var viewModel: VaultsViewModel
     @State var account: AccountViewModel
-    let makeVault: (String) -> VaultViewModel
+    let makeDashboard: (String) -> DashboardViewModel
     let makeNewVault: (_ offersDefault: Bool) -> NewVaultViewModel
 
     @State private var path: [VaultDestination] = []
@@ -36,7 +36,20 @@ struct VaultsRoute: View {
             // stopped when the list goes. Pull to refresh does not wait for them.
             .task(id: viewModel.state.faceAddresses) { await viewModel.loadAvatars() }
             .navigationDestination(for: VaultDestination.self) { destination in
-                VaultRoute(viewModel: makeVault(destination.id), onBackToList: { path.removeAll() })
+                DashboardRoute(
+                    viewModel: makeDashboard(destination.id),
+                    initials: account.state.initials,
+                    accountName: account.state.name,
+                    onAccount: { isShowingAccount = true },
+                    // Another vault takes this one's place, so Back still leads to the list.
+                    onSwitchVault: { id in
+                        guard id != destination.id else { return }
+                        path = [VaultDestination(id: id)]
+                    },
+                    onAllVaults: { path.removeAll() }
+                )
+                // A new view model for each vault shown.
+                .id(destination.id)
             }
         }
         .sheet(isPresented: Binding(get: { newVault != nil }, set: {

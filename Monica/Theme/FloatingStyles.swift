@@ -60,3 +60,27 @@ private struct FloatingCapsuleButtonStyle: ButtonStyle {
             .contentShape(Capsule())
     }
 }
+
+extension View {
+    /// A capsule floating over the content (the vault menu, the tab bar), with the looks of
+    /// `floatingCircle()`.
+    func floatingCapsule() -> some View {
+        modifier(FloatingCapsule())
+    }
+}
+
+private struct FloatingCapsule: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        if reduceTransparency {
+            content
+                .background(Color.groupedCard, in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.hairlineStrong, lineWidth: 1))
+        } else if #available(iOS 26.0, *) {
+            content.glassEffect(.regular.interactive(), in: .capsule)
+        } else {
+            content.background(.regularMaterial, in: Capsule())
+        }
+    }
+}

@@ -141,7 +141,7 @@ rules are in `specs/004-offline-reading/contracts/offline-copy.md`; in short:
 - `Data/Offline/OfflineCopy` is one SwiftData store (`Application Support/OfflineCopy/`), protected
   by Data Protection until the first unlock after a restart and excluded from backups. Its models
   are all in `Data/Offline/OfflineSchema.swift`, so erasing the folder erases every kind of data at
-  once. The store has shipped: a change to a model adds a schema version (`OfflineSchemaV2` today,
+  once. The store has shipped: a change to a model adds a schema version (`OfflineSchemaV3` today,
   aliased `OfflineSchema`) and a stage to `OfflineMigrationPlan` (a lightweight one when it only adds
   optional properties), keeps the earlier versions unchanged, and is covered by a test opening a
   store written with the version before (`OfflineMigrationTests`).
@@ -152,6 +152,9 @@ rules are in `specs/004-offline-reading/contracts/offline-copy.md`; in short:
   never open nor erase it.
 - Repositories write only what the instance answered, right after a successful answer, and offer a
   `cachedX()` read returning `Cached<Value>` (the value and when it was answered).
+  `Data/Dashboard/DashboardRepository` keeps each section of a vault's dashboard as one
+  `CachedDashboardSection` row (its rows as JSON), replaced by each answer: the instance computes
+  these lists, and the phone never edits them.
 - Every record carries five sync fields (`localID`, `serverID`, `syncState`, `serverUpdatedAt`,
   `syncedAt`) and every refresh goes through `reconcile`, which never touches a record with a
   change waiting: offline writing can come later without changing a record's identity.
@@ -171,7 +174,8 @@ initials. `Data/Contacts/AvatarRepository` fetches a photo through
 signed-in instance's (and refuses any other before asking), and keeps it in memory for an hour, two
 hundred at most, emptied when the session changes. A view model asks for the photos of what it shows
 with `.task(id:)`, apart from its load, and holds them in its state by address; the view decodes
-them, and draws initials when there is none.
+them, and draws initials when there is none. `Contacts/FaceView` draws one face, photo or
+initials, for every screen that shows people.
 
 ## The signed-in app
 
