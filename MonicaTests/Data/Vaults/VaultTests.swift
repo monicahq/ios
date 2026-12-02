@@ -45,6 +45,53 @@ struct VaultTests {
         #expect(vault.initial == "É")
     }
 
+    // MARK: Card values (Monica PR #8062)
+
+    @Test func `decodes when it was opened, its faces and its dates`() throws {
+        let json = Data("""
+        {"id":"9d4f","attributes":{"name":"Personal","description":null,"colour":"#3f5fd0","is_default":false,\
+        "contact_count":6,"last_visited_at":1764240000,"upcoming_reminder_count":2,"faces":[\
+        {"id":"c1","name":"Pam Beesly","avatar_url":"https://monica.test/api/v1/vaults/9d4f/contacts/c1/avatar"},\
+        {"id":"c2","name":"Dwight Schrute","avatar_url":null},\
+        {"id":"c3","name":"Jim Halpert","avatar_url":"not an address"}]}}
+        """.utf8)
+
+        let vault = try JSONDecoder().decode(VaultResource.self, from: json).vault
+
+        #expect(vault.lastVisitedAt == Date(timeIntervalSince1970: 1_764_240_000))
+        #expect(vault.upcomingReminderCount == 2)
+        #expect(try vault.faces == [
+            Face(id: "c1", name: "Pam Beesly", avatarURL: url("https://monica.test/api/v1/vaults/9d4f/contacts/c1/avatar")),
+            Face(id: "c2", name: "Dwight Schrute", avatarURL: nil),
+            Face(id: "c3", name: "Jim Halpert", avatarURL: nil),
+        ])
+    }
+
+    @Test func `a vault never opened and empty says so`() throws {
+        let json = Data("""
+        {"id":"1","attributes":{"name":"A","description":null,"colour":"#3f5fd0","is_default":false,\
+        "contact_count":0,"last_visited_at":null,"upcoming_reminder_count":0,"faces":[]}}
+        """.utf8)
+
+        let vault = try JSONDecoder().decode(VaultResource.self, from: json).vault
+
+        #expect(vault.lastVisitedAt == nil)
+        #expect(vault.faces == [])
+        #expect(vault.upcomingReminderCount == 0)
+    }
+
+    @Test func `an older instance says nothing of the card values`() throws {
+        let json = Data("""
+        {"id":"1","attributes":{"name":"A","description":null,"colour":"#3f5fd0","is_default":false,"contact_count":3}}
+        """.utf8)
+
+        let vault = try JSONDecoder().decode(VaultResource.self, from: json).vault
+
+        #expect(vault.lastVisitedAt == nil)
+        #expect(vault.faces == nil)
+        #expect(vault.upcomingReminderCount == nil)
+    }
+
     // MARK: Colours
 
     @Test func `colours are read whatever their case`() {

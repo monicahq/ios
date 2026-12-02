@@ -1,0 +1,82 @@
+import Foundation
+@testable import Monica
+import SwiftData
+import Testing
+
+/// A copy kept by an earlier version of the app opens in this one, without loss.
+@MainActor
+struct OfflineMigrationTests {
+    private let folder = temporaryCopyFolder()
+    private let owner = UUID()
+    private let start = Date(timeIntervalSince1970: 1_800_000_000)
+
+    /// Writes a store as version 1 of the app did, then lets it go.
+    private func writeVersion1() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let schema = Schema(versionedSchema: OfflineSchemaV1.self)
+        let container = try ModelContainer(
+            for: schema,
+            configurations: ModelConfiguration(schema: schema, url: folder.appending(path: OfflineCopy.storeName))
+        )
+        let context = ModelContext(container)
+        context.insert(OfflineSchemaV1.CopyInfo(owner: owner, lastContactAt: start))
+        context.insert(OfflineSchemaV1.Freshness(kind: "vaults", updatedAt: start))
+        for (position, name) in ["Personal", "Work"].enumerated() {
+            context.insert(OfflineSchemaV1.CachedVault(
+                serverID: name.lowercased(),
+                syncedAt: start,
+                position: position,
+                name: name,
+                details: nil,
+                colour: "#3f5fd0",
+                isDefault: position == 0,
+                contactCount: 6
+            ))
+        }
+        try context.save()
+    }
+
+    @Test func `a copy of version 1 opens with its vaults, without the details it did not keep`() throws {
+        try writeVersion1()
+        let copy = OfflineCopy(directory: folder, isProtectedDataAvailable: { true })
+
+        copy.open(owner: owner, now: start.addingTimeInterval(60))
+
+        let context = try #require(copy.context)
+        let rows = try context.fetch(FetchDescriptor<CachedVault>(sortBy: [SortDescriptor(\.position)]))
+        #expect(rows.map(\.name) == ["Personal", "Work"])
+        #expect(rows.map(\.contactCount) == [6, 6])
+        #expect(rows.allSatisfy { $0.lastVisitedAt == nil && $0.faces == nil && $0.upcomingReminderCount == nil })
+        #expect(try context.fetchCount(FetchDescriptor<Freshness>()) == 1)
+    }
+
+    @Test func `a vault of version 1 reads back as the card from before`() throws {
+        try writeVersion1()
+        let harness = Harness()
+        let copy = OfflineCopy(directory: folder, isProtectedDataAvailable: { true })
+        copy.open(owner: owner, now: start.addingTimeInterval(60))
+        let repository = VaultRepository(sessionManager: harness.sessionManager, offlineCopy: copy)
+
+        let cached = try #require(repository.cachedVaults())
+
+        #expect(cached.value.map(\.name) == ["Personal", "Work"])
+        #expect(cached.value.allSatisfy { $0.faces == nil && $0.lastVisitedAt == nil && $0.upcomingReminderCount == nil })
+        #expect(cached.updatedAt == start)
+    }
+
+    @Test func `the new details are kept once the copy is of version 2`() throws {
+        try writeVersion1()
+        let copy = OfflineCopy(directory: folder, isProtectedDataAvailable: { true })
+        copy.open(owner: owner, now: start.addingTimeInterval(60))
+        let row = try #require(try copy.context?.fetch(FetchDescriptor<CachedVault>()).first)
+
+        row.faces = [CachedFace(id: "pam", name: "Pam Beesly")]
+        row.upcomingReminderCount = 2
+        copy.save()
+        let reopened = OfflineCopy(directory: folder, isProtectedDataAvailable: { true })
+        reopened.open(owner: owner, now: start.addingTimeInterval(120))
+
+        let rows = try #require(try reopened.context?.fetch(FetchDescriptor<CachedVault>()))
+        #expect(rows.contains { $0.faces == [CachedFace(id: "pam", name: "Pam Beesly")] && $0.upcomingReminderCount == 2 })
+    }
+}

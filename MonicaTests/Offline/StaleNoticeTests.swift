@@ -15,7 +15,8 @@ struct StaleNoticeTests {
         Case(language: "en", age: 3 * 3600, text: "Not up to date. Last updated 3 hours ago."),
         Case(language: "fr", age: 3 * 3600, text: "Pas à jour. Mis à jour il y a 3 heures."),
         Case(language: "en", age: 60, text: "Not up to date. Last updated 1 minute ago."),
-        Case(language: "fr", age: 2 * 24 * 3600, text: "Pas à jour. Mis à jour il y a 2 jours."),
+        Case(language: "fr", age: 2 * 24 * 3600, text: "Pas à jour. Mis à jour avant-hier."),
+        Case(language: "fr", age: 3 * 24 * 3600, text: "Pas à jour. Mis à jour il y a 3 jours."),
     ])
     func `says since when, in the person's language`(example: Case) {
         let shown = staleNoticeText(since: now.addingTimeInterval(-example.age), now: now, locale: Locale(identifier: example.language))

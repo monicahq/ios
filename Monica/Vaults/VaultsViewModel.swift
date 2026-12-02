@@ -9,9 +9,11 @@ import Observation
 final class VaultsViewModel {
     private(set) var state = VaultsUiState()
     private let repository: VaultRepository
+    private let avatars: AvatarRepository
 
-    init(repository: VaultRepository) {
+    init(repository: VaultRepository, avatars: AvatarRepository) {
         self.repository = repository
+        self.avatars = avatars
     }
 
     /// Loads the list. With nothing shown yet, the copy kept on the phone shows at once, or else
@@ -49,6 +51,25 @@ final class VaultsViewModel {
                 state.staleSince = copyDate
             } else {
                 state.content = .failed(shown)
+            }
+        }
+    }
+
+    /// Loads the photos of the faces shown that are not loaded yet, all at once, each shown as it
+    /// arrives. A photo that cannot be loaded leaves the face's initials. Run apart from `load()`,
+    /// so a reload does not wait for photos.
+    func loadAvatars() async {
+        let missing = state.faceAddresses.filter { state.avatars[$0] == nil }
+        guard !missing.isEmpty else { return }
+        let avatars = avatars
+        await withTaskGroup(of: (URL, Data?).self) { group in
+            for address in missing {
+                group.addTask { await (address, avatars.avatar(at: address)) }
+            }
+            for await loaded in group {
+                if let data = loaded.1 {
+                    state.avatars[loaded.0] = data
+                }
             }
         }
     }

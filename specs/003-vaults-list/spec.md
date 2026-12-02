@@ -252,7 +252,8 @@ readable on their tinted squares.
   (when there is one) and a way back; it is a placeholder for the later vault feature.
 - **FR-011**: The card data that the API does not provide today (last opened, contact faces, open
   tasks, dates this month) MUST NOT be shown or invented. Adding them requires the Monica API to
-  expose them first.
+  expose them first. *(Done since: Monica PR #8062 exposes them, and
+  `specs/005-vaults-list-details` shows all but open tasks.)*
 
 **Creating a vault**
 
@@ -335,7 +336,8 @@ readable on their tinted squares.
 ## Assumptions
 
 - The order is the account's arranged order, as answered by the API. The web list orders by last
-  visit, but the API does not expose visits; this changes when it does.
+  visit, but the API does not expose visits; this changes when it does. *(Changed by
+  `specs/005-vaults-list-details`: the list now asks for the web order, `sort=recent`.)*
 - The screen title is "All your vaults", as in the design (the web says "Your vaults"), in every
   state. French follows the web's "coffre" vocabulary ("Tous vos coffres").
 - The empty state's heading reuses the web's "No vault yet" (already translated as "Aucun coffre

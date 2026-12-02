@@ -33,7 +33,9 @@ func save()                                // repositories; a failure is swallow
 ## What a feature does to read offline
 
 1. Add its `@Model` with the five sync fields ([data-model.md](../data-model.md)) to the current
-   `VersionedSchema` (a new version and a migration stage once the app has shipped a store).
+   `VersionedSchema` (a new version and a migration stage once the app has shipped a store; the
+   copy is at version 2 since `specs/005-vaults-list-details`, which added vault card values with
+   a lightweight stage and a test opening a version 1 store).
 2. In its repository: a `cachedX() -> Cached<…>?` read; after each successful API answer, apply
    `reconcile` to its rows, set its `Freshness` row for a list, and `save()`. On 404, delete the row.
 3. In its view model: show the copy at once; on a failed answer with a copy shown, set `staleSince`
@@ -48,6 +50,8 @@ func save()                                // repositories; a failure is swallow
 - Write to the copy anything the instance did not answer (until offline writing is specified, with
   the `PendingChange` queue and the API's idempotency key and precondition).
 - Keep instance data on the phone anywhere else (`UserDefaults`, files, Keychain, logs).
+- Keep a contact's photo, or its address, in the copy: photos live in memory only
+  (`AvatarRepository`, `specs/005-vaults-list-details`), and offline faces show initials.
 - Open, erase or move the store itself.
 
 ## Strings (English / French)

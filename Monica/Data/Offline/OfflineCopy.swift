@@ -103,11 +103,11 @@ final class OfflineCopy {
             values.isExcludedFromBackup = true
             try folder.setResourceValues(values)
             let configuration = ModelConfiguration(
-                schema: Schema(versionedSchema: OfflineSchemaV1.self),
+                schema: Schema(versionedSchema: OfflineSchema.self),
                 url: directory.appending(path: Self.storeName)
             )
             let container = try ModelContainer(
-                for: Schema(versionedSchema: OfflineSchemaV1.self),
+                for: Schema(versionedSchema: OfflineSchema.self),
                 migrationPlan: OfflineMigrationPlan.self,
                 configurations: configuration
             )

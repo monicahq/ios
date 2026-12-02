@@ -32,6 +32,9 @@ struct VaultsRoute: View {
             // Each time the list appears, also when coming back from a vault: the instance is the
             // source of truth, and a vault may have changed meanwhile.
             .task { await viewModel.load() }
+            // The photos of the faces shown, once they show: again when the list changes them,
+            // stopped when the list goes. Pull to refresh does not wait for them.
+            .task(id: viewModel.state.faceAddresses) { await viewModel.loadAvatars() }
             .navigationDestination(for: VaultDestination.self) { destination in
                 VaultRoute(viewModel: makeVault(destination.id), onBackToList: { path.removeAll() })
             }
@@ -88,6 +91,8 @@ struct VaultsScreen: View {
     let onTryAgain: () -> Void
     let onDismissRefreshMessage: () -> Void
     let onAccount: () -> Void
+    /// What the opened lines are relative to: now, or a fixed date in previews.
+    var now: Date = .now
 
     @AccessibilityFocusState private var isTitleFocused: Bool
     /// The title takes VoiceOver's focus once, when the list replaces the welcome screen, not each
@@ -261,7 +266,12 @@ struct VaultsScreen: View {
             }
             LazyVStack(spacing: 16) {
                 ForEach(vaults) { vault in
-                    VaultCardView(vault: vault, isAccessibilitySize: dynamicTypeSize.isAccessibilitySize) {
+                    VaultCardView(
+                        vault: vault,
+                        card: VaultCard(vault: vault, now: now, locale: locale),
+                        avatars: state.avatars,
+                        isAccessibilitySize: dynamicTypeSize.isAccessibilitySize
+                    ) {
                         onVaultTap(vault.id)
                     }
                     .accessibilityAction(named: Text("vaults_refresh")) { Task { await onRefresh() } }
@@ -326,44 +336,4 @@ struct VaultsScreen: View {
         .padding(.vertical, 4)
         .background(Color.groupedCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
-}
-
-@MainActor
-private func vaultsPreview(_ state: VaultsUiState) -> some View {
-    VaultsScreen(
-        state: state, initials: "MS", accountName: "Michael Scott",
-        onVaultTap: { _ in }, onNewVault: {}, onRefresh: {}, onTryAgain: {}, onDismissRefreshMessage: {}, onAccount: {}
-    )
-}
-
-private let previewVaults = [
-    Vault(id: "1", name: "Personal", description: nil, colour: .blue, isDefault: true, contactCount: 25),
-    Vault(id: "2", name: "Family", description: nil, colour: .green, isDefault: false, contactCount: 1),
-    Vault(id: "3", name: "Work", description: nil, colour: .ochre, isDefault: false, contactCount: 0),
-]
-
-#Preview("Vaults") {
-    vaultsPreview(VaultsUiState(content: .loaded(previewVaults)))
-}
-
-#Preview("Vaults, dark, could not refresh") {
-    vaultsPreview(VaultsUiState(content: .loaded(previewVaults), refreshFailed: true))
-        .preferredColorScheme(.dark)
-}
-
-#Preview("Vaults, offline") {
-    vaultsPreview(VaultsUiState(content: .loaded(previewVaults), staleSince: .now.addingTimeInterval(-3 * 3600)))
-}
-
-#Preview("Vaults, dark, offline, could not refresh") {
-    vaultsPreview(VaultsUiState(content: .loaded(previewVaults), refreshFailed: true, staleSince: .now.addingTimeInterval(-3 * 3600)))
-        .preferredColorScheme(.dark)
-}
-
-#Preview("Empty") {
-    vaultsPreview(VaultsUiState(content: .loaded([])))
-}
-
-#Preview("Failed") {
-    vaultsPreview(VaultsUiState(content: .failed(.unreachable)))
 }

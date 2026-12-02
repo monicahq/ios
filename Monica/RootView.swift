@@ -7,6 +7,7 @@ struct RootView: View {
     let sessionManager: SessionManager
     let welcome: WelcomeViewModel
     let vaultRepository: VaultRepository
+    let avatarRepository: AvatarRepository
     let makeAccount: () -> AccountViewModel
 
     @Environment(\.scenePhase) private var scenePhase
@@ -16,7 +17,7 @@ struct RootView: View {
             switch sessionManager.state {
             case .signedIn:
                 VaultsRoute(
-                    viewModel: VaultsViewModel(repository: vaultRepository),
+                    viewModel: VaultsViewModel(repository: vaultRepository, avatars: avatarRepository),
                     account: makeAccount(),
                     makeVault: { [vaultRepository] in VaultViewModel(id: $0, repository: vaultRepository) },
                     makeNewVault: { [vaultRepository] in NewVaultViewModel(offersDefault: $0, repository: vaultRepository) }

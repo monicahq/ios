@@ -10,6 +10,19 @@ struct VaultsUiState: Equatable {
     /// The list shown is the copy kept on the phone, last updated then, because the instance could
     /// not be reached. Nil while up to date.
     var staleSince: Date?
+    /// The faces' photos loaded so far, by address. A face whose photo is not here shows initials.
+    var avatars: [URL: Data] = [:]
+
+    /// The addresses of the photos of the faces shown, once each, in the order of the list. Empty
+    /// for a list from the offline copy, which keeps no address.
+    var faceAddresses: [URL] {
+        guard case let .loaded(vaults) = content else { return [] }
+        var seen: Set<URL> = []
+        return vaults
+            .flatMap { ($0.faces ?? []).prefix(VaultCard.facesShown) }
+            .compactMap(\.avatarURL)
+            .filter { seen.insert($0).inserted }
+    }
 
     /// Whether the account already holds a vault, so a new one can be made the default.
     var hasVaults: Bool {

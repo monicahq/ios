@@ -140,8 +140,11 @@ rules are in `specs/004-offline-reading/contracts/offline-copy.md`; in short:
 
 - `Data/Offline/OfflineCopy` is one SwiftData store (`Application Support/OfflineCopy/`), protected
   by Data Protection until the first unlock after a restart and excluded from backups. Its models
-  are all in `Data/Offline/OfflineSchema.swift` (`OfflineSchemaV1`), so erasing the folder erases
-  every kind of data at once.
+  are all in `Data/Offline/OfflineSchema.swift`, so erasing the folder erases every kind of data at
+  once. The store has shipped: a change to a model adds a schema version (`OfflineSchemaV2` today,
+  aliased `OfflineSchema`) and a stage to `OfflineMigrationPlan` (a lightweight one when it only adds
+  optional properties), keeps the earlier versions unchanged, and is covered by a test opening a
+  store written with the version before (`OfflineMigrationTests`).
 - `SessionManager` owns its life: it opens the copy for the session (`Session.copyOwner`), erases
   it in `endLocally` before publishing `.signedOut` (every way a session ends goes through there),
   and sweeps it at launch (signed out, another owner, unreadable, 30 days without contact, clock
@@ -157,8 +160,18 @@ rules are in `specs/004-offline-reading/contracts/offline-copy.md`; in short:
 
 ```
 Monica/Data/Offline/   OfflineCopy, OfflineSchema, SyncState, Reconcile, Cached
-Monica/Offline/        StaleNotice (text), StaleNoticeView (the shared line)
+Monica/Offline/        StaleNotice (text), StaleNoticeView (the shared line), RelativeTime
 ```
+
+## Photos
+
+Contacts' photos are never kept on the phone, not even in the offline copy: offline, faces show
+initials. `Data/Contacts/AvatarRepository` fetches a photo through
+`SessionManager.authorizedImage(at:)`, which sends the token only to an address under the
+signed-in instance's (and refuses any other before asking), and keeps it in memory for an hour, two
+hundred at most, emptied when the session changes. A view model asks for the photos of what it shows
+with `.task(id:)`, apart from its load, and holds them in its state by address; the view decodes
+them, and draws initials when there is none.
 
 ## The signed-in app
 
@@ -188,6 +201,8 @@ Dynamic Type.
 - Screens of the signed-in app sit on the grouped grey (`Color.groupedPage`) with cards in
   `Color.groupedCard`, and secondary text in `Color.groupedMuted`, which keeps 4.5:1 on that grey
   (`Color.muted` does not).
+- Faces are ringed in `Color.faceOutline`, measured at 3:1 on the card in light and dark
+  (`Color.hairlineStrong` is lighter: it is for separators, not for shapes that must be seen).
 - A vault's colour is one of eight pairs (initial and tint, `Colors/Vault`), measured at 4.5:1 in
   light and dark; `Theme/VaultColours.swift` maps `VaultColour` to them and to a spoken name.
 - Controls floating over content use `Theme/FloatingStyles.swift`: Liquid Glass from iOS 26, the

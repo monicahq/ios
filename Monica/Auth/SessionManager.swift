@@ -216,25 +216,8 @@ final class SessionManager {
     /// "not found" or "refused" from a failure.
     func authorized(_ method: String, _ path: String, json: Data? = nil) async throws(AuthError) -> MonicaClient.Response {
         guard let session else { throw .sessionEnded }
-        let generation = generation
-        let client = sessionClient(for: session)
-        guard let url = client.url(path) else { throw .unexpectedAnswer }
-        var token = session.needsRenewal(at: now()) ? try await renew(after: session.accessToken) : session.accessToken
-        var response = try await client.send(method: method, url: url, json: json, token: token)
-        if response.status == 401 {
-            token = try await renew(after: token)
-            response = try await client.send(method: method, url: url, json: json, token: token)
-            if response.status == 401 {
-                // Renewed and still refused: the session is over, and asking again would loop.
-                if generation == self.generation {
-                    endLocally(.ended)
-                }
-                throw .sessionEnded
-            }
-        }
-        guard generation == self.generation else { throw .cancelled }
-        offlineCopy.recordContact(at: now())
-        return response
+        guard let url = sessionClient(for: session).url(path) else { throw .unexpectedAnswer }
+        return try await authorized(method, url: url, json: json, accept: "application/json")
     }
 
     /// Renews access, once for every caller: if another caller already renewed since `staleToken`
@@ -324,6 +307,40 @@ final class SessionManager {
 }
 
 extension SessionManager {
+    // MARK: Pictures
+
+    /// A picture the API serves only to the session (a contact's photo), at the address the instance
+    /// gave. An address not under the instance's is refused before any request: the token never leaves
+    /// the instance, and another site's 401 never ends the session. Renews and retries as `authorized`.
+    func authorizedImage(at address: URL) async throws(AuthError) -> MonicaClient.Response {
+        guard let session else { throw .sessionEnded }
+        let base = sessionClient(for: session).base + "/"
+        guard address.absoluteString.hasPrefix(base), address.host() != nil else { throw .unexpectedAnswer }
+        return try await authorized("GET", url: address, json: nil, accept: "image/*")
+    }
+
+    private func authorized(_ method: String, url: URL, json: Data?, accept: String) async throws(AuthError) -> MonicaClient.Response {
+        guard let session else { throw .sessionEnded }
+        let generation = generation
+        let client = sessionClient(for: session)
+        var token = session.needsRenewal(at: now()) ? try await renew(after: session.accessToken) : session.accessToken
+        var response = try await client.send(method: method, url: url, json: json, token: token, accept: accept)
+        if response.status == 401 {
+            token = try await renew(after: token)
+            response = try await client.send(method: method, url: url, json: json, token: token, accept: accept)
+            if response.status == 401 {
+                // Renewed and still refused: the session is over, and asking again would loop.
+                if generation == self.generation {
+                    endLocally(.ended)
+                }
+                throw .sessionEnded
+            }
+        }
+        guard generation == self.generation else { throw .cancelled }
+        offlineCopy.recordContact(at: now())
+        return response
+    }
+
     // MARK: Signing out
 
     /// Signs this phone out: forgotten here at once, then the instance is told. When it cannot be

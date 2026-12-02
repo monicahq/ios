@@ -14,3 +14,9 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Vaults: The list of vaults and each vault open at once from a copy kept on the phone, then update from the instance.
 * Vaults: Without a connection, the list and every vault stay readable, with "Not up to date. Last updated 3 hours ago."
 * App: The copy kept on the phone is protected, never backed up, and erased at every sign-out, instance switch or ended session, and after 30 days without reaching the instance.
+* Vaults: The vaults come in the same order as on the web, the one opened last first.
+* Vaults: Each card says when the vault was last opened, or that it never was.
+* Vaults: Each card shows up to four of the vault's newest people, with their photo or initials, then "and N more".
+* Vaults: An empty vault says "Nobody in it yet".
+* Vaults: Each card counts the dates this month, overdue ones included.
+* Vaults: Without a connection, cards keep their details and show initials instead of photos, which are never kept on the phone.
