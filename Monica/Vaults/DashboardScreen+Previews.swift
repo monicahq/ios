@@ -106,7 +106,7 @@ private struct Preview: View {
             DashboardScreen(
                 state: state, initials: "RS", accountName: "Ross Geller",
                 onToggle: { _ in }, onRetry: { _ in }, onTryAgain: {}, onAccount: {}, onSwitchVault: { _ in }, onAllVaults: {},
-                now: Sample.today
+                onSearch: {}, now: Sample.today
             )
             .safeAreaInset(edge: .bottom, spacing: 0) { VaultTabBarView(selection: .dashboard) { _ in } }
         }

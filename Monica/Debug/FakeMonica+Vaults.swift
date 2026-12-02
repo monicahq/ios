@@ -41,6 +41,9 @@
                     return create(request.body, in: &state.settings)
                 case ("GET", _) where route.split(separator: "/").count == 2:
                     let parts = route.split(separator: "/").map(String.init)
+                    if parts[1] == "search" {
+                        return search(request, vault: parts[0], settings: state.settings)
+                    }
                     return dashboard(request, vault: parts[0], route: "/" + parts[1], settings: state.settings)
                         ?? .json(404, #"{"message":"Not found."}"#)
                 case ("GET", _) where route.hasSuffix("/avatar"):

@@ -206,6 +206,7 @@ final class SessionManager {
         switch response.status {
         case 200 ..< 300: return response.data
         case 403: throw .notAllowed
+        case 503: throw .unavailable
         default: throw .unexpectedAnswer
         }
     }

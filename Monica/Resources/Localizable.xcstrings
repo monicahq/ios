@@ -410,6 +410,24 @@
       },
       "extractionState" : "manual"
     },
+    "auth_error_unavailable" : {
+      "comment" : "The instance answered that it cannot answer for a moment (HTTP 503).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The instance cannot answer right now. Try again in a moment."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’instance ne peut pas répondre pour le moment. Réessayez dans un instant."
+          }
+        }
+      }
+    },
     "auth_error_unreachable" : {
       "localizations" : {
         "en" : {
@@ -1777,6 +1795,526 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contact sans nom"
+          }
+        }
+      }
+    },
+    "search_archived" : {
+      "comment" : "Tag of an archived contact in the search results.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archived"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivé"
+          }
+        }
+      }
+    },
+    "search_count_account %lld %@" : {
+      "comment" : "How many people the search found in every vault. %lld is the number, %@ the text searched.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@results@ for “%2$@” in every vault"
+          },
+          "substitutions" : {
+            "results" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg result"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg results"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@results@ pour « %2$@ » dans tous les coffres"
+          },
+          "substitutions" : {
+            "results" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg résultat"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg résultats"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "search_count_vault %lld %@" : {
+      "comment" : "How many people the search found in the current vault. %lld is the number, %@ the text searched.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@results@ for “%2$@” in this vault"
+          },
+          "substitutions" : {
+            "results" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg result"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg results"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@results@ pour « %2$@ » dans ce coffre"
+          },
+          "substitutions" : {
+            "results" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg résultat"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg résultats"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "search_idle_body" : {
+      "comment" : "Under \"Nothing searched yet\": what the search looks in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finds people by their name, what is written on them, and the people linked to them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouve les personnes par leur nom, ce qui est écrit sur elles et les personnes qui leur sont liées."
+          }
+        }
+      }
+    },
+    "search_idle_title" : {
+      "comment" : "The Search screen before anything is typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing searched yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune recherche pour l’instant"
+          }
+        }
+      }
+    },
+    "search_loading_more" : {
+      "comment" : "Read by VoiceOver on the spinner while more search results load.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading more people"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement d’autres personnes"
+          }
+        }
+      }
+    },
+    "search_needs_connection" : {
+      "comment" : "Offline, with no copy of the people kept on the phone to search.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching needs a connection."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche a besoin d’une connexion."
+          }
+        }
+      }
+    },
+    "search_nothing %@" : {
+      "comment" : "The search found nobody. %@ is the text searched.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing matches “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne correspond à « %@ »"
+          }
+        }
+      }
+    },
+    "search_nothing_hint_account" : {
+      "comment" : "Under \"Nothing matches\" when searching every vault.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try another spelling or a shorter word."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayez une autre orthographe ou un mot plus court."
+          }
+        }
+      }
+    },
+    "search_nothing_hint_vault" : {
+      "comment" : "Under \"Nothing matches\" when searching the current vault.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try another spelling, or search every vault."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayez une autre orthographe, ou cherchez dans tous les coffres."
+          }
+        }
+      }
+    },
+    "search_offline_nothing %@" : {
+      "comment" : "Offline, nobody kept on the phone matches. %@ is the text searched.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody kept on this iPhone matches “%@”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne parmi celles gardées sur cet iPhone ne correspond à « %@ »."
+          }
+        }
+      }
+    },
+    "search_offline_notice %@" : {
+      "comment" : "Above search results found offline in the copy kept on the phone. %@ is a relative time, already in the person's language: \"3 hours ago\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline: only the names and details of the people kept on this iPhone are searched. Last updated %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hors ligne : seuls les noms et détails des personnes gardées sur cet iPhone sont cherchés. Mis à jour %@."
+          }
+        }
+      }
+    },
+    "search_placeholder" : {
+      "comment" : "Placeholder of the search field of the Search screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A name, a word, a detail"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nom, un mot, un détail"
+          }
+        }
+      }
+    },
+    "search_row_found %@ %@" : {
+      "comment" : "Read by VoiceOver on a search result: where the words were found. The first %@ is the label of the value, the second its text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found in %1$@: %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouvé dans %1$@ : %2$@"
+          }
+        }
+      }
+    },
+    "search_row_found_label %@" : {
+      "comment" : "Read by VoiceOver on a search result found in a link or a sensitive value. %@ is its label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found in %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouvé dans %@"
+          }
+        }
+      }
+    },
+    "search_row_vault %@" : {
+      "comment" : "Read by VoiceOver on a search result: the vault of the person. %@ is the vault's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vault %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffre %@"
+          }
+        }
+      }
+    },
+    "search_scope_account" : {
+      "comment" : "Search scope: every vault of the account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every vault"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les coffres"
+          }
+        }
+      }
+    },
+    "search_scope_label" : {
+      "comment" : "What VoiceOver calls the choice between this vault and every vault.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where to search"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où rechercher"
+          }
+        }
+      }
+    },
+    "search_scope_vault" : {
+      "comment" : "Search scope: only the vault the search was opened from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This vault"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce coffre"
+          }
+        }
+      }
+    },
+    "search_searching" : {
+      "comment" : "Read by VoiceOver on the count line while a newer search is on its way.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche en cours"
+          }
+        }
+      }
+    },
+    "search_title" : {
+      "comment" : "Title of the vault's Search screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher"
+          }
+        }
+      }
+    },
+    "search_too_short" : {
+      "comment" : "The text typed is too short to be searched.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type at least two letters or digits to search."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez au moins deux lettres ou chiffres pour lancer la recherche."
+          }
+        }
+      }
+    },
+    "search_unavailable_body" : {
+      "comment" : "Under \"Search is unavailable right now\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The search engine of this instance cannot be reached. Everything else works, and what you save now will be found once it is back."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le moteur de recherche de cette instance est injoignable. Tout le reste fonctionne, et ce que vous enregistrez maintenant sera retrouvé dès son retour."
+          }
+        }
+      }
+    },
+    "search_unavailable_title" : {
+      "comment" : "The instance's search engine cannot be reached.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search is unavailable right now"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche est indisponible pour le moment"
           }
         }
       }

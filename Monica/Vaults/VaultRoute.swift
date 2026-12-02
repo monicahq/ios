@@ -18,6 +18,17 @@ struct VaultDestination: Hashable {
     }
 }
 
+/// The vault search, opened from vault `vaultID`'s dashboard.
+struct SearchDestination: Hashable {
+    let vaultID: String
+}
+
+/// Where the list of vaults leads, in its navigation stack: a vault, then above it its search.
+enum VaultsDestination: Hashable {
+    case vault(VaultDestination)
+    case search(SearchDestination)
+}
+
 /// A vault: its Dashboard and People screens and the tab bar between them. Both screens stay alive
 /// once shown, so each keeps its rows and its scroll position when the person comes back
 /// (specs/007-contacts-list/research.md, R8). People is built the first time it is chosen.
@@ -31,6 +42,7 @@ struct VaultRoute: View {
     /// Another vault was chosen in the menu, while this tab was shown.
     let onSwitchVault: (String, VaultTab) -> Void
     let onAllVaults: () -> Void
+    let onSearch: () -> Void
 
     @State private var people: PeopleViewModel?
 
@@ -42,7 +54,8 @@ struct VaultRoute: View {
                 accountName: accountName,
                 onAccount: onAccount,
                 onSwitchVault: { onSwitchVault($0, .dashboard) },
-                onAllVaults: onAllVaults
+                onAllVaults: onAllVaults,
+                onSearch: onSearch
             )
             .shown(tab == .dashboard)
             if let people {

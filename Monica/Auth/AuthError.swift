@@ -23,6 +23,9 @@ enum AuthError: Error, Equatable {
     case sessionExpired
     case sessionEnded
     case notAllowed
+    /// The instance answered that it cannot answer for a moment (HTTP 503): maintenance, or a
+    /// service it needs, such as its search engine, is down.
+    case unavailable
     case unexpectedAnswer
 
     /// What the person reads, with the next step.
@@ -47,6 +50,7 @@ enum AuthError: Error, Equatable {
         case .sessionExpired: "auth_error_session_expired"
         case .sessionEnded: "auth_error_session_revoked"
         case .notAllowed: "auth_error_not_allowed"
+        case .unavailable: "auth_error_unavailable"
         case .unexpectedAnswer: "auth_error_server"
         }
     }

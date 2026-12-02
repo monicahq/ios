@@ -23,6 +23,11 @@ func localizedBundle(for locale: Locale) -> Bundle {
     return .main
 }
 
+/// A text of the app in `locale`'s language.
+func localizedText(_ key: String, locale: Locale) -> String {
+    localizedBundle(for: locale).localizedString(forKey: key, value: nil, table: nil)
+}
+
 /// How far `day` is from `today`, in days, weeks, months or years, in the person's language:
 /// "Today", "Yesterday", "In 8 days", "3 days ago", "2 weeks ago". Days are counted as calendar
 /// days, so a day is never "23 hours ago". Written to stand alone, as on a row of the dashboard.

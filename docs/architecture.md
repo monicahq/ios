@@ -129,7 +129,8 @@ People sign in on the instance's own web pages (OAuth 2.0 with PKCE), never in t
 Each kind of data has one repository, its single source of truth (`Data/Vaults/VaultRepository`):
 it builds the requests, decodes the answers, and turns statuses into `Data/ApiError`
 (`failed(AuthError)`, `notFound` for a 404, `invalid(Refusal)` for a 422 with the instance's own
-words). View models call only repositories. What the API answers is kept in the offline copy
+words, `failed(.unavailable)` for a 503: maintenance, or a service the instance needs, such as its
+search engine, is down). View models call only repositories. What the API answers is kept in the offline copy
 (below), and nowhere else on the phone. Repositories have no protocol: tests run them against the
 fake Monica (see `docs/testing.md`).
 
@@ -159,6 +160,10 @@ rules are in `specs/004-offline-reading/contracts/offline-copy.md`; in short:
   its place in each filter's list (Everybody, Favourites, Partial); page 1 of a list replaces that
   list, a later page fills its own places, a contact left in no list is removed, and search answers
   are never kept (offline, the copy is searched on the phone).
+  `Data/Search/SearchRepository` asks the vault search and keeps nothing: searches answered by the
+  server are the constitution's named exception. When the instance cannot be reached, the Search
+  screen reads the people People kept (`ContactRepository.keptPeople(vaultID:)`), says the results
+  are partial and since when, and writes nothing.
 - Every record carries five sync fields (`localID`, `serverID`, `syncState`, `serverUpdatedAt`,
   `syncedAt`) and every refresh goes through `reconcile`, which never touches a record with a
   change waiting: offline writing can come later without changing a record's identity.
@@ -183,8 +188,8 @@ initials, for every screen that shows people.
 
 ## The signed-in app
 
-`Vaults/VaultsRoute` is the signed-in home. It owns the `NavigationStack` (typed destinations such
-as `VaultDestination`), the account sheet (`Account/AccountSheetView`, which opens the instance
+`Vaults/VaultsRoute` is the signed-in home. It owns the `NavigationStack`, whose path holds `VaultsDestination`
+values: a vault (`VaultDestination`), and above it its search (`SearchDestination`), the account sheet (`Account/AccountSheetView`, which opens the instance
 sheet over it) and the new vault sheet. The list hides the system navigation bar and draws its own
 top bar, as the design does; pushed screens use the system bar and its Back button.
 
@@ -192,7 +197,9 @@ A vault opens in `Vaults/VaultRoute`, which holds the vault's tabs (`VaultTab`: 
 `People/PeopleScreen` today) under the shared `VaultTabBarView`, and keeps each tab's view model
 alive while the other is shown. Both tabs draw the same floating `VaultTopBarView` (initials, vault
 menu, a trailing button). Switching vault from the menu keeps the tab shown
-(`VaultDestination.switching(to:on:)`). Buttons for features still to come are shown and disabled.
+(`VaultDestination.switching(to:on:)`). Buttons for features still to come are shown and disabled
+(`VaultTopBarButton` without an action). The dashboard's search button pushes `Search/SearchScreen`,
+which shows the system navigation bar, its back button and the system search bar.
 
 ## Languages
 

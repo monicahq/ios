@@ -45,6 +45,13 @@ struct ContactRow: Hashable, Codable, Sendable, Identifiable {
     }
 }
 
+/// A person kept in the offline copy, with the vault it belongs to: what the search reads offline
+/// (`specs/008-contact-search/data-model.md`, "KeptPerson").
+struct KeptPerson: Equatable, Sendable {
+    let vaultID: String
+    let row: ContactRow
+}
+
 /// What one request of the list answers.
 struct ContactPage: Equatable, Sendable {
     let rows: [ContactRow]

@@ -7,14 +7,14 @@ extension ContactRow {
     /// The name shown: "Unnamed contact" for somebody without one, as the web writes it.
     func shownName(locale: Locale) -> String {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? text("people_unnamed", locale: locale) : name
+        return name.isEmpty ? localizedText("people_unnamed", locale: locale) : name
     }
 
     /// The second line: the vault's first list column, after "Partial contact" for a partial contact.
     func shownDetail(locale: Locale) -> String? {
         guard isPartial else { return detail }
-        guard let detail else { return text("people_partial_contact", locale: locale) }
-        return String(format: text("people_partial_detail %@", locale: locale), locale: locale, detail)
+        guard let detail else { return localizedText("people_partial_contact", locale: locale) }
+        return String(format: localizedText("people_partial_detail %@", locale: locale), locale: locale, detail)
     }
 
     /// How long ago they last spoke, in its shortest form: "2w", "—" when never, nothing for the
@@ -30,10 +30,10 @@ extension ContactRow {
     func spokenLabel(today: Day, locale: Locale) -> String {
         var parts = [shownName(locale: locale)]
         if isFavourite {
-            parts.append(text("people_favourite", locale: locale))
+            parts.append(localizedText("people_favourite", locale: locale))
         }
         if isMe {
-            parts.append(text("people_me", locale: locale))
+            parts.append(localizedText("people_me", locale: locale))
         }
         if let detail = shownDetail(locale: locale) {
             parts.append(detail)
@@ -43,16 +43,11 @@ extension ContactRow {
                 let when = relativeDay(lastSpoke, today: today, locale: locale)
                 // "Last spoke 2 weeks ago" reads better with the time lowered, except "Today".
                 let lowered = lastSpoke >= today ? when : when.lowercased(with: locale)
-                parts.append(String(format: text("people_last_spoke %@", locale: locale), locale: locale, lowered))
+                parts.append(String(format: localizedText("people_last_spoke %@", locale: locale), locale: locale, lowered))
             } else {
-                parts.append(text("people_last_spoke_never", locale: locale))
+                parts.append(localizedText("people_last_spoke_never", locale: locale))
             }
         }
         return parts.joined(separator: ", ")
     }
-}
-
-/// A text of the app in `locale`'s language.
-private func text(_ key: String, locale: Locale) -> String {
-    localizedBundle(for: locale).localizedString(forKey: key, value: nil, table: nil)
 }

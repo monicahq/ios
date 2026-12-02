@@ -8,6 +8,7 @@ struct DashboardRoute: View {
     let onAccount: () -> Void
     let onSwitchVault: (String) -> Void
     let onAllVaults: () -> Void
+    let onSearch: () -> Void
 
     var body: some View {
         DashboardScreen(
@@ -19,7 +20,8 @@ struct DashboardRoute: View {
             onTryAgain: { Task { await viewModel.tryAgain() } },
             onAccount: onAccount,
             onSwitchVault: onSwitchVault,
-            onAllVaults: onAllVaults
+            onAllVaults: onAllVaults,
+            onSearch: onSearch
         )
         .task { await viewModel.load() }
         // The photos of the faces shown, once they show; again when the sections change them.
@@ -39,6 +41,7 @@ struct DashboardScreen: View {
     let onAccount: () -> Void
     let onSwitchVault: (String) -> Void
     let onAllVaults: () -> Void
+    let onSearch: () -> Void
     /// What relative days count from: now, or a fixed date in previews.
     var now: Date = .now
 
@@ -91,7 +94,7 @@ struct DashboardScreen: View {
                 onSwitchVault: onSwitchVault,
                 onAllVaults: onAllVaults
             ) {
-                VaultTopBarButton(symbol: "magnifyingglass", label: "dashboard_search")
+                VaultTopBarButton(symbol: "magnifyingglass", label: "dashboard_search", action: onSearch)
             }
         }
         .onChange(of: state.vault) { old, new in

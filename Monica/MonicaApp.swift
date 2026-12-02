@@ -10,6 +10,7 @@ struct MonicaApp: App {
     private let avatarRepository: AvatarRepository
     private let dashboardRepository: DashboardRepository
     private let contactRepository: ContactRepository
+    private let searchRepository: SearchRepository
 
     init() {
         let defaults = UserDefaults.standard
@@ -34,6 +35,7 @@ struct MonicaApp: App {
         avatarRepository = AvatarRepository(sessionManager: sessionManager)
         dashboardRepository = DashboardRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
         contactRepository = ContactRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
+        searchRepository = SearchRepository(sessionManager: sessionManager)
         _sessionManager = State(initialValue: sessionManager)
         _welcome = State(initialValue: WelcomeViewModel(
             instanceRepository: instanceRepository,
@@ -51,6 +53,7 @@ struct MonicaApp: App {
                 avatarRepository: avatarRepository,
                 dashboardRepository: dashboardRepository,
                 contactRepository: contactRepository,
+                searchRepository: searchRepository,
                 makeAccount: { [sessionManager, instanceRepository, checker] in
                     AccountViewModel(sessionManager: sessionManager, instanceRepository: instanceRepository, checker: checker)
                 }

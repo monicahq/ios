@@ -22,6 +22,10 @@
             var columns: [(source: String, values: [String])] = []
             /// The photo's bytes; nil without a photo.
             var photo: Data?
+            var isArchived = false
+            /// What the search looks in besides the name, as `(label, text)`: a field's value, or
+            /// with no text a link or a sensitive value (`specs/008-contact-search`).
+            var searchable: [(label: String, text: String?)] = []
         }
 
         /// The design's people (`People.dc.html`): 25, three favourites, three partial, the person's

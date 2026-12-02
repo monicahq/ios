@@ -38,3 +38,10 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * People: Without a connection, the list stays readable and searchable from the copy on the phone, with "Not up to date".
 * Vault: The People tab is now available, and switching vault keeps the tab shown.
 * Vault: The add button now reads "Add somebody".
+* Search: The dashboard's search button opens the vault's search, as the web's Search page, for people.
+* Search: It finds people by their name, by what is written on them and by the people linked to them, and says where the words were found, in bold.
+* Search: It searches as you type, after a short pause or at once with the Search key, from two letters or digits.
+* Search: "This vault" or "Every vault", each person then showing their vault; archived people are marked; more results load as you scroll.
+* Search: Without a connection, the people kept on the phone by People are searched by name and details, with a notice that the results are partial and since when.
+* Search: When the instance's search engine is down, the web's "Search is unavailable right now" shows.
+* App: An instance that cannot answer for a moment (maintenance) now says so on every screen.
