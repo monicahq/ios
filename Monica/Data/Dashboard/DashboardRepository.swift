@@ -47,20 +47,20 @@ final class DashboardRepository {
         let section: DashboardSection
         switch kind {
         case .timeline:
-            let page: DashboardPage<LifeEventResource> =
+            let page: ApiPage<LifeEventResource> =
                 try await get("\(path)/life-events?slice=past&per_page=\(DashboardSection.rowsShown)")
             section = DashboardSection(kind: kind, count: page.total, entries: .timeline(page.items.compactMap(\.entry)))
         case .attention:
-            let page: DashboardPage<ReminderDateResource> =
+            let page: ApiPage<ReminderDateResource> =
                 try await get("\(path)/reminder-occurrences?per_page=\(DashboardSection.rowsShown)")
             let today = today
             section = DashboardSection(kind: kind, count: page.total, entries: .attention(page.items.compactMap { $0.entry(today: today) }))
         case .favourites:
-            let page: DashboardPage<ContactResource> =
+            let page: ApiPage<ContactResource> =
                 try await get("\(path)/contacts?filter=favourites&sort=name&per_page=\(DashboardSection.rowsShown)")
             section = DashboardSection(kind: kind, count: page.total, entries: .people(page.items.map(\.entry)))
         case .recent:
-            let page: DashboardPage<ContactResource> = try await get(
+            let page: ApiPage<ContactResource> = try await get(
                 "\(path)/contacts?sort=last-viewed&direction=desc&per_page=\(Self.recentlyViewedAsked)"
             )
             // People never viewed come last in the answer; they are not "recently viewed".

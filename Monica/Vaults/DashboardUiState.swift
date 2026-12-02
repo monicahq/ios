@@ -62,6 +62,15 @@ enum VaultState: Equatable {
     case notFound
     case failed(AuthError)
 
+    /// The vault, once known.
+    var vault: Vault? {
+        if case let .loaded(vault, _) = self {
+            vault
+        } else {
+            nil
+        }
+    }
+
     var staleSince: Date? {
         if case let .loaded(_, staleSince) = self {
             staleSince

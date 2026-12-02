@@ -141,7 +141,7 @@ rules are in `specs/004-offline-reading/contracts/offline-copy.md`; in short:
 - `Data/Offline/OfflineCopy` is one SwiftData store (`Application Support/OfflineCopy/`), protected
   by Data Protection until the first unlock after a restart and excluded from backups. Its models
   are all in `Data/Offline/OfflineSchema.swift`, so erasing the folder erases every kind of data at
-  once. The store has shipped: a change to a model adds a schema version (`OfflineSchemaV3` today,
+  once. The store has shipped: a change to a model adds a schema version (`OfflineSchemaV4` today,
   aliased `OfflineSchema`) and a stage to `OfflineMigrationPlan` (a lightweight one when it only adds
   optional properties), keeps the earlier versions unchanged, and is covered by a test opening a
   store written with the version before (`OfflineMigrationTests`).
@@ -155,6 +155,10 @@ rules are in `specs/004-offline-reading/contracts/offline-copy.md`; in short:
   `Data/Dashboard/DashboardRepository` keeps each section of a vault's dashboard as one
   `CachedDashboardSection` row (its rows as JSON), replaced by each answer: the instance computes
   these lists, and the phone never edits them.
+  `Data/Contacts/ContactRepository` keeps a vault's people as one `CachedContact` per contact, with
+  its place in each filter's list (Everybody, Favourites, Partial); page 1 of a list replaces that
+  list, a later page fills its own places, a contact left in no list is removed, and search answers
+  are never kept (offline, the copy is searched on the phone).
 - Every record carries five sync fields (`localID`, `serverID`, `syncState`, `serverUpdatedAt`,
   `syncedAt`) and every refresh goes through `reconcile`, which never touches a record with a
   change waiting: offline writing can come later without changing a record's identity.
@@ -183,6 +187,12 @@ initials, for every screen that shows people.
 as `VaultDestination`), the account sheet (`Account/AccountSheetView`, which opens the instance
 sheet over it) and the new vault sheet. The list hides the system navigation bar and draws its own
 top bar, as the design does; pushed screens use the system bar and its Back button.
+
+A vault opens in `Vaults/VaultRoute`, which holds the vault's tabs (`VaultTab`: the dashboard and
+`People/PeopleScreen` today) under the shared `VaultTabBarView`, and keeps each tab's view model
+alive while the other is shown. Both tabs draw the same floating `VaultTopBarView` (initials, vault
+menu, a trailing button). Switching vault from the menu keeps the tab shown
+(`VaultDestination.switching(to:on:)`). Buttons for features still to come are shown and disabled.
 
 ## Languages
 

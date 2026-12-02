@@ -62,3 +62,30 @@ func lifeEventWhen(_ day: Day, precision: DatePrecision, today: Day, locale: Loc
         return ""
     }
 }
+
+/// How long ago `day` was, in its shortest form, for the right side of a People row: "Today", "3d",
+/// "2w", "1mo", "1y" ("Aujourd'hui", "3j", "2sem" in French), rounded as `relativeDay` rounds the
+/// past. A day after today (a phone clock behind the instance's) is "Today".
+func shortElapsed(_ day: Day, today: Day, locale: Locale) -> String {
+    let days = day.days(to: today)
+    guard days > 0 else {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = locale
+        formatter.dateTimeStyle = .named
+        formatter.formattingContext = .beginningOfSentence
+        return formatter.localizedString(from: DateComponents(day: 0))
+    }
+    let formatter = DateComponentsFormatter()
+    formatter.unitsStyle = .abbreviated
+    formatter.maximumUnitCount = 1
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.locale = locale
+    formatter.calendar = calendar
+    let components = switch days {
+    case ..<7: DateComponents(day: days)
+    case ..<30: DateComponents(weekOfMonth: days / 7)
+    case ..<365: DateComponents(month: days / 30)
+    default: DateComponents(year: days / 365)
+    }
+    return formatter.string(from: components) ?? ""
+}

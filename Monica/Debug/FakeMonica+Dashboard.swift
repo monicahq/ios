@@ -2,7 +2,7 @@
     import Foundation
 
     /// The dashboard of the fake Monica's vaults: what `GET /api/v1/vaults/{v}/life-events`,
-    /// `…/reminder-occurrences` and `…/contacts` answer, as `resources/docs/api/22-life-events.php`,
+    /// `…/reminder-occurrences` answer (and `…/contacts`, in `FakeMonica+Contacts.swift`), as `resources/docs/api/22-life-events.php`,
     /// `20-reminders.php` and `06-contacts.php` describe them. See
     /// `specs/006-vault-dashboard/contracts/monica-api.md`.
     extension FakeMonica {
@@ -26,17 +26,6 @@
             var subjectType: String? = "contact"
             var subjectID = "c1"
             var subjectName = ""
-        }
-
-        /// A contact of a vault, as the contacts list gives it.
-        struct Contact: Sendable {
-            var id: String
-            var name: String
-            var isFavourite = false
-            /// Unix seconds; nil when never viewed.
-            var lastConsultedAt: TimeInterval?
-            /// The photo's bytes; nil without a photo.
-            var photo: Data?
         }
 
         /// What one vault's dashboard holds.
@@ -106,7 +95,10 @@
         /// follows `/api/v1/vaults/{vault}`.
         func dashboard(_ request: Request, vault: String, route: String, settings: Settings) -> Answer? {
             guard request.method == "GET", let kind = DashboardRoute(rawValue: String(route.dropFirst())) else { return nil }
-            guard settings.vaults.contains(where: { $0.id == vault }) else { return .json(404, #"{"message":"Not found."}"#) }
+            guard settings.vaults.contains(where: { $0.id == vault }), !settings.goneVaultIDs.contains(vault) else { return .json(
+                404,
+                #"{"message":"Not found."}"#
+            ) }
             if settings.failingDashboardRoutes.contains(kind) {
                 return .failure(.notConnectedToInternet)
             }
@@ -122,43 +114,18 @@
             case .reminderDates:
                 return Self.page(dashboard.reminderDates.map(Self.json), perPage: perPage)
             case .contacts:
-                return contacts(dashboard.contacts, query: value, perPage: perPage, vault: vault, settings: settings)
+                return contacts(dashboard.contacts, query: value, vault: vault, settings: settings)
             }
         }
-
-        /// `GET …/contacts`, with the grouping (`filter`), order (`sort`, `direction`) and page asked.
-        private func contacts(
-            _ contacts: [Contact], query: (String) -> String?, perPage: Int, vault: String, settings: Settings
-        ) -> Answer {
-            var contacts = query("filter") == "favourites" ? contacts.filter(\.isFavourite) : contacts
-            switch query("sort") ?? "name" {
-            case "name":
-                contacts.sort { $0.name < $1.name }
-            case "last-viewed":
-                if settings.refusesLastViewed {
-                    return Self.invalidSort
-                }
-                // Never viewed last, whichever the direction.
-                let viewed = contacts.filter { $0.lastConsultedAt != nil }.sorted { ($0.lastConsultedAt ?? 0) < ($1.lastConsultedAt ?? 0) }
-                contacts = (query("direction") == "desc" ? viewed.reversed() : viewed) + contacts.filter { $0.lastConsultedAt == nil }
-            default:
-                return Self.invalidSort
-            }
-            return Self.page(contacts.map { Self.json($0, vault: vault, base: base) }, perPage: perPage)
-        }
-
-        private static let invalidSort = Answer.json(
-            422, #"{"message":"The selected sort is invalid.","errors":{"sort":["The selected sort is invalid."]}}"#
-        )
 
         /// The photo of a contact of a vault's dashboard, or nil when it has none.
         static func dashboardPhoto(vault: String, contact: String, settings: Settings) -> Data? {
             settings.dashboards[vault]?.contacts.first { $0.id == contact }?.photo
         }
 
-        private static func page(_ rows: [String], perPage: Int) -> Answer {
-            let data = rows.prefix(perPage).joined(separator: ",")
-            return .json(200, #"{"data":[\#(data)],"meta":{"page":1,"per_page":\#(perPage),"total":\#(rows.count)}}"#)
+        static func page(_ rows: [String], perPage: Int, page: Int = 1) -> Answer {
+            let data = rows.dropFirst((page - 1) * perPage).prefix(perPage).joined(separator: ",")
+            return .json(200, #"{"data":[\#(data)],"meta":{"page":\#(page),"per_page":\#(perPage),"total":\#(rows.count)}}"#)
         }
 
         private static func json(_ event: LifeEvent) -> String {
@@ -183,17 +150,7 @@
             """
         }
 
-        private static func json(_ contact: Contact, vault: String, base: String) -> String {
-            let file = "f-\(contact.id)"
-            let avatar = contact.photo == nil ? "null" : #"{"id":"\#(file)","url":"\#(base)/vaults/\#(vault)/files/\#(file)"}"#
-            let consulted = contact.lastConsultedAt.map { String(Int($0)) } ?? "null"
-            return """
-            {"type":"contact","id":"\(contact.id)","attributes":{"name":\(text(contact.name)),"avatar":\(avatar),\
-            "is_favourite":\(contact.isFavourite),"last_consulted_at":\(consulted)}}
-            """
-        }
-
-        private static func text(_ value: String) -> String {
+        static func text(_ value: String) -> String {
             (try? JSONSerialization.data(withJSONObject: [value]))
                 .flatMap { String(data: $0, encoding: .utf8) }
                 .map { String($0.dropFirst().dropLast()) } ?? "\"\""

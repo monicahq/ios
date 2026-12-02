@@ -44,14 +44,6 @@ struct DashboardScreen: View {
 
     @Environment(\.locale) private var locale
 
-    private var vault: Vault? {
-        if case let .loaded(vault, _) = state.vault {
-            vault
-        } else {
-            nil
-        }
-    }
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -89,10 +81,19 @@ struct DashboardScreen: View {
         }
         .background(Color.groupedPage)
         .toolbar(.hidden, for: .navigationBar)
-        .safeAreaInset(edge: .top, spacing: 0) { topBar }
-        .safeAreaInset(edge: .bottom, spacing: 0) { DashboardTabBarView() }
-        // The navigation bar is hidden: the escape gesture still leads back to the vaults.
-        .accessibilityAction(.escape, onAllVaults)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            VaultTopBarView(
+                vault: state.vault.vault,
+                vaults: state.vaults,
+                initials: initials,
+                accountName: accountName,
+                onAccount: onAccount,
+                onSwitchVault: onSwitchVault,
+                onAllVaults: onAllVaults
+            ) {
+                VaultTopBarButton(symbol: "magnifyingglass", label: "dashboard_search")
+            }
+        }
         .onChange(of: state.vault) { old, new in
             switch new {
             case .notFound: AccessibilityNotification.Announcement(String(localized: "vault_not_found")).post()
@@ -117,143 +118,5 @@ struct DashboardScreen: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 48)
-    }
-
-    // MARK: Top bar
-
-    private var topBar: some View {
-        HStack(spacing: 8) {
-            accountButton
-            Spacer(minLength: 0)
-            vaultMenu
-            Spacer(minLength: 0)
-            Button {} label: {
-                Image(systemName: "magnifyingglass")
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(Color.ink)
-                    .frame(width: 44, height: 44)
-                    .floatingCircle()
-            }
-            .buttonStyle(FloatingButtonStyle())
-            // Disabled until search exists in the app.
-            .disabled(true)
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .accessibilityLabel(Text("dashboard_search"))
-            .accessibilityShowsLargeContentViewer {
-                Label {
-                    Text("dashboard_search")
-                } icon: {
-                    Image(systemName: "magnifyingglass")
-                }
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 4)
-        .background {
-            // Sections fade under the floating controls, as in the design.
-            LinearGradient(
-                stops: [.init(color: Color.groupedPage, location: 0.55), .init(color: Color.groupedPage.opacity(0), location: 1)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea(edges: .top)
-        }
-    }
-
-    private var accountButton: some View {
-        Button(action: onAccount) {
-            Group {
-                if let initials {
-                    // Capped as the system caps bar buttons: the Large Content Viewer shows it big.
-                    Text(initials)
-                        .font(.subheadline.weight(.semibold))
-                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                } else {
-                    Image(systemName: "person.fill")
-                        .font(.body)
-                }
-            }
-            .foregroundStyle(Color.ink)
-            .frame(width: 36, height: 36)
-            .background(Color.hairline, in: Circle())
-            .frame(width: 44, height: 44)
-            .floatingCircle()
-            .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("account_button"))
-        .accessibilityValue(Text(accountName))
-        .accessibilityShowsLargeContentViewer {
-            Label {
-                Text("account_button")
-            } icon: {
-                Image(systemName: "person.crop.circle")
-            }
-        }
-    }
-
-    private var vaultMenu: some View {
-        Menu {
-            Picker(selection: Binding(get: { vault?.id ?? "" }, set: { onSwitchVault($0) })) {
-                ForEach(state.vaults) { vault in
-                    Button {} label: {
-                        Text(vault.name)
-                        Text(vaultSubtitle(vault))
-                    }
-                    .tag(vault.id)
-                }
-            } label: {
-                EmptyView()
-            }
-            .pickerStyle(.inline)
-            Section {
-                Button(action: onAllVaults) {
-                    Label {
-                        Text("dashboard_all_vaults")
-                    } icon: {
-                        Image(systemName: "archivebox")
-                    }
-                }
-            }
-        } label: {
-            HStack(spacing: 8) {
-                if let vault {
-                    VaultSquare(vault: vault, size: 28)
-                    Text(vault.name)
-                        .font(.headline)
-                        .foregroundStyle(Color.ink)
-                        .lineLimit(2)
-                }
-                Image(systemName: "chevron.down")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.groupedMuted)
-                    .accessibilityHidden(true)
-            }
-            .padding(.leading, 8)
-            .padding(.trailing, 14)
-            .frame(minHeight: 44)
-            .floatingCapsule()
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(vaultMenuName)
-        .accessibilityHint(Text("dashboard_switch_vault"))
-        .accessibilityShowsLargeContentViewer {
-            vaultMenuName
-        }
-    }
-
-    /// The vault's name; until it is known, what the menu does.
-    private var vaultMenuName: Text {
-        if let vault {
-            Text(vault.name)
-        } else {
-            Text("dashboard_switch_vault")
-        }
-    }
-
-    private func vaultSubtitle(_ vault: Vault) -> String {
-        let contacts = String(localized: "vault_contacts \(vault.contactCount)")
-        return vault.isDefault ? "\(contacts) · \(String(localized: "vault_default"))" : contacts
     }
 }

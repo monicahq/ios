@@ -1,18 +1,22 @@
 import SwiftUI
 
-/// The vault's tabs, as they will be: only Dashboard works until People, Things and Knowledge exist
-/// in the app, and adding a contact with them. A plain row rather than a `TabView`, which cannot show
-/// a tab that cannot be chosen (specs/006-vault-dashboard/research.md, R9). Stateless.
-struct DashboardTabBarView: View {
+/// The vault's tabs, as they will be: Dashboard and People work; Things, Knowledge and adding
+/// somebody are shown dimmed until they exist in the app. A plain row rather than a `TabView`, which
+/// cannot show a tab that cannot be chosen (specs/007-contacts-list/research.md, R8). Stateless.
+struct VaultTabBarView: View {
+    let selection: VaultTab
+    let onSelect: (VaultTab) -> Void
+
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: 10) {
             HStack(spacing: 0) {
-                tab("dashboard_tab_dashboard", symbol: "house", isSelected: true)
-                tab("dashboard_tab_people", symbol: "person.2", isSelected: false)
-                tab("dashboard_tab_things", symbol: "key", isSelected: false)
-                tab("dashboard_tab_knowledge", symbol: "book", isSelected: false)
+                tab("dashboard_tab_dashboard", symbol: "house", tab: .dashboard)
+                tab("dashboard_tab_people", symbol: "person.2", tab: .people)
+                // Disabled until things and knowledge exist in the app.
+                tab("dashboard_tab_things", symbol: "key", tab: nil)
+                tab("dashboard_tab_knowledge", symbol: "book", tab: nil)
             }
             .padding(4)
             .frame(minHeight: 62)
@@ -28,7 +32,7 @@ struct DashboardTabBarView: View {
                     .floatingCircle()
             }
             .buttonStyle(FloatingButtonStyle())
-            // Disabled until adding a contact exists in the app.
+            // Disabled until adding somebody exists in the app.
             .disabled(true)
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .accessibilityLabel(Text("dashboard_add_contact"))
@@ -44,14 +48,22 @@ struct DashboardTabBarView: View {
         .padding(.bottom, 8)
     }
 
-    private func tab(_ title: LocalizedStringResource, symbol: String, isSelected: Bool) -> some View {
-        Button {} label: {
+    /// One tab; `tab` is nil for a tab whose feature does not exist yet, shown disabled.
+    private func tab(_ title: LocalizedStringResource, symbol: String, tab: VaultTab?) -> some View {
+        let isSelected = tab != nil && tab == selection
+        return Button {
+            if let tab {
+                onSelect(tab)
+            }
+        } label: {
             VStack(spacing: 2) {
-                Image(systemName: symbol)
+                // The selected tab is told by its filled symbol and heavier label, not only by the
+                // capsule, too faint to be seen alone (WCAG 1.4.11).
+                Image(systemName: isSelected ? "\(symbol).fill" : symbol)
                     .font(.title3)
                 if !dynamicTypeSize.isAccessibilitySize {
                     Text(title)
-                        .font(.caption2.weight(.semibold))
+                        .font(.caption2.weight(isSelected ? .heavy : .regular))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -62,7 +74,7 @@ struct DashboardTabBarView: View {
             .contentShape(Capsule())
         }
         .buttonStyle(FloatingButtonStyle())
-        .disabled(!isSelected)
+        .disabled(tab == nil)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityLabel(Text(title))
         .accessibilityAddTraits(isSelected ? .isSelected : [])

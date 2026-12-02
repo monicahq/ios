@@ -3,8 +3,8 @@ import Foundation
 import Testing
 
 struct DashboardDecodingTests {
-    private func page<Item: Decodable>(_: Item.Type, _ json: String) throws -> DashboardPage<Item> {
-        try JSONDecoder().decode(DashboardPage<Item>.self, from: Data(json.utf8))
+    private func page<Item: Decodable>(_: Item.Type, _ json: String) throws -> ApiPage<Item> {
+        try JSONDecoder().decode(ApiPage<Item>.self, from: Data(json.utf8))
     }
 
     // MARK: Days

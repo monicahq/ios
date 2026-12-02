@@ -6,7 +6,7 @@ import SwiftData
 /// a new schema version (the latest is `OfflineSchema`) and a stage to `OfflineMigrationPlan`;
 /// earlier versions stay here unchanged, for the migration to read stores written with them.
 /// See `specs/004-offline-reading/data-model.md`, `specs/005-vaults-list-details/data-model.md` and
-/// `specs/006-vault-dashboard/data-model.md`.
+/// `specs/006-vault-dashboard/data-model.md` and `specs/007-contacts-list/data-model.md`.
 ///
 /// Version 1: the list of vaults (`specs/004-offline-reading`). Frozen.
 enum OfflineSchemaV1: VersionedSchema {
@@ -220,24 +220,144 @@ enum OfflineSchemaV3: VersionedSchema {
     }
 }
 
+/// Version 4: the people of each vault, one record per contact with a place in each filter's list
+/// (`specs/007-contacts-list`). The models of version 3 are unchanged.
+enum OfflineSchemaV4: VersionedSchema {
+    static var versionIdentifier: Schema.Version {
+        Schema.Version(4, 0, 0)
+    }
+
+    static var models: [any PersistentModel.Type] {
+        [
+            OfflineSchemaV1.CopyInfo.self, OfflineSchemaV1.Freshness.self, OfflineSchemaV2.CachedVault.self,
+            OfflineSchemaV3.CachedDashboardSection.self, CachedContact.self,
+        ]
+    }
+
+    /// A contact of a vault as the instance last answered it in the People list, with the five sync
+    /// fields every record carries. One record whatever filters list it: each filter's list gives it
+    /// a position (`specs/007-contacts-list/data-model.md`).
+    @Model
+    final class CachedContact {
+        @Attribute(.unique) var localID: UUID
+        var serverID: String?
+        var syncState: SyncState
+        var serverUpdatedAt: Date?
+        var syncedAt: Date
+        var vaultID: String
+        var name: String
+        var nickname: String?
+        var isFavourite: Bool
+        var isPartial: Bool
+        var isMe: Bool
+        /// The first value of the vault's list columns.
+        var detail: String?
+        /// The day they last spoke, or all nil when never.
+        var lastSpokeYear: Int?
+        var lastSpokeMonth: Int?
+        var lastSpokeDay: Int?
+        /// Whether the instance holds a photo; never the photo itself.
+        var hasPhoto: Bool
+        /// Its index in Everybody, Favourites and Partial; nil when not in that list.
+        var allPosition: Int?
+        var favouritePosition: Int?
+        var partialPosition: Int?
+
+        init(_ row: ContactRow, vaultID: String, at date: Date) {
+            localID = UUID()
+            serverID = row.id
+            syncState = .synced
+            syncedAt = date
+            self.vaultID = vaultID
+            name = row.name
+            isFavourite = row.isFavourite
+            isPartial = row.isPartial
+            isMe = row.isMe
+            hasPhoto = row.hasPhoto
+            refresh(with: row, at: date)
+        }
+
+        /// Takes the instance's answer for the contact; its positions are left as they are.
+        func refresh(with row: ContactRow, at date: Date) {
+            serverUpdatedAt = row.updatedAt
+            syncedAt = date
+            name = row.name
+            nickname = row.nickname
+            isFavourite = row.isFavourite
+            isPartial = row.isPartial
+            isMe = row.isMe
+            detail = row.detail
+            lastSpokeYear = row.lastSpoke?.year
+            lastSpokeMonth = row.lastSpoke?.month
+            lastSpokeDay = row.lastSpoke?.day
+            hasPhoto = row.hasPhoto
+        }
+
+        /// The row it keeps.
+        var row: ContactRow {
+            let lastSpoke: Day? = if let lastSpokeYear, let lastSpokeMonth, let lastSpokeDay {
+                Day(year: lastSpokeYear, month: lastSpokeMonth, day: lastSpokeDay)
+            } else {
+                nil
+            }
+            return ContactRow(
+                id: serverID ?? localID.uuidString,
+                name: name,
+                nickname: nickname,
+                isFavourite: isFavourite,
+                isPartial: isPartial,
+                isMe: isMe,
+                detail: detail,
+                lastSpoke: lastSpoke,
+                hasPhoto: hasPhoto,
+                updatedAt: serverUpdatedAt
+            )
+        }
+
+        /// Its index in `filter`'s list; nil when not in it.
+        func position(in filter: ContactFilter) -> Int? {
+            switch filter {
+            case .all: allPosition
+            case .favourites: favouritePosition
+            case .partial: partialPosition
+            }
+        }
+
+        func setPosition(_ position: Int?, in filter: ContactFilter) {
+            switch filter {
+            case .all: allPosition = position
+            case .favourites: favouritePosition = position
+            case .partial: partialPosition = position
+            }
+        }
+
+        /// In no list any more: nothing shows it.
+        var isInNoList: Bool {
+            allPosition == nil && favouritePosition == nil && partialPosition == nil
+        }
+    }
+}
+
 /// The current version of the offline copy.
-typealias OfflineSchema = OfflineSchemaV3
+typealias OfflineSchema = OfflineSchemaV4
 typealias CopyInfo = OfflineSchemaV1.CopyInfo
 typealias Freshness = OfflineSchemaV1.Freshness
 typealias CachedVault = OfflineSchemaV2.CachedVault
 typealias CachedFace = OfflineSchemaV2.CachedFace
 typealias CachedDashboardSection = OfflineSchemaV3.CachedDashboardSection
+typealias CachedContact = OfflineSchemaV4.CachedContact
 
 /// How a store of an older schema becomes the current one.
 enum OfflineMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [OfflineSchemaV1.self, OfflineSchemaV2.self, OfflineSchemaV3.self]
+        [OfflineSchemaV1.self, OfflineSchemaV2.self, OfflineSchemaV3.self, OfflineSchemaV4.self]
     }
 
     static var stages: [MigrationStage] {
         [
             .lightweight(fromVersion: OfflineSchemaV1.self, toVersion: OfflineSchemaV2.self),
             .lightweight(fromVersion: OfflineSchemaV2.self, toVersion: OfflineSchemaV3.self),
+            .lightweight(fromVersion: OfflineSchemaV3.self, toVersion: OfflineSchemaV4.self),
         ]
     }
 }
