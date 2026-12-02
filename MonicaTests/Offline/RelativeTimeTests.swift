@@ -101,3 +101,23 @@ struct RelativeDayTests {
         #expect(lifeEventWhen(day, precision: .unknown, today: today, locale: english) == "")
     }
 }
+
+struct ShortElapsedTests {
+    private let today = Day(year: 2026, month: 12, day: 2)
+
+    @Test(arguments: [
+        (0, "en_US", "Today"), (3, "en_US", "3d"), (14, "en_US", "2w"), (45, "en_US", "1mo"), (400, "en_US", "1y"),
+        (0, "fr_FR", "Aujourd’hui"), (3, "fr_FR", "3j"), (14, "fr_FR", "2sem"), (45, "fr_FR", "1m"), (400, "fr_FR", "1a"),
+    ])
+    func `says how long ago in its shortest form`(daysAgo: Int, locale: String, expected: String) throws {
+        let start = try #require(today.date)
+        let date = try #require(Day.calendar.date(byAdding: .day, value: -daysAgo, to: start))
+        let day = Day(date, calendar: Day.calendar)
+
+        #expect(shortElapsed(day, today: today, locale: Locale(identifier: locale)) == expected)
+    }
+
+    @Test func `a day after today is today`() {
+        #expect(shortElapsed(Day(year: 2026, month: 12, day: 5), today: today, locale: Locale(identifier: "en_US")) == "Today")
+    }
+}

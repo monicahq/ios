@@ -29,3 +29,12 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Vault: The vault menu switches to another vault or goes back to all your vaults.
 * Vault: The tab bar shows Dashboard, People, Things and Knowledge, with only Dashboard available for now.
 * Vault: Without a connection, the dashboard stays readable from the copy on the phone, with "Not up to date".
+* People: The People tab lists everybody in the vault, sorted by name, under a letter for each group, with their photo or initials, the first value of the vault's list columns and when you last spoke.
+* People: Your own contact and your favourites are marked, and partial contacts say so.
+* People: The list loads a hundred people at a time as you scroll, and a failed page can be tried again.
+* People: Search finds people by name or nickname as you type, and says when nobody matches.
+* People: The Everybody, Favourites and Partial filters narrow the list, within the search.
+* People: The letter index on the right jumps to a letter, and VoiceOver can swipe through it.
+* People: Without a connection, the list stays readable and searchable from the copy on the phone, with "Not up to date".
+* Vault: The People tab is now available, and switching vault keeps the tab shown.
+* Vault: The add button now reads "Add somebody".

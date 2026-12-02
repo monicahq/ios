@@ -119,4 +119,45 @@ struct OfflineMigrationTests {
         #expect(rows.first?.upcomingReminderCount == 2)
         #expect(try context.fetchCount(FetchDescriptor<CachedDashboardSection>()) == 0)
     }
+
+    private func writeVersion3() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let schema = Schema(versionedSchema: OfflineSchemaV3.self)
+        let container = try ModelContainer(
+            for: schema,
+            configurations: ModelConfiguration(schema: schema, url: folder.appending(path: OfflineCopy.storeName))
+        )
+        let context = ModelContext(container)
+        context.insert(OfflineSchemaV1.CopyInfo(owner: owner, lastContactAt: start))
+        context.insert(OfflineSchemaV1.Freshness(kind: "vaults", updatedAt: start))
+        context.insert(OfflineSchemaV2.CachedVault(
+            serverID: "personal",
+            syncedAt: start,
+            position: 0,
+            name: "Personal",
+            details: nil,
+            colour: "#3f5fd0",
+            isDefault: true,
+            contactCount: 6,
+            faces: [OfflineSchemaV2.CachedFace(id: "pam", name: "Pam Beesly")],
+            upcomingReminderCount: 2
+        ))
+        context.insert(OfflineSchemaV3.CachedDashboardSection(
+            vaultID: "personal", kind: "timeline", count: 4, entries: Data("{}".utf8), syncedAt: start
+        ))
+        try context.save()
+    }
+
+    @Test func `a copy of version 3 opens with its vaults and dashboard intact and no people yet`() throws {
+        try writeVersion3()
+        let copy = OfflineCopy(directory: folder, isProtectedDataAvailable: { true })
+
+        copy.open(owner: owner, now: start.addingTimeInterval(60))
+
+        let context = try #require(copy.context)
+        #expect(try context.fetch(FetchDescriptor<CachedVault>()).map(\.name) == ["Personal"])
+        #expect(try context.fetch(FetchDescriptor<CachedDashboardSection>()).map(\.count) == [4])
+        #expect(try context.fetchCount(FetchDescriptor<Freshness>()) == 1)
+        #expect(try context.fetchCount(FetchDescriptor<CachedContact>()) == 0)
+    }
 }

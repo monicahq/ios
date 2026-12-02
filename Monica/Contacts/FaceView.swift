@@ -8,8 +8,15 @@ struct FaceView: View {
     /// The photo's bytes, once loaded; bytes that are not an image show initials.
     let photo: Data?
 
-    /// 32 pt at the default text size, growing with it but kept so four faces fit a card.
-    @ScaledMetric(relativeTo: .subheadline) private var size: CGFloat = 32
+    /// 32 pt at the default text size (40 pt on a People row), growing with it but kept so four
+    /// faces fit a card.
+    @ScaledMetric private var size: CGFloat
+
+    init(face: Face, photo: Data?, size: CGFloat = 32) {
+        self.face = face
+        self.photo = photo
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .subheadline)
+    }
 
     var body: some View {
         let side = min(size, 56)

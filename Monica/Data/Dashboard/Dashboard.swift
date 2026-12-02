@@ -166,36 +166,6 @@ struct PersonEntry: Hashable, Codable, Sendable, Identifiable {
 
 // MARK: Decoding
 
-/// A page of one of the dashboard's endpoints. A row that cannot be read is dropped rather than
-/// failing the whole section.
-struct DashboardPage<Item: Decodable>: Decodable {
-    struct Meta: Decodable {
-        let total: Int
-    }
-
-    let items: [Item]
-    let total: Int
-
-    enum CodingKeys: String, CodingKey {
-        case data, meta
-    }
-
-    init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        items = try container.decode([Lossy<Item>].self, forKey: .data).compactMap(\.value)
-        total = try container.decode(Meta.self, forKey: .meta).total
-    }
-}
-
-/// A row that decodes to nil instead of throwing.
-private struct Lossy<Value: Decodable>: Decodable {
-    let value: Value?
-
-    init(from decoder: any Decoder) throws {
-        value = try? Value(from: decoder)
-    }
-}
-
 /// A life event, as `GET /api/v1/vaults/{vault}/life-events` describes it.
 struct LifeEventResource: Decodable {
     struct Participant: Decodable {
@@ -272,36 +242,5 @@ struct ReminderDateResource: Decodable {
             day: day,
             category: category
         )
-    }
-}
-
-/// A contact, as `GET /api/v1/vaults/{vault}/contacts` describes it: only what a row shows.
-struct ContactResource: Decodable {
-    /// The photo: only whether there is one matters.
-    struct Avatar: Decodable {}
-
-    let id: String
-    let attributes: ContactAttributes
-
-    var entry: PersonEntry {
-        PersonEntry(
-            id: id,
-            name: attributes.name,
-            viewedAt: attributes.lastConsultedAt.map { Date(timeIntervalSince1970: $0) },
-            hasPhoto: attributes.avatar != nil
-        )
-    }
-}
-
-/// The attributes of a contact a dashboard row reads; the others are ignored.
-struct ContactAttributes: Decodable {
-    let name: String
-    let avatar: ContactResource.Avatar?
-    /// Unix seconds.
-    let lastConsultedAt: TimeInterval?
-
-    enum CodingKeys: String, CodingKey {
-        case name, avatar
-        case lastConsultedAt = "last_consulted_at"
     }
 }

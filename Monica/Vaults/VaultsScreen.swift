@@ -1,15 +1,11 @@
 import SwiftUI
 
-/// Where the list of vaults can lead.
-struct VaultDestination: Hashable {
-    let id: String
-}
-
 /// The signed-in app's home: the list of vaults, the screens it opens and its sheets.
 struct VaultsRoute: View {
     @State var viewModel: VaultsViewModel
     @State var account: AccountViewModel
     let makeDashboard: (String) -> DashboardViewModel
+    let makePeople: (String) -> PeopleViewModel
     let makeNewVault: (_ offersDefault: Bool) -> NewVaultViewModel
 
     @State private var path: [VaultDestination] = []
@@ -36,15 +32,19 @@ struct VaultsRoute: View {
             // stopped when the list goes. Pull to refresh does not wait for them.
             .task(id: viewModel.state.faceAddresses) { await viewModel.loadAvatars() }
             .navigationDestination(for: VaultDestination.self) { destination in
-                DashboardRoute(
-                    viewModel: makeDashboard(destination.id),
+                VaultRoute(
+                    dashboard: makeDashboard(destination.id),
+                    makePeople: { makePeople(destination.id) },
+                    tab: destination.tab,
                     initials: account.state.initials,
                     accountName: account.state.name,
                     onAccount: { isShowingAccount = true },
-                    // Another vault takes this one's place, so Back still leads to the list.
-                    onSwitchVault: { id in
-                        guard id != destination.id else { return }
-                        path = [VaultDestination(id: id)]
+                    // Another vault takes this one's place, on the same tab, so Back still leads
+                    // to the list.
+                    onSwitchVault: { id, tab in
+                        if let next = destination.switching(to: id, on: tab) {
+                            path = [next]
+                        }
                     },
                     onAllVaults: { path.removeAll() }
                 )

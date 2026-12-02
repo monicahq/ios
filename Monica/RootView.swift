@@ -9,6 +9,7 @@ struct RootView: View {
     let vaultRepository: VaultRepository
     let avatarRepository: AvatarRepository
     let dashboardRepository: DashboardRepository
+    let contactRepository: ContactRepository
     let makeAccount: () -> AccountViewModel
 
     @Environment(\.scenePhase) private var scenePhase
@@ -22,6 +23,9 @@ struct RootView: View {
                     account: makeAccount(),
                     makeDashboard: { [vaultRepository, dashboardRepository, avatarRepository] in
                         DashboardViewModel(id: $0, vaults: vaultRepository, dashboard: dashboardRepository, avatars: avatarRepository)
+                    },
+                    makePeople: { [vaultRepository, contactRepository, avatarRepository] in
+                        PeopleViewModel(id: $0, vaults: vaultRepository, contacts: contactRepository, avatars: avatarRepository)
                     },
                     makeNewVault: { [vaultRepository] in NewVaultViewModel(offersDefault: $0, repository: vaultRepository) }
                 )
