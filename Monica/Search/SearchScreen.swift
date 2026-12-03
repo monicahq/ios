@@ -61,7 +61,7 @@ struct SearchScreen: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar(.visible, for: .navigationBar)
         .searchable(
-            text: Binding(get: { state.query }, set: onQuery),
+            text: Binding(get: { state.query }, set: { onQuery($0) }),
             isPresented: $isSearchPresented,
             placement: .navigationBarDrawer(displayMode: .always),
             prompt: Text("search_placeholder")
@@ -95,7 +95,7 @@ struct SearchScreen: View {
     }
 
     private var scopePicker: some View {
-        Picker(selection: Binding(get: { state.scope }, set: onScope)) {
+        Picker(selection: Binding(get: { state.scope }, set: { onScope($0) })) {
             Text("search_scope_vault").tag(SearchScope.vault)
             Text("search_scope_account").tag(SearchScope.account)
         } label: {
