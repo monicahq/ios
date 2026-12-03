@@ -7,11 +7,14 @@ struct VaultsRoute: View {
     let makeDashboard: (String) -> DashboardViewModel
     let makePeople: (String) -> PeopleViewModel
     let makeSearch: (String) -> SearchViewModel
+    let makeContact: (_ vaultID: String, _ contactID: String) -> ContactViewModel
     let makeNewVault: (_ offersDefault: Bool) -> NewVaultViewModel
 
     @State private var path: [VaultsDestination] = []
     @State private var isShowingAccount = false
     @State private var newVault: NewVaultViewModel?
+    /// The last tab chosen on the tab bar of a contact's page.
+    @State private var tabRequest: VaultTabRequest?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -50,12 +53,28 @@ struct VaultsRoute: View {
                             }
                         },
                         onAllVaults: { path.removeAll() },
-                        onSearch: { path.append(.search(SearchDestination(vaultID: destination.id))) }
+                        onSearch: { path.append(.search(SearchDestination(vaultID: destination.id))) },
+                        tabRequest: tabRequest,
+                        onOpenContact: { open(contact: $0, in: destination.id) }
                     )
                     // A new view model for each vault shown.
                     .id(destination.id)
                 case let .search(search):
-                    SearchRoute(viewModel: makeSearch(search.vaultID))
+                    SearchRoute(viewModel: makeSearch(search.vaultID)) { vaultID, contactID in
+                        open(contact: contactID, in: vaultID)
+                    }
+                case let .contact(contact):
+                    ContactRoute(
+                        viewModel: makeContact(contact.vaultID, contact.contactID),
+                        onBack: { _ = path.popLast() },
+                        onTab: { tab in
+                            path = path.backToVault()
+                            tabRequest = VaultTabRequest(tab: tab, serial: (tabRequest?.serial ?? 0) + 1)
+                        },
+                        onOpenContact: { open(contact: $0, in: contact.vaultID) }
+                    )
+                    // A new view model for each contact shown.
+                    .id(contact)
                 }
             }
         }
@@ -97,6 +116,10 @@ struct VaultsRoute: View {
                 onCancelSwitch: { account.cancelSwitch() }
             )
         }
+    }
+
+    private func open(contact contactID: String, in vaultID: String) {
+        path.append(.contact(ContactDestination(vaultID: vaultID, contactID: contactID)))
     }
 }
 

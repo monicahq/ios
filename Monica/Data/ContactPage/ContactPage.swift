@@ -1,0 +1,242 @@
+import Foundation
+
+// What a contact's page shows, as the instance answers it: six parts, each asked, kept and shown on
+// its own, as the dashboard's sections are. Every value is `Codable` because the offline copy keeps
+// each part as JSON. See `specs/009-contact-view/data-model.md` and `research.md`, R1.
+
+/// The parts of a contact's page.
+enum ContactPart: String, CaseIterable, Codable, Sendable {
+    case contact
+    case pages
+    case reminders
+    case relationships
+    case groups
+    case timeline
+}
+
+/// One part's value, as the repository answers it and the copy keeps it.
+enum ContactPartContent: Hashable, Codable, Sendable {
+    case contact(ContactSummary)
+    case pages(ContactPages)
+    case reminders(ContactReminders)
+    case relationships(ContactRelationships)
+    case groups(ContactGroups)
+    case timeline(ContactTimeline)
+
+    var part: ContactPart {
+        switch self {
+        case .contact: .contact
+        case .pages: .pages
+        case .reminders: .reminders
+        case .relationships: .relationships
+        case .groups: .groups
+        case .timeline: .timeline
+        }
+    }
+}
+
+// MARK: contact
+
+/// The header and the facts of the page.
+struct ContactSummary: Hashable, Codable, Sendable {
+    let id: String
+    let name: String
+    let hasPhoto: Bool
+    let isFavourite: Bool
+    let isPartial: Bool
+    let isArchived: Bool
+    let isMe: Bool
+    /// In whole years; nil when the birthday is not known (or is sensitive).
+    let age: Int?
+    let templateName: String?
+    /// The last time something counted as being in touch; nil when never.
+    let lastInTouch: Date?
+    /// The instance's last change of the contact.
+    let updatedAt: Date?
+
+    /// The face drawn for the person: with the address of their photo under `base` when they have
+    /// one and `base` is given, initials otherwise.
+    func face(vaultID: String, base: String?) -> Face {
+        PersonEntry(id: id, name: name, viewedAt: nil, hasPhoto: hasPhoto).face(vaultID: vaultID, base: base)
+    }
+}
+
+// MARK: pages
+
+/// The contact's template pages with what is written on them, formatted by the instance.
+struct ContactPages: Hashable, Codable, Sendable {
+    let pages: [TemplatePage]
+}
+
+struct TemplatePage: Hashable, Codable, Sendable, Identifiable {
+    let id: String
+    let key: String?
+    let label: String
+    let sections: [TemplateSection]
+}
+
+struct TemplateSection: Hashable, Codable, Sendable, Identifiable {
+    let id: String
+    let title: String
+    let fields: [TemplateField]
+}
+
+/// One field of a section. Its type is kept as the instance's text, so a type added later still
+/// shows its label and value (research.md R3).
+struct TemplateField: Hashable, Codable, Sendable, Identifiable {
+    let id: String
+    let label: String
+    let type: String
+    /// Sensitive, and the app's token cannot read it: nothing else is given.
+    let isHidden: Bool
+    /// As the contact page shows it, in the person's formats; nil when the field holds nothing.
+    let value: String?
+    /// The raw number or address, for a phone, an email or a link only: what dialling or writing
+    /// takes, without the label the value carries.
+    let rawValue: String?
+    /// For a file, an image or an avatar: the file's name.
+    let fileName: String?
+    /// For a repeating field: its rows, in order; nil for any other field.
+    let rows: [FieldRow]?
+}
+
+/// One row of a repeating field.
+struct FieldRow: Hashable, Codable, Sendable, Identifiable {
+    let id: String
+    let fields: [TemplateField]
+}
+
+// MARK: reminders
+
+/// The reminder dates of the contact still waiting for an answer.
+struct ContactReminders: Hashable, Codable, Sendable {
+    let dates: [ReminderDate]
+}
+
+/// How often a reminder comes back.
+struct ReminderRepeat: Hashable, Codable, Sendable {
+    enum Cadence: String, Codable, Sendable {
+        case once, weekly, monthly, yearly
+    }
+
+    let cadence: Cadence
+    /// Every how many weeks, months or years; 1 for every one.
+    let interval: Int
+}
+
+struct ReminderDate: Hashable, Codable, Sendable, Identifiable {
+    typealias Repeat = ReminderRepeat
+
+    let id: String
+    let name: String
+    let day: Day
+    let category: AttentionEntry.Category
+    /// Nil when the reminder it belongs to is not known.
+    let `repeat`: Repeat?
+}
+
+/// The segments of the Reminders block.
+enum ReminderFilter: String, CaseIterable, Codable, Sendable {
+    case all, overdue, today, upcoming
+}
+
+// MARK: relationships
+
+/// Every link between the contact and somebody else of the vault.
+struct ContactRelationships: Hashable, Codable, Sendable {
+    let relationships: [Relation]
+}
+
+struct Relation: Hashable, Codable, Sendable, Identifiable {
+    /// What a relationship type stands for, as the instance names it (`system_behavior`): never
+    /// translated nor renamed, unlike the type's name.
+    enum Behaviour: String, Codable, Sendable {
+        case parentage, romantic, none
+    }
+
+    enum Status: String, Codable, Sendable {
+        case current, ended
+    }
+
+    let id: String
+    let typeName: String
+    let behaviour: Behaviour
+    let status: Status
+    /// The side that is not the contact.
+    let other: Related
+    /// Whether the contact is `contact_a` (the parent, for a parentage type).
+    let contactHoldsRoleA: Bool
+}
+
+/// Somebody linked to the contact.
+struct Related: Hashable, Codable, Sendable, Identifiable {
+    let id: String
+    let name: String
+    /// Named only, without a page of their own.
+    let isPartial: Bool
+    /// What they are to the contact ("father", "partner"); nil when the type gives no role.
+    let role: String?
+}
+
+// MARK: groups
+
+struct ContactGroups: Hashable, Codable, Sendable {
+    let memberships: [Membership]
+}
+
+struct Membership: Hashable, Codable, Sendable, Identifiable {
+    let id: String
+    let groupName: String
+    let joinedOn: Day?
+    let leftOn: Day?
+    let isCurrent: Bool
+}
+
+// MARK: timeline
+
+/// The latest past life events of the contact.
+struct ContactTimeline: Hashable, Codable, Sendable {
+    /// How many the Timeline block asks for.
+    static let rowsShown = 5
+
+    let events: [TimelineEvent]
+    /// How many there are in all.
+    let total: Int
+
+    /// Whether the contact has more life events than those shown.
+    var hasMore: Bool {
+        total > events.count
+    }
+
+    /// The events by year, newest year first, in the instance's order within a year. Events without
+    /// a readable day come last, under a nil year.
+    var byYear: [(year: Int?, events: [TimelineEvent])] {
+        var years: [(year: Int?, events: [TimelineEvent])] = []
+        for event in events {
+            let year = event.day?.year
+            if let index = years.firstIndex(where: { $0.year == year }) {
+                years[index].events.append(event)
+            } else {
+                years.append((year, [event]))
+            }
+        }
+        return years.sorted { lhs, rhs in
+            switch (lhs.year, rhs.year) {
+            case let (left?, right?): left > right
+            case (.some, nil): true
+            default: false
+            }
+        }
+    }
+}
+
+struct TimelineEvent: Hashable, Codable, Sendable, Identifiable {
+    let id: String
+    let title: String
+    let day: Day?
+    let precision: DatePrecision
+    let place: String?
+    let note: String?
+    /// The names of the people who were there besides the contact, in order.
+    let others: [String]
+}

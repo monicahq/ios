@@ -160,4 +160,46 @@ struct OfflineMigrationTests {
         #expect(try context.fetchCount(FetchDescriptor<Freshness>()) == 1)
         #expect(try context.fetchCount(FetchDescriptor<CachedContact>()) == 0)
     }
+
+    /// Writes a store as version 4 of the app did, then lets it go.
+    private func writeVersion4() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let schema = Schema(versionedSchema: OfflineSchemaV4.self)
+        let container = try ModelContainer(
+            for: schema,
+            configurations: ModelConfiguration(schema: schema, url: folder.appending(path: OfflineCopy.storeName))
+        )
+        let context = ModelContext(container)
+        context.insert(OfflineSchemaV1.CopyInfo(owner: owner, lastContactAt: start))
+        context.insert(OfflineSchemaV1.Freshness(kind: "vaults", updatedAt: start))
+        context.insert(OfflineSchemaV2.CachedVault(
+            serverID: "personal", syncedAt: start, position: 0, name: "Personal", details: nil,
+            colour: "#3f5fd0", isDefault: true, contactCount: 6
+        ))
+        context.insert(OfflineSchemaV3.CachedDashboardSection(
+            vaultID: "personal", kind: "timeline", count: 4, entries: Data("{}".utf8), syncedAt: start
+        ))
+        context.insert(OfflineSchemaV4.CachedContact(
+            ContactRow(
+                id: "pam", name: "Pam Beesly", nickname: nil, isFavourite: false, isPartial: false, isMe: false,
+                detail: nil, lastSpoke: nil, hasPhoto: false
+            ),
+            vaultID: "personal",
+            at: start
+        ))
+        try context.save()
+    }
+
+    @Test func `a copy of version 4 opens with its vaults, dashboard and people intact and no contact page yet`() throws {
+        try writeVersion4()
+        let copy = OfflineCopy(directory: folder, isProtectedDataAvailable: { true })
+
+        copy.open(owner: owner, now: start.addingTimeInterval(60))
+
+        let context = try #require(copy.context)
+        #expect(try context.fetch(FetchDescriptor<CachedVault>()).map(\.name) == ["Personal"])
+        #expect(try context.fetch(FetchDescriptor<CachedDashboardSection>()).map(\.count) == [4])
+        #expect(try context.fetch(FetchDescriptor<CachedContact>()).map(\.name) == ["Pam Beesly"])
+        #expect(try context.fetchCount(FetchDescriptor<CachedContactPart>()) == 0)
+    }
 }

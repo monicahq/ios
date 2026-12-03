@@ -23,10 +23,41 @@ struct SearchDestination: Hashable {
     let vaultID: String
 }
 
-/// Where the list of vaults leads, in its navigation stack: a vault, then above it its search.
+/// A contact's page, opened from People, a search result or another contact's page.
+struct ContactDestination: Hashable {
+    let vaultID: String
+    let contactID: String
+}
+
+/// Where the list of vaults leads, in its navigation stack: a vault, then above it its search and
+/// the contacts opened.
 enum VaultsDestination: Hashable {
     case vault(VaultDestination)
     case search(SearchDestination)
+    case contact(ContactDestination)
+}
+
+extension [VaultsDestination] {
+    /// The path back to the vault under everything opened above it: what a tab of the tab bar drawn
+    /// on a contact's page leads to (`specs/009-contact-view/research.md`, R7). Unchanged without a
+    /// vault.
+    func backToVault() -> [VaultsDestination] {
+        guard let index = lastIndex(where: {
+            if case .vault = $0 {
+                true
+            } else {
+                false
+            }
+        }) else { return self }
+        return Array(self[...index])
+    }
+}
+
+/// A tab asked of the vault from above it, from the tab bar of a contact's page. Each request is new,
+/// even for the same tab.
+struct VaultTabRequest: Equatable {
+    let tab: VaultTab
+    let serial: Int
 }
 
 /// A vault: its Dashboard and People screens and the tab bar between them. Both screens stay alive
@@ -43,6 +74,10 @@ struct VaultRoute: View {
     let onSwitchVault: (String, VaultTab) -> Void
     let onAllVaults: () -> Void
     let onSearch: () -> Void
+    /// The last tab asked from a page above the vault.
+    var tabRequest: VaultTabRequest?
+    /// Opens a contact's page from People.
+    var onOpenContact: (String) -> Void = { _ in }
 
     @State private var people: PeopleViewModel?
 
@@ -65,7 +100,8 @@ struct VaultRoute: View {
                     accountName: accountName,
                     onAccount: onAccount,
                     onSwitchVault: { onSwitchVault($0, .people) },
-                    onAllVaults: onAllVaults
+                    onAllVaults: onAllVaults,
+                    onOpen: onOpenContact
                 )
                 .shown(tab == .people)
             }
@@ -77,6 +113,11 @@ struct VaultRoute: View {
         // either tab or the tab bar.
         .accessibilityAction(.escape, onAllVaults)
         .onAppear { select(tab) }
+        .onChange(of: tabRequest) { _, request in
+            if let request {
+                select(request.tab)
+            }
+        }
     }
 
     private func select(_ tab: VaultTab) {

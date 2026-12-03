@@ -12,14 +12,18 @@ struct FaceView: View {
     /// faces fit a card.
     @ScaledMetric private var size: CGFloat
 
-    init(face: Face, photo: Data?, size: CGFloat = 32) {
+    /// The largest it grows to with the text size.
+    private let maxSize: CGFloat
+
+    init(face: Face, photo: Data?, size: CGFloat = 32, maxSize: CGFloat = 56) {
         self.face = face
         self.photo = photo
+        self.maxSize = maxSize
         _size = ScaledMetric(wrappedValue: size, relativeTo: .subheadline)
     }
 
     var body: some View {
-        let side = min(size, 56)
+        let side = min(size, maxSize)
         Group {
             if let photo, let image = UIImage(data: photo) {
                 Image(uiImage: image)

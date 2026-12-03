@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// One person of the People list: face, name, star, "Me", second line, and how long ago they last
-/// spoke. One VoiceOver element, not a button: a person cannot be opened yet. Stateless. See
-/// `specs/007-contacts-list/contracts/ui.md`.
+/// spoke. One VoiceOver element, the label of the button that opens their page. Stateless. See
+/// `specs/007-contacts-list/contracts/ui.md` and `specs/009-contact-view/research.md`, R7.
 struct PeopleRowView: View {
     let row: ContactRow
     let face: Face
@@ -38,6 +38,7 @@ struct PeopleRowView: View {
         }
         .frame(minHeight: 54)
         .padding(.vertical, 4)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: row.spokenLabel(today: today, locale: locale)))
     }

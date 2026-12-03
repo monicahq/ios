@@ -136,6 +136,43 @@ struct SessionManagerOfflineTests {
         #expect(!folderExists)
     }
 
+    /// The ways a session ends, each erasing the copy.
+    enum Ending: CaseIterable {
+        case logOut, instanceChanged, refusedRenewal, expired, endedByInstance
+    }
+
+    @Test(arguments: Ending.allCases)
+    func `the parts of the contacts' pages are gone however the session ends`(ending: Ending) async throws {
+        try await harness.signIn()
+        let owner = try #require(harness.sessionManager.session?.copyOwner)
+        try #require(harness.offlineCopy.context).insert(CachedContactPart(
+            vaultID: "personal", contactID: "chandlerbing", part: "contact", content: Data("{}".utf8),
+            serverUpdatedAt: nil, syncedAt: harness.clock.now
+        ))
+        harness.offlineCopy.save()
+
+        switch ending {
+        case .logOut:
+            await harness.sessionManager.logOut()
+        case .instanceChanged:
+            await harness.sessionManager.logOut(reason: .instanceChanged)
+        case .refusedRenewal, .expired:
+            harness.monica.settings.refusesRenewal = true
+            harness.clock.advance(by: ending == .expired ? 31 * 24 * 3600 : 3600)
+            _ = try? await harness.sessionManager.authorizedGet("/api/v1/me")
+        case .endedByInstance:
+            harness.monica.settings.override = { request in
+                request.url.path().hasSuffix("/api/v1/me") ? .json(401, #"{"message":"Unauthenticated."}"#) : nil
+            }
+            _ = try? await harness.sessionManager.authorizedGet("/api/v1/me")
+        }
+
+        #expect(!folderExists)
+        let reopened = harness.relaunchedCopy()
+        reopened.open(owner: owner, now: harness.clock.now)
+        #expect(try #require(reopened.context).fetchCount(FetchDescriptor<CachedContactPart>()) == 0)
+    }
+
     // MARK: Sweeping at launch
 
     @Test func `a launch signed out erases a copy found on disk`() {

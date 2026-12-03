@@ -93,6 +93,13 @@
             var failingDashboardRoutes: Set<DashboardRoute> = []
             /// The search engine cannot be reached: the search answers 503.
             var searchUnavailable = false
+            /// The contacts' pages, by contact id, in every vault of the account; any other contact
+            /// answers 404.
+            var contactSheets: [String: ContactSheet] = [:]
+            /// Contact page routes that fail as if the network dropped.
+            var failingContactRoutes: Set<ContactRoute> = []
+            /// Groups are not switched on for the account: every group route answers 404.
+            var groupsOff = false
         }
 
         /// What the fake holds and counts. Internal for its extensions in other files.
@@ -164,7 +171,7 @@
             if let answer = settings.override?(request) {
                 return answer
             }
-            if let answer = vaultsOrUnreachable(request, settings: settings) {
+            if let answer = vaultsOrUnreachable(request, settings: settings) ?? relationshipTypes(request, settings: settings) {
                 return answer
             }
             // Routed by the end of the path, so the fake also plays an instance served under a

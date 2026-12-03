@@ -45,3 +45,17 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Search: Without a connection, the people kept on the phone by People are searched by name and details, with a notice that the results are partial and since when.
 * Search: When the instance's search engine is down, the web's "Search is unavailable right now" shows.
 * App: An instance that cannot answer for a moment (maintenance) now says so on every screen.
+* Contact: Tapping a person in People or in Search opens their page, as on the web, with their photo or initials, name, age, favourite star and whether they are partial, archived or you.
+* Contact: The page says when you were last in touch, how many reminders wait for an answer and which template describes the contact.
+* Contact: Call, Message and Mail open the phone, Messages and Mail with the contact's first number and email, and say so when no app can open them.
+* Contact: The tabs follow the contact's template: Overview, one tab per template page with how many fields are filled, then Relationships with how many there are.
+* Contact: Each template page shows its sections and fields as the instance renders them, whatever their type, with repeating fields row by row, hidden fields marked and empty ones saying "Not recorded".
+* Contact: Phone numbers, email addresses and web addresses in a template page open the matching app.
+* Contact: The Reminders block lists the dates waiting for an answer, filtered by All, Overdue, Today and Upcoming, with how often each comes back.
+* Contact: The Immediate family block shows parents, partners and children, each opening their own page.
+* Contact: The Groups block shows the contact's groups and since when, and is hidden when groups are switched off on the instance.
+* Contact: The Life events block shows the five latest events by year, with where and with whom.
+* Contact: The Relationships tab lists every relationship by type, current ones first, ended ones marked.
+* Contact: Each block loads on its own and can be tried again alone when it fails, and a contact deleted meanwhile says it cannot be found.
+* Contact: The vault's tab bar stays at the bottom of the page and goes back to the vault's tabs.
+* Contact: Without a connection, the page stays readable from the copy on the phone, with "Not up to date".
