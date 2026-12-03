@@ -1,0 +1,172 @@
+import Foundation
+import SwiftData
+
+/// The single source of truth for contacts' pages: each part is asked of the instance on its own and
+/// kept on its own in the offline copy, so a part shows at once, refreshes or goes stale without the
+/// others. See `specs/009-contact-view/contracts/monica-api.md` and `research.md`, R1 and R6.
+@MainActor
+final class ContactPageRepository {
+    /// The largest page the API gives.
+    static let pageSize = 100
+
+    private let sessionManager: SessionManager
+    private let offlineCopy: OfflineCopy
+    private let now: () -> Date
+    private let calendar: Calendar
+
+    init(
+        sessionManager: SessionManager,
+        offlineCopy: OfflineCopy,
+        now: @escaping () -> Date = Date.init,
+        calendar: Calendar = .current
+    ) {
+        self.sessionManager = sessionManager
+        self.offlineCopy = offlineCopy
+        self.now = now
+        self.calendar = calendar
+    }
+
+    /// The instance address, under which contacts' photos are asked; nil while signed out.
+    var instanceBase: String? {
+        sessionManager.session?.instance
+    }
+
+    /// Today on the phone, which separates what is overdue from what is upcoming.
+    var today: Day {
+        Day(now(), calendar: calendar)
+    }
+
+    // MARK: The instance
+
+    /// One part of a contact's page, as the instance answers it now, kept in the copy. A part made of
+    /// two requests asks both together and succeeds only when both do.
+    func part(_ part: ContactPart, vaultID: String, contactID: String) async throws(ApiError) -> ContactPartContent {
+        let vault = Self.encoded(vaultID)
+        let contact = Self.encoded(contactID)
+        let path = "/api/v1/vaults/\(vault)/contacts/\(contact)"
+        let content: ContactPartContent
+        var updatedAt: Date?
+        switch part {
+        case .contact:
+            let answer: ApiDocument<ContactSummaryResource> = try await get(path)
+            updatedAt = answer.data.attributes.updatedAt.map { Date(timeIntervalSince1970: $0) }
+            content = .contact(answer.data.summary)
+        case .pages:
+            let answer: ApiDocument<ContactPagesResource> = try await get("\(path)/pages")
+            content = .pages(answer.data.pages)
+        case .reminders:
+            async let dates: ApiPage<ReminderDateResource> = get("\(path)/reminder-occurrences?per_page=\(Self.pageSize)")
+            async let reminders: ApiPage<ReminderResource> = get("\(path)/reminders?per_page=\(Self.pageSize)")
+            let datesAnswer: ApiPage<ReminderDateResource>, remindersAnswer: ApiPage<ReminderResource>
+            do {
+                (datesAnswer, remindersAnswer) = try await (dates, reminders)
+            } catch {
+                throw Self.apiError(error)
+            }
+            content = .reminders(contactReminders(dates: datesAnswer.items, reminders: remindersAnswer.items, today: today))
+        case .relationships:
+            async let relationships: [RelationshipResource] = every("\(path)/relationships")
+            async let types: [RelationshipTypeResource] = every("/api/v1/relationship-types")
+            let relationshipsAnswer: [RelationshipResource], typesAnswer: [RelationshipTypeResource]
+            do {
+                (relationshipsAnswer, typesAnswer) = try await (relationships, types)
+            } catch {
+                throw Self.apiError(error)
+            }
+            content = .relationships(contactRelationships(contactID: contactID, relationships: relationshipsAnswer, types: typesAnswer))
+        case .groups:
+            let answer: ApiList<MembershipResource> = try await get("\(path)/groups")
+            content = .groups(ContactGroups(memberships: answer.items.map(\.membership)))
+        case .timeline:
+            let answer: ApiPage<LifeEventResource> = try await get(
+                "/api/v1/vaults/\(vault)/life-events?contact=\(contact)&slice=past&per_page=\(ContactTimeline.rowsShown)"
+            )
+            content = .timeline(ContactTimeline(events: answer.items.map { $0.event(contactID: contactID) }, total: answer.total))
+        }
+        keep(content, vaultID: vaultID, contactID: contactID, serverUpdatedAt: updatedAt)
+        return content
+    }
+
+    /// The error of one of two requests started together.
+    private static func apiError(_ error: any Error) -> ApiError {
+        error as? ApiError ?? .failed(.unexpectedAnswer)
+    }
+
+    /// Every item of a paged list, page after page until the instance's total is reached.
+    private func every<Item: Decodable & Sendable>(_ path: String) async throws(ApiError) -> [Item] {
+        var items: [Item] = []
+        var page = 1
+        while true {
+            let answer: ApiPage<Item> = try await get("\(path)?per_page=\(Self.pageSize)&page=\(page)")
+            items += answer.items
+            // An empty page ends it too, should the total be wrong.
+            guard items.count < answer.total, !answer.items.isEmpty else { return items }
+            page += 1
+        }
+    }
+
+    private func get<Value: Decodable>(_ path: String) async throws(ApiError) -> Value {
+        let response: MonicaClient.Response
+        do {
+            response = try await sessionManager.authorized("GET", path)
+        } catch {
+            throw ApiError(error)
+        }
+        return try response.decoded()
+    }
+
+    private static func encoded(_ id: String) -> String {
+        id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id
+    }
+
+    // MARK: The offline copy
+
+    /// A part as the instance last answered it, or nil when none was kept or it cannot be read (a
+    /// copy written by a later version of the app).
+    func cachedPart(_ part: ContactPart, vaultID: String, contactID: String) -> Cached<ContactPartContent>? {
+        guard let row = row(part, vaultID: vaultID, contactID: contactID),
+              let content = try? JSONDecoder().decode(ContactPartContent.self, from: row.content),
+              content.part == part
+        else { return nil }
+        return Cached(value: content, updatedAt: row.syncedAt)
+    }
+
+    /// Forgets every part of a contact the instance no longer has.
+    func forget(vaultID: String, contactID: String) {
+        guard let context = offlineCopy.context,
+              let rows = try? context.fetch(FetchDescriptor<CachedContactPart>(
+                  predicate: #Predicate { $0.vaultID == vaultID && $0.contactID == contactID }
+              ))
+        else { return }
+        for row in rows {
+            context.delete(row)
+        }
+        offlineCopy.save()
+    }
+
+    /// Makes the copy of a part what the instance just answered. Read only: a part is never changed
+    /// on the phone. No photo address is kept: the summary only says whether there is a photo.
+    private func keep(_ content: ContactPartContent, vaultID: String, contactID: String, serverUpdatedAt: Date?) {
+        guard let context = offlineCopy.context, let data = try? JSONEncoder().encode(content) else { return }
+        if let row = row(content.part, vaultID: vaultID, contactID: contactID) {
+            row.content = data
+            row.serverUpdatedAt = serverUpdatedAt
+            row.syncedAt = now()
+        } else {
+            context.insert(CachedContactPart(
+                vaultID: vaultID, contactID: contactID, part: content.part.rawValue,
+                content: data, serverUpdatedAt: serverUpdatedAt, syncedAt: now()
+            ))
+        }
+        offlineCopy.save()
+    }
+
+    private func row(_ part: ContactPart, vaultID: String, contactID: String) -> CachedContactPart? {
+        let part = part.rawValue
+        var descriptor = FetchDescriptor<CachedContactPart>(
+            predicate: #Predicate { $0.vaultID == vaultID && $0.contactID == contactID && $0.part == part }
+        )
+        descriptor.fetchLimit = 1
+        return try? offlineCopy.context?.fetch(descriptor).first
+    }
+}

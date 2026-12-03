@@ -11,7 +11,8 @@
                 return .failure(.cannotConnectToHost)
             }
             guard let range = request.url.path().range(of: "/api/v1/vaults") else { return nil }
-            return vaults(request, route: String(request.url.path()[range.upperBound...]))
+            let route = String(request.url.path()[range.upperBound...])
+            return contactPage(request, route: route, settings: settings) ?? vaults(request, route: route)
         }
 
         /// A typical account's vaults: one default, and the three ways of counting contacts.

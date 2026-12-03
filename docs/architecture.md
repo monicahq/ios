@@ -141,8 +141,8 @@ rules are in `specs/004-offline-reading/contracts/offline-copy.md`; in short:
 
 - `Data/Offline/OfflineCopy` is one SwiftData store (`Application Support/OfflineCopy/`), protected
   by Data Protection until the first unlock after a restart and excluded from backups. Its models
-  are all in `Data/Offline/OfflineSchema.swift`, so erasing the folder erases every kind of data at
-  once. The store has shipped: a change to a model adds a schema version (`OfflineSchemaV4` today,
+  are all in `Data/Offline/OfflineSchema.swift` (version 5 in `OfflineSchemaV5.swift`), so erasing the folder erases every kind of data at
+  once. The store has shipped: a change to a model adds a schema version (`OfflineSchemaV5` today,
   aliased `OfflineSchema`) and a stage to `OfflineMigrationPlan` (a lightweight one when it only adds
   optional properties), keeps the earlier versions unchanged, and is covered by a test opening a
   store written with the version before (`OfflineMigrationTests`).
@@ -160,6 +160,12 @@ rules are in `specs/004-offline-reading/contracts/offline-copy.md`; in short:
   its place in each filter's list (Everybody, Favourites, Partial); page 1 of a list replaces that
   list, a later page fills its own places, a contact left in no list is removed, and search answers
   are never kept (offline, the copy is searched on the phone).
+  `Data/ContactPage/ContactPageRepository` loads a contact's page in six parts (the contact, its
+  template pages, reminders, relationships, groups, life events), each asked on its own, and keeps
+  each as one `CachedContactPart` (its value as JSON, `serverUpdatedAt` from the contact), replaced
+  by each answer. A part the instance says is gone is forgotten with the rest of the contact
+  (`forget(vaultID:contactID:)`); `ContactRepository.forget(vaultID:)` forgets a vault's pages too.
+  The template pages are kept as the instance renders them: the phone never interprets a template.
   `Data/Search/SearchRepository` asks the vault search and keeps nothing: searches answered by the
   server are the constitution's named exception. When the instance cannot be reached, the Search
   screen reads the people People kept (`ContactRepository.keptPeople(vaultID:)`), says the results
@@ -201,6 +207,15 @@ menu, a trailing button). Switching vault from the menu keeps the tab shown
 (`VaultTopBarButton` without an action). The dashboard's search button pushes `Search/SearchScreen`,
 which shows the system navigation bar, its back button and the system search bar.
 
+A row of People or of Search pushes `ContactPage/ContactScreen` (`VaultsDestination.contact`,
+`ContactDestination`). Its view model loads every part at once and each block shows its own
+loading, failure (with Try again) or offline state, so one part failing never hides the others.
+The tabs come from the contact's template (Overview, then one tab per template page, then
+Relationships), and a page's sections and fields are drawn from what the instance answered, whatever
+their type. The contact page keeps the vault's tab bar: choosing a tab cuts the path back to the
+vault (`[VaultsDestination].backToVault()`) and hands `VaultRoute` a `VaultTabRequest`, a tab and a
+serial, so asking for the tab already shown still works.
+
 ## Languages
 
 - Every text lives in `Monica/Resources/Localizable.xcstrings`, under a key shared with the
@@ -226,5 +241,8 @@ Dynamic Type.
   (`Color.hairlineStrong` is lighter: it is for separators, not for shapes that must be seen).
 - A vault's colour is one of eight pairs (initial and tint, `Colors/Vault`), measured at 4.5:1 in
   light and dark; `Theme/VaultColours.swift` maps `VaultColour` to them and to a spoken name.
+- Actions that open another app or a link (call, message, mail, a phone or web address in a
+  field) use `Color.action`, the only blue of the app, measured at 4.5:1 on the card in light and
+  dark.
 - Controls floating over content use `Theme/FloatingStyles.swift`: Liquid Glass from iOS 26, the
   standard material or a solid fill before, and solid with Reduce Transparency.

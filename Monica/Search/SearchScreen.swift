@@ -3,6 +3,8 @@ import SwiftUI
 /// Connects `SearchScreen` to its `SearchViewModel`.
 struct SearchRoute: View {
     @State var viewModel: SearchViewModel
+    /// Opens a person's page, in the vault they were found in.
+    var onOpen: (_ vaultID: String, _ contactID: String) -> Void = { _, _ in }
 
     var body: some View {
         SearchScreen(
@@ -12,7 +14,8 @@ struct SearchRoute: View {
             onScope: { viewModel.select($0) },
             onTryAgain: { viewModel.tryAgain() },
             onLoadMore: { Task { await viewModel.loadMore() } },
-            onRetryPage: { Task { await viewModel.retryPage() } }
+            onRetryPage: { Task { await viewModel.retryPage() } },
+            onOpen: onOpen
         )
     }
 }
@@ -31,6 +34,8 @@ struct SearchScreen: View {
     let onTryAgain: () -> Void
     let onLoadMore: () -> Void
     let onRetryPage: () -> Void
+    /// Opens a person's page, in the vault they were found in.
+    var onOpen: (_ vaultID: String, _ contactID: String) -> Void = { _, _ in }
     /// What the offline notice counts from: now, or a fixed date in previews.
     var now: Date = .now
     /// Whether the search bar is active, keyboard up: it is when the screen arrives.
@@ -144,12 +149,17 @@ struct SearchScreen: View {
         let lastRows = Set(people.suffix(Self.rowsBeforeEnd).map(\.id))
         return Section {
             ForEach(people) { person in
-                SearchRowView(person: person, words: state.words, showsVault: state.showsVault)
-                    .onAppear {
-                        if lastRows.contains(person.id) {
-                            onLoadMore()
-                        }
+                Button {
+                    onOpen(person.vaultID, person.id)
+                } label: {
+                    SearchRowView(person: person, words: state.words, showsVault: state.showsVault)
+                }
+                .buttonStyle(.plain)
+                .onAppear {
+                    if lastRows.contains(person.id) {
+                        onLoadMore()
                     }
+                }
             }
         } header: {
             if let header {

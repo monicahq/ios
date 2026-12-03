@@ -240,6 +240,21 @@ struct ContactRepositoryTests {
         #expect(try records().allSatisfy { $0.vaultID == "work" })
     }
 
+    @Test func `forgetting a vault also removes the pages of its people, and only its`() async throws {
+        let repository = try await signedIn()
+        harness.monica.settings.contactSheets = FakeMonica.sheetsOfTheDesign
+        let pages = harness.contactPageRepository
+        _ = try await pages.part(.contact, vaultID: "personal", contactID: "chandlerbing")
+        _ = try await pages.part(.pages, vaultID: "personal", contactID: "chandlerbing")
+        _ = try await pages.part(.contact, vaultID: "work", contactID: "rossgeller")
+
+        repository.forget(vaultID: "personal")
+
+        #expect(pages.cachedPart(.contact, vaultID: "personal", contactID: "chandlerbing") == nil)
+        #expect(pages.cachedPart(.pages, vaultID: "personal", contactID: "chandlerbing") == nil)
+        #expect(pages.cachedPart(.contact, vaultID: "work", contactID: "rossgeller") != nil)
+    }
+
     @Test func `the people kept are gone once the session ends`() async throws {
         let repository = try await signedIn()
         _ = try await repository.page(vaultID: "personal", filter: .all, page: 1)

@@ -8,6 +8,8 @@ struct PeopleRoute: View {
     let onAccount: () -> Void
     let onSwitchVault: (String) -> Void
     let onAllVaults: () -> Void
+    /// Opens a person's page.
+    var onOpen: (String) -> Void = { _ in }
 
     var body: some View {
         PeopleScreen(
@@ -22,7 +24,8 @@ struct PeopleRoute: View {
             onRowAppear: { row in Task { await viewModel.loadAvatar(for: row) } },
             onAccount: onAccount,
             onSwitchVault: onSwitchVault,
-            onAllVaults: onAllVaults
+            onAllVaults: onAllVaults,
+            onOpen: onOpen
         )
         .task { await viewModel.load() }
     }
@@ -47,6 +50,8 @@ struct PeopleScreen: View {
     let onAccount: () -> Void
     let onSwitchVault: (String) -> Void
     let onAllVaults: () -> Void
+    /// Opens a person's page.
+    var onOpen: (String) -> Void = { _ in }
     /// What "last spoke" counts from: now, or a fixed date in previews.
     var now: Date = .now
 
@@ -220,13 +225,18 @@ struct PeopleScreen: View {
             Section {
                 ForEach(group.rows) { row in
                     let face = state.face(of: row)
-                    PeopleRowView(row: row, face: face, photo: face.avatarURL.flatMap { state.avatars[$0] }, today: today)
-                        .onAppear {
-                            onRowAppear(row)
-                            if lastRows.contains(row.id) {
-                                onLoadMore()
-                            }
+                    Button {
+                        onOpen(row.id)
+                    } label: {
+                        PeopleRowView(row: row, face: face, photo: face.avatarURL.flatMap { state.avatars[$0] }, today: today)
+                    }
+                    .buttonStyle(.plain)
+                    .onAppear {
+                        onRowAppear(row)
+                        if lastRows.contains(row.id) {
+                            onLoadMore()
                         }
+                    }
                 }
             } header: {
                 Text(verbatim: group.letter)

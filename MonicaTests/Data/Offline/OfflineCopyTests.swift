@@ -186,13 +186,17 @@ struct OfflineCopyTests {
             vaultID: "v1",
             at: start
         ))
+        context.insert(CachedContactPart(
+            vaultID: "v1", contactID: "c1", part: "contact", content: Data("{}".utf8), serverUpdatedAt: nil, syncedAt: start
+        ))
         copy.save()
 
         copy.erase()
         copy.open(owner: owner, now: start)
 
         let reopened = try #require(copy.context)
-        #expect(OfflineSchema.models.count == 5)
+        #expect(OfflineSchema.models.count == 6)
+        #expect(try reopened.fetchCount(FetchDescriptor<CachedContactPart>()) == 0)
         #expect(try reopened.fetchCount(FetchDescriptor<CachedContact>()) == 0)
         #expect(try reopened.fetchCount(FetchDescriptor<CachedVault>()) == 0)
         #expect(try reopened.fetchCount(FetchDescriptor<CachedDashboardSection>()) == 0)

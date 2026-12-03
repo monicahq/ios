@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// One person the search found: face, name in bold where the words are, "Archived", the vault when
-/// every vault is searched, and where the words were found. One VoiceOver element, not a button: a
-/// person cannot be opened yet. Stateless. See `specs/008-contact-search/contracts/ui.md`, "A row".
+/// every vault is searched, and where the words were found. One VoiceOver element, the label of the
+/// button that opens their page. Stateless. See `specs/008-contact-search/contracts/ui.md`, "A row".
 struct SearchRowView: View {
     let person: PersonFound
     let words: [String]
@@ -34,6 +34,7 @@ struct SearchRowView: View {
         }
         .frame(minHeight: 54)
         .padding(.vertical, 4)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: rowLabel(person, showsVault: showsVault, locale: locale)))
     }

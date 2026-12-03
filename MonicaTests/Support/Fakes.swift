@@ -75,6 +75,8 @@ struct Harness {
     let dashboardRepository: DashboardRepository
     let contactRepository: ContactRepository
     let searchRepository: SearchRepository
+    /// Its days are counted in UTC, as the dashboard's.
+    let contactPageRepository: ContactPageRepository
     /// The folder of the offline copy, of its own for each test.
     let copyFolder = temporaryCopyFolder()
     /// What `UIApplication.isProtectedDataAvailable` says for the copies this harness makes.
@@ -108,6 +110,9 @@ struct Harness {
         )
         contactRepository = ContactRepository(sessionManager: sessionManager, offlineCopy: offlineCopy, now: { [clock] in clock.now })
         searchRepository = SearchRepository(sessionManager: sessionManager)
+        contactPageRepository = ContactPageRepository(
+            sessionManager: sessionManager, offlineCopy: offlineCopy, now: { [clock] in clock.now }, calendar: Day.calendar
+        )
     }
 
     /// Another session manager on the same Keychain and the same offline copy folder: the app

@@ -167,8 +167,9 @@ struct PersonEntry: Hashable, Codable, Sendable, Identifiable {
 // MARK: Decoding
 
 /// A life event, as `GET /api/v1/vaults/{vault}/life-events` describes it.
-struct LifeEventResource: Decodable {
-    struct Participant: Decodable {
+struct LifeEventResource: Decodable, Sendable {
+    struct Participant: Decodable, Sendable {
+        let id: String?
         let name: String
     }
 
@@ -189,34 +190,50 @@ struct LifeEventResource: Decodable {
 }
 
 /// The attributes of a life event the dashboard reads; the others are ignored.
-struct LifeEventAttributes: Decodable {
+struct LifeEventAttributes: Decodable, Sendable {
     let name: String
     let happenedOn: String
     let datePrecision: String?
     let participants: [LifeEventResource.Participant]?
+    /// Where it happened; read by a contact's Timeline only.
+    let location: String?
+    /// What was written about it; read by a contact's Timeline only.
+    let narrative: String?
 
     enum CodingKeys: String, CodingKey {
-        case name, participants
+        case name, participants, location, narrative
         case happenedOn = "happened_on"
         case datePrecision = "date_precision"
     }
 }
 
+/// The attributes of a reminder date the app reads.
+struct ReminderDateAttributes: Decodable, Sendable {
+    let reminder: String?
+    let name: String
+    let date: String
+    let category: String?
+    let subject: ReminderDateResource.Subject?
+    /// `remembered` or `forgotten` once answered; nil while waiting.
+    let answer: String?
+    /// Why the date will not be asked about any more; nil otherwise.
+    let cancelledReason: String?
+
+    enum CodingKeys: String, CodingKey {
+        case reminder, name, date, category, subject, answer
+        case cancelledReason = "cancelled_reason"
+    }
+}
+
 /// A reminder date, as `GET /api/v1/vaults/{vault}/reminder-occurrences` describes it.
-struct ReminderDateResource: Decodable {
-    struct Subject: Decodable {
+struct ReminderDateResource: Decodable, Sendable {
+    struct Subject: Decodable, Sendable {
         let type: String
         let id: String?
         let name: String
     }
 
-    struct Attributes: Decodable {
-        let reminder: String?
-        let name: String
-        let date: String
-        let category: String?
-        let subject: Subject?
-    }
+    typealias Attributes = ReminderDateAttributes
 
     /// Null for a date too far off to have been generated yet.
     let id: String?

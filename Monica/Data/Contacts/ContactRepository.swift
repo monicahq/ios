@@ -100,7 +100,7 @@ final class ContactRepository {
         return Cached(value: people, updatedAt: oldest)
     }
 
-    /// Forgets every person of a vault the instance no longer has.
+    /// Forgets every person of a vault the instance no longer has, and the pages of them kept.
     func forget(vaultID: String) {
         guard let context = offlineCopy.context else { return }
         for record in records(vaultID: vaultID) {
@@ -109,6 +109,11 @@ final class ContactRepository {
         let prefix = Self.freshnessKind(vaultID: vaultID, filter: nil)
         for freshness in (try? context.fetch(FetchDescriptor<Freshness>())) ?? [] where freshness.kind.hasPrefix(prefix) {
             context.delete(freshness)
+        }
+        // The pages of its people opened go with it (`specs/009-contact-view/research.md`, R6).
+        let parts = FetchDescriptor<CachedContactPart>(predicate: #Predicate { $0.vaultID == vaultID })
+        for part in (try? context.fetch(parts)) ?? [] {
+            context.delete(part)
         }
         offlineCopy.save()
     }

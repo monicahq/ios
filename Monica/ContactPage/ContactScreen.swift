@@ -1,0 +1,177 @@
+import SwiftUI
+
+/// Connects `ContactScreen` to its `ContactViewModel`, and opens what the quick actions ask.
+struct ContactRoute: View {
+    @State var viewModel: ContactViewModel
+    let onBack: () -> Void
+    /// A tab of the vault's tab bar, chosen on the page.
+    let onTab: (VaultTab) -> Void
+    let onOpenContact: (String) -> Void
+
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        ContactScreen(
+            state: viewModel.state,
+            onBack: onBack,
+            onTab: onTab,
+            onTryAgain: { Task { await viewModel.tryAgain() } },
+            onRetry: { part in Task { await viewModel.retry(part) } },
+            onSelectTab: { viewModel.select($0) },
+            onFilter: { viewModel.filter($0) },
+            onOpenContact: onOpenContact,
+            onAction: { action in
+                guard let url = action.url else { return }
+                openURL(url) { accepted in
+                    if !accepted {
+                        viewModel.noAppFor(action.action)
+                    }
+                }
+            },
+            onDismissNotice: { viewModel.dismissNotice() }
+        )
+        .task { await viewModel.load() }
+        .task(id: viewModel.state.faceAddresses) { await viewModel.loadAvatars() }
+    }
+}
+
+/// A contact's page: the header, the facts, the tabs and what the tab chosen shows, under a floating
+/// top bar and above the vault's tab bar. Stateless. See `specs/009-contact-view/contracts/ui.md`.
+struct ContactScreen: View {
+    let state: ContactUiState
+    let onBack: () -> Void
+    let onTab: (VaultTab) -> Void
+    let onTryAgain: () -> Void
+    let onRetry: (ContactPart) -> Void
+    let onSelectTab: (ContactTab) -> Void
+    let onFilter: (ReminderFilter) -> Void
+    let onOpenContact: (String) -> Void
+    let onAction: (QuickAction) -> Void
+    let onDismissNotice: () -> Void
+    /// What relative times count from: now, or a fixed date in previews.
+    var now: Date = .now
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                switch state.contact {
+                case .loading:
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 48)
+                        .accessibilityLabel(Text("contact_loading"))
+                case .notFound:
+                    message("contact_not_found", button: "contact_go_back", action: onBack)
+                case let .failed(error):
+                    message(error.message, button: "contact_try_again", action: onTryAgain)
+                case .unavailable:
+                    EmptyView()
+                case let .loaded(summary, _):
+                    page(summary)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(Color.groupedPage)
+        .toolbar(.hidden, for: .navigationBar)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            ContactTopBarView(name: state.contact.value?.name, onBack: onBack)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VaultTabBarView(selection: .people, onSelect: onTab)
+        }
+        // The navigation bar is hidden: the escape gesture still goes back.
+        .accessibilityAction(.escape, onBack)
+        .onChange(of: state.contact) { _, contact in
+            switch contact {
+            case .notFound: AccessibilityNotification.Announcement(String(localized: "contact_not_found")).post()
+            case let .failed(error): AccessibilityNotification.Announcement(String(localized: error.message)).post()
+            default: break
+            }
+        }
+        .onChange(of: state.notice) { _, notice in
+            if notice == .noApp {
+                AccessibilityNotification.Announcement(String(localized: "contact_no_app")).post()
+            }
+        }
+        .onChange(of: state.staleSince == nil) {
+            AccessibilityNotification.Announcement(staleAnnouncement(since: state.staleSince, now: .now, locale: locale)).post()
+        }
+    }
+
+    @ViewBuilder
+    private func page(_ summary: ContactSummary) -> some View {
+        let face = state.face ?? Face(id: summary.id, name: summary.name)
+        ContactHeaderView(summary: summary, face: face, photo: face.avatarURL.flatMap { state.avatars[$0] })
+        StaleNoticeView(since: state.staleSince)
+            .frame(maxWidth: .infinity)
+        QuickActionsView(actions: state.quickActions, onAction: onAction)
+        if state.notice == .noApp {
+            HStack(alignment: .firstTextBaseline) {
+                Text("contact_no_app")
+                    .font(.subheadline)
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Button(action: onDismissNotice) {
+                    Image(systemName: "xmark")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.groupedMuted)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(Text("contact_dismiss"))
+            }
+            .padding(.leading, 16)
+            .background(Color.groupedCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        ContactFactsView(facts: state.facts(now: now, locale: locale))
+        ContactTabsView(tabs: state.tabs, selection: state.selectedTab, onSelect: onSelectTab)
+        tabContent(summary)
+    }
+
+    @ViewBuilder
+    private func tabContent(_ summary: ContactSummary) -> some View {
+        switch state.selectedTab {
+        case .overview:
+            ContactOverviewView(
+                state: state,
+                contactName: summary.name,
+                today: Day(now, calendar: .current),
+                onFilter: onFilter,
+                onRetry: onRetry,
+                onOpenContact: onOpenContact
+            )
+        case .page:
+            if let page = state.selectedPage {
+                TemplatePageView(page: page, contactName: summary.name)
+            }
+        case .relationships:
+            switch state.relationships {
+            case let .loaded(relationships, _):
+                RelationshipsView(relationships: relationships, onOpenContact: onOpenContact)
+            case let .failed(error):
+                PartPlaceholder(error: error, name: "contact_tab_relationships") { onRetry(.relationships) }
+            default:
+                PartPlaceholder(error: nil, name: "contact_tab_relationships") {}
+            }
+        }
+    }
+
+    private func message(_ text: LocalizedStringResource, button: LocalizedStringResource, action: @escaping () -> Void) -> some View {
+        VStack(spacing: 20) {
+            Text(text)
+                .font(.body)
+                .foregroundStyle(Color.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(String(localized: button), action: action)
+                .buttonStyle(OutlinedButtonStyle())
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 48)
+    }
+}

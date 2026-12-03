@@ -34,3 +34,5 @@ private struct Lossy<Value: Decodable>: Decodable {
         value = try? Value(from: decoder)
     }
 }
+
+extension ApiPage: Sendable where Item: Sendable {}
