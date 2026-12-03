@@ -66,13 +66,15 @@ struct AuthErrorTests {
         #expect(AuthError.timeout.isNetwork)
         #expect(!AuthError.unexpectedAnswer.isNetwork)
         #expect(!AuthError.sessionEnded.isNetwork)
+        #expect(!AuthError.unavailable.isNetwork)
     }
 
     @Test func `every error has its own message`() {
         let errors: [AuthError] = [
             .invalidAddress, .httpsRequired, .unreachable, .timeout, .certificate, .moved, .notMonica,
             .monicaTooOld, .appTooOld, .noAppSignIn, .registrationClosed, .cancelled, .signUpUnfinished,
-            .denied, .signInFailed, .signInExpired, .sessionExpired, .sessionEnded, .notAllowed, .unexpectedAnswer,
+            .denied, .signInFailed, .signInExpired, .sessionExpired, .sessionEnded, .notAllowed, .unavailable,
+            .unexpectedAnswer,
         ]
 
         #expect(Set(errors.map(\.message.key)).count == errors.count)

@@ -6,9 +6,10 @@ struct VaultsRoute: View {
     @State var account: AccountViewModel
     let makeDashboard: (String) -> DashboardViewModel
     let makePeople: (String) -> PeopleViewModel
+    let makeSearch: (String) -> SearchViewModel
     let makeNewVault: (_ offersDefault: Bool) -> NewVaultViewModel
 
-    @State private var path: [VaultDestination] = []
+    @State private var path: [VaultsDestination] = []
     @State private var isShowingAccount = false
     @State private var newVault: NewVaultViewModel?
 
@@ -18,7 +19,7 @@ struct VaultsRoute: View {
                 state: viewModel.state,
                 initials: account.state.initials,
                 accountName: account.state.name,
-                onVaultTap: { path.append(VaultDestination(id: $0)) },
+                onVaultTap: { path.append(.vault(VaultDestination(id: $0))) },
                 onNewVault: { newVault = makeNewVault(viewModel.state.hasVaults) },
                 onRefresh: { await viewModel.load() },
                 onTryAgain: { Task { await viewModel.tryAgain() } },
@@ -31,25 +32,31 @@ struct VaultsRoute: View {
             // The photos of the faces shown, once they show: again when the list changes them,
             // stopped when the list goes. Pull to refresh does not wait for them.
             .task(id: viewModel.state.faceAddresses) { await viewModel.loadAvatars() }
-            .navigationDestination(for: VaultDestination.self) { destination in
-                VaultRoute(
-                    dashboard: makeDashboard(destination.id),
-                    makePeople: { makePeople(destination.id) },
-                    tab: destination.tab,
-                    initials: account.state.initials,
-                    accountName: account.state.name,
-                    onAccount: { isShowingAccount = true },
-                    // Another vault takes this one's place, on the same tab, so Back still leads
-                    // to the list.
-                    onSwitchVault: { id, tab in
-                        if let next = destination.switching(to: id, on: tab) {
-                            path = [next]
-                        }
-                    },
-                    onAllVaults: { path.removeAll() }
-                )
-                // A new view model for each vault shown.
-                .id(destination.id)
+            .navigationDestination(for: VaultsDestination.self) { destination in
+                switch destination {
+                case let .vault(destination):
+                    VaultRoute(
+                        dashboard: makeDashboard(destination.id),
+                        makePeople: { makePeople(destination.id) },
+                        tab: destination.tab,
+                        initials: account.state.initials,
+                        accountName: account.state.name,
+                        onAccount: { isShowingAccount = true },
+                        // Another vault takes this one's place, on the same tab, so Back still leads
+                        // to the list.
+                        onSwitchVault: { id, tab in
+                            if let next = destination.switching(to: id, on: tab) {
+                                path = [.vault(next)]
+                            }
+                        },
+                        onAllVaults: { path.removeAll() },
+                        onSearch: { path.append(.search(SearchDestination(vaultID: destination.id))) }
+                    )
+                    // A new view model for each vault shown.
+                    .id(destination.id)
+                case let .search(search):
+                    SearchRoute(viewModel: makeSearch(search.vaultID))
+                }
             }
         }
         .sheet(isPresented: Binding(get: { newVault != nil }, set: {

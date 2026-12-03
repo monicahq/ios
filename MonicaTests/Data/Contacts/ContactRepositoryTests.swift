@@ -249,4 +249,45 @@ struct ContactRepositoryTests {
 
         #expect(repository.cachedContacts(vaultID: "personal", filter: .all) == nil)
     }
+
+    // MARK: The people kept, for the search offline
+
+    @Test func `nobody is kept until a list was answered`() async throws {
+        let repository = try await signedIn()
+
+        #expect(repository.keptPeople(vaultID: "personal") == nil)
+        #expect(repository.keptPeople(vaultID: nil) == nil)
+    }
+
+    @Test func `a person listed by several filters is kept once`() async throws {
+        let repository = try await signedIn()
+        _ = try await repository.page(vaultID: "personal", filter: .all, page: 1)
+        _ = try await repository.page(vaultID: "personal", filter: .favourites, page: 1)
+
+        let kept = try #require(repository.keptPeople(vaultID: "personal"))
+
+        #expect(kept.value.filter { $0.row.name == "Rachel Green" }.count == 1)
+        #expect(kept.value.allSatisfy { $0.vaultID == "personal" })
+        #expect(Set(kept.value.map(\.row.id)).count == kept.value.count)
+    }
+
+    @Test func `one vault's people, or every vault's, dated by the oldest list read`() async throws {
+        let repository = try await signedIn()
+        _ = try await repository.page(vaultID: "personal", filter: .all, page: 1)
+        let first = harness.clock.now
+        harness.clock.advance(by: 600)
+        _ = try await repository.page(vaultID: "work", filter: .all, page: 1)
+        let context = try #require(harness.offlineCopy.context)
+        let before = try context.fetchCount(FetchDescriptor<CachedContact>())
+
+        let work = try #require(repository.keptPeople(vaultID: "work"))
+        let every = try #require(repository.keptPeople(vaultID: nil))
+
+        #expect(work.value.count == 100)
+        #expect(work.updatedAt == harness.clock.now)
+        #expect(Set(every.value.map(\.vaultID)) == ["personal", "work"])
+        #expect(every.updatedAt == first)
+        #expect(repository.keptPeople(vaultID: "family") == nil)
+        #expect(try context.fetchCount(FetchDescriptor<CachedContact>()) == before)
+    }
 }

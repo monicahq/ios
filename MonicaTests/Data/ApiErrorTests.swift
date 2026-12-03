@@ -24,6 +24,15 @@ struct ApiErrorTests {
         #expect(Refusal(json: Data("<html>Oops</html>".utf8)) == nil)
     }
 
+    @Test func `a 503 answer is the instance unable to answer for a moment`() {
+        let response = MonicaClient.Response(status: 503, data: Data(#"{"message":"Search is unavailable right now"}"#.utf8))
+
+        #expect(throws: ApiError.failed(.unavailable)) {
+            let _: [String] = try response.decoded()
+        }
+        #expect(AuthError.unavailable.message.key == "auth_error_unavailable")
+    }
+
     @Test func `an auth error stands for a failure`() {
         #expect(ApiError(.unreachable) == .failed(.unreachable))
     }

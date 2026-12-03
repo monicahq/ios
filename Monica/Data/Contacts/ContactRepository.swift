@@ -83,6 +83,23 @@ final class ContactRepository {
         return Cached(value: rows, updatedAt: freshness.updatedAt)
     }
 
+    /// Every person kept of vault `vaultID`, or of every vault when nil, each once, for the search
+    /// offline. Dated by the oldest list it read; nil when no list was ever kept. Writes nothing
+    /// (`specs/008-contact-search/research.md`, R4).
+    func keptPeople(vaultID: String?) -> Cached<[KeptPerson]>? {
+        guard let context = offlineCopy.context else { return nil }
+        let prefix = vaultID.map { Self.freshnessKind(vaultID: $0, filter: nil) } ?? "contacts:"
+        let lists = ((try? context.fetch(FetchDescriptor<Freshness>())) ?? []).filter { $0.kind.hasPrefix(prefix) }
+        guard let oldest = lists.map(\.updatedAt).min() else { return nil }
+        let records: [CachedContact] = if let vaultID {
+            records(vaultID: vaultID)
+        } else {
+            (try? context.fetch(FetchDescriptor<CachedContact>())) ?? []
+        }
+        let people = records.map { KeptPerson(vaultID: $0.vaultID, row: $0.row) }
+        return Cached(value: people, updatedAt: oldest)
+    }
+
     /// Forgets every person of a vault the instance no longer has.
     func forget(vaultID: String) {
         guard let context = offlineCopy.context else { return }

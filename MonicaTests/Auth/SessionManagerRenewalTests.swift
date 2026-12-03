@@ -273,4 +273,15 @@ struct SessionManagerRenewalTests {
         await #expect(throws: AuthError.sessionEnded) { _ = try await harness.sessionManager.authorizedGet("/api/v1/me") }
         #expect(harness.monica.requests.isEmpty)
     }
+
+    @Test func `an instance that cannot answer for a moment says so, and keeps the session`() async throws {
+        let harness = Harness()
+        try await harness.signIn()
+        harness.monica.settings.override = { request in
+            request.url.path().hasSuffix("/api/v1/me") ? .json(503, #"{"message":"Service Unavailable"}"#) : nil
+        }
+
+        await #expect(throws: AuthError.unavailable) { _ = try await harness.sessionManager.authorizedGet("/api/v1/me") }
+        #expect(harness.sessionManager.session != nil)
+    }
 }

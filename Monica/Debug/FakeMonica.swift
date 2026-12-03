@@ -91,6 +91,8 @@
             var refusesLastViewed = false
             /// Dashboard routes that fail as if the network dropped.
             var failingDashboardRoutes: Set<DashboardRoute> = []
+            /// The search engine cannot be reached: the search answers 503.
+            var searchUnavailable = false
         }
 
         /// What the fake holds and counts. Internal for its extensions in other files.

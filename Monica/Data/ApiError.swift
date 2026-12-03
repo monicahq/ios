@@ -56,6 +56,8 @@ extension MonicaClient.Response {
         case 422:
             guard let refusal = Refusal(json: data) else { throw .failed(.unexpectedAnswer) }
             throw .invalid(refusal)
+        case 503:
+            throw .failed(.unavailable)
         default:
             throw .failed(.unexpectedAnswer)
         }

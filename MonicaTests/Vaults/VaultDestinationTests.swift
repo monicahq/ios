@@ -16,4 +16,11 @@ struct VaultDestinationTests {
     @Test func `choosing the vault shown changes nothing`() {
         #expect(VaultDestination(id: "personal").switching(to: "personal", on: .people) == nil)
     }
+
+    @Test func `a vault and its search are two places of the stack, the search above`() {
+        let path: [VaultsDestination] = [.vault(VaultDestination(id: "work")), .search(SearchDestination(vaultID: "work"))]
+
+        #expect(path.count == Set(path).count)
+        #expect(path.last == .search(SearchDestination(vaultID: "work")))
+    }
 }

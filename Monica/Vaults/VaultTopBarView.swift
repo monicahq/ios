@@ -134,14 +134,17 @@ struct VaultTopBarView<Trailing: View>: View {
     }
 }
 
-/// A round button of the top bar for a feature that does not exist in the app yet: shown, dimmed,
-/// and read "dimmed" by VoiceOver.
+/// A round button of the top bar. Without an action, its feature does not exist in the app yet: it
+/// is shown dimmed, and read "dimmed" by VoiceOver.
 struct VaultTopBarButton: View {
     let symbol: String
     let label: LocalizedStringResource
+    var action: (() -> Void)?
 
     var body: some View {
-        Button {} label: {
+        Button {
+            action?()
+        } label: {
             Image(systemName: symbol)
                 .font(.body.weight(.medium))
                 .foregroundStyle(Color.ink)
@@ -150,7 +153,7 @@ struct VaultTopBarButton: View {
         }
         .buttonStyle(FloatingButtonStyle())
         // Disabled until the feature behind it exists in the app.
-        .disabled(true)
+        .disabled(action == nil)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityLabel(Text(label))
         .accessibilityShowsLargeContentViewer {
