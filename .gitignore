@@ -138,6 +138,8 @@ xcuserdata/
 *.xcworkspace/
 
 # Xcode build output
+build/
+DerivedData/
 *.xcresult
 .swiftpm/
 
