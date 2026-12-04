@@ -63,6 +63,7 @@ struct TemplatePageView: View {
                     }
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 

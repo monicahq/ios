@@ -178,6 +178,8 @@ struct CardRow<Content: View>: View {
                 }
             }
             .padding(.leading, 16)
+            // Its own height, always: a stack sharing out the page's height never squeezes a row.
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
