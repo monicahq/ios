@@ -13,12 +13,20 @@ final class ContactViewModel {
     let contactID: String
     private let repository: ContactPageRepository
     private let avatars: AvatarRepository
+    private let files: ContactFileRepository
 
-    init(vaultID: String, contactID: String, repository: ContactPageRepository, avatars: AvatarRepository) {
+    init(
+        vaultID: String,
+        contactID: String,
+        repository: ContactPageRepository,
+        avatars: AvatarRepository,
+        files: ContactFileRepository
+    ) {
         self.vaultID = vaultID
         self.contactID = contactID
         self.repository = repository
         self.avatars = avatars
+        self.files = files
         state = ContactUiState(vaultID: vaultID)
     }
 
@@ -62,14 +70,67 @@ final class ContactViewModel {
         state.notice = nil
     }
 
-    /// Loads the photo of the face when it is not loaded yet. A photo that cannot be loaded leaves
-    /// the initials.
+    /// Loads the photo of the face, and the images of the page shown, when not loaded yet. A photo
+    /// that cannot be loaded leaves the initials; an image, its placeholder.
     func loadAvatars() async {
-        for address in state.faceAddresses where state.avatars[address] == nil {
+        for address in state.faceAddresses + state.imageAddresses where state.avatars[address] == nil {
             if let data = await avatars.avatar(at: address) {
                 state.avatars[address] = data
             }
         }
+    }
+
+    // MARK: Images and files
+
+    /// Opens the images of the page shown full screen, on the one tapped.
+    func openImage(at address: URL) {
+        guard let images = state.selectedPage?.images, let index = images.firstIndex(where: { $0.address == address }) else { return }
+        state.gallery = Gallery(images: images, index: index)
+    }
+
+    func showImage(_ index: Int) {
+        guard let gallery = state.gallery, gallery.images.indices.contains(index) else { return }
+        state.gallery?.index = index
+    }
+
+    func closeGallery() {
+        state.gallery = nil
+    }
+
+    /// Fetches a file and hands it to the preview; says why when it cannot.
+    func openFile(_ file: TemplateFile) async {
+        state.preview = .loading(file)
+        do {
+            let url = try await files.download(file)
+            // Closed or replaced while it came: not shown, not kept.
+            guard state.preview == .loading(file) else {
+                files.remove(url)
+                return
+            }
+            state.preview = .ready(url)
+        } catch {
+            switch error {
+            case .failed(.sessionEnded), .failed(.sessionExpired), .failed(.cancelled):
+                state.preview = nil
+            case .notFound:
+                state.preview = .failed(file, .unavailable)
+            case .failed(.unreachable), .failed(.timeout):
+                state.preview = .failed(file, .offline)
+            case let .failed(error):
+                state.preview = .failed(file, .other(error))
+            case .invalid:
+                state.preview = .failed(file, .other(.unexpectedAnswer))
+            }
+        }
+    }
+
+    /// Closes the preview, or the message of a file that could not be opened; a file shown is
+    /// removed from the phone.
+    func closePreview() {
+        if case let .ready(url) = state.preview {
+            files.remove(url)
+        }
+        state.preview = nil
     }
 
     // MARK: Loading

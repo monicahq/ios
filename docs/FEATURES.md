@@ -59,3 +59,10 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Contact: Each block loads on its own and can be tried again alone when it fails, and a contact deleted meanwhile says it cannot be found.
 * Contact: The vault's tab bar stays at the bottom of the page and goes back to the vault's tabs.
 * Contact: Without a connection, the page stays readable from the copy on the phone, with "Not up to date".
+* Contact: A template page now groups its fields in titled cards, with the template's headings, help texts and dividers.
+* Contact: Multiple choice fields show each choice as a pill, and dates with a reminder show a bell.
+* Contact: Phone numbers, email addresses, web addresses and addresses are links that call, write, open the site or give directions in Maps.
+* Contact: A field holding another contact or a record shows its name and kind, and a contact opens their page.
+* Contact: Repeating fields show each row as a box titled by its first value.
+* Contact: Files show their kind and size and open in a preview; images show as thumbnails and open full screen, swiping from one to the next.
+* Contact: A page with nothing in it says so, with the web's words.

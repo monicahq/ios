@@ -12,6 +12,7 @@ struct RootView: View {
     let contactRepository: ContactRepository
     let searchRepository: SearchRepository
     let contactPageRepository: ContactPageRepository
+    let contactFileRepository: ContactFileRepository
     let makeAccount: () -> AccountViewModel
 
     @Environment(\.scenePhase) private var scenePhase
@@ -32,8 +33,14 @@ struct RootView: View {
                     makeSearch: { [searchRepository, contactRepository, vaultRepository] in
                         SearchViewModel(vaultID: $0, search: searchRepository, contacts: contactRepository, vaults: vaultRepository)
                     },
-                    makeContact: { [contactPageRepository, avatarRepository] in
-                        ContactViewModel(vaultID: $0, contactID: $1, repository: contactPageRepository, avatars: avatarRepository)
+                    makeContact: { [contactPageRepository, avatarRepository, contactFileRepository] in
+                        ContactViewModel(
+                            vaultID: $0,
+                            contactID: $1,
+                            repository: contactPageRepository,
+                            avatars: avatarRepository,
+                            files: contactFileRepository
+                        )
                     },
                     makeNewVault: { [vaultRepository] in NewVaultViewModel(offersDefault: $0, repository: vaultRepository) }
                 )

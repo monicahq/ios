@@ -54,6 +54,21 @@
         static let chandler = state(FakeMonica.chandler, id: "chandlerbing")
         static let ross = state(FakeMonica.ross, id: "rossgeller")
 
+        /// Chandler's "General" page, holding every field type (`specs/010-contact-page-fields`).
+        static let general = with { $0.tab = .page("p-general") }
+
+        /// A field as an instance before monicahq/monica#8129 writes it: none of the details.
+        static func older(_ field: TemplateField) -> TemplateField {
+            TemplateField(
+                id: field.id, label: field.label, type: field.type, isHidden: field.isHidden, value: field.value,
+                rawValue: field.rawValue, file: nil, rows: field.rows.map { $0.map { FieldRow(id: $0.id, fields: $0.fields.map(older)) } }
+            )
+        }
+
+        static var lease: TemplateFile? {
+            general.selectedPage?.sections.flatMap(\.fields).first { $0.id == "f-lease" }?.file
+        }
+
         static func with(_ change: (inout ContactUiState) -> Void, from state: ContactUiState = chandler) -> ContactUiState {
             var state = state
             change(&state)
@@ -162,6 +177,64 @@
     #Preview("Ross's single page, French") {
         screen(Sample.with({ $0.tab = .page("p-work") }, from: Sample.ross))
             .environment(\.locale, Locale(identifier: "fr_FR"))
+    }
+
+    // MARK: Every field type (specs/010-contact-page-fields)
+
+    #Preview("Every field type") {
+        screen(Sample.general)
+    }
+
+    #Preview("Every field type, dark") {
+        screen(Sample.general)
+            .preferredColorScheme(.dark)
+    }
+
+    #Preview("Every field type, French") {
+        screen(Sample.general)
+            .environment(\.locale, Locale(identifier: "fr_FR"))
+    }
+
+    #Preview("Every field type, largest text") {
+        screen(Sample.general)
+            .dynamicTypeSize(.accessibility5)
+    }
+
+    #Preview("Every field type, older instance") {
+        screen(Sample.with({ state in
+            let pages = state.pages.value?.pages.map { page in
+                TemplatePage(id: page.id, key: page.key, label: page.label, sections: page.sections.map { section in
+                    TemplateSection(id: section.id, title: section.title, fields: section.fields.map(Sample.older))
+                })
+            }
+            state.pages = .loaded(ContactPages(pages: pages ?? []), staleSince: nil)
+        }, from: Sample.general))
+    }
+
+    #Preview("Opening a file") {
+        screen(Sample.with({ state in
+            if let lease = Sample.lease {
+                state.preview = .loading(lease)
+            }
+        }, from: Sample.general))
+    }
+
+    #Preview("File not available, dark") {
+        screen(Sample.with({ state in
+            if let lease = Sample.lease {
+                state.preview = .failed(lease, .offline)
+            }
+        }, from: Sample.general))
+            .preferredColorScheme(.dark)
+    }
+
+    #Preview("Images full screen") {
+        let images = Sample.general.selectedPage?.images ?? []
+        ImageGalleryView(gallery: Gallery(images: images, index: 1), images: [:], onShow: { _ in }, onClose: {})
+    }
+
+    #Preview("Work: a page with no section") {
+        screen(Sample.with { $0.tab = .page("p-work") })
     }
 
     #Preview("Empty page") {

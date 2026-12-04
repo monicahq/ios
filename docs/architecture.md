@@ -192,6 +192,13 @@ with `.task(id:)`, apart from its load, and holds them in its state by address; 
 them, and draws initials when there is none. `Contacts/FaceView` draws one face, photo or
 initials, for every screen that shows people.
 
+The images of a contact's template page follow the same path: `ContactUiState.imageAddresses` are
+loaded with the faces and shown full screen by `ContactPage/ImageGalleryView`. A file of the page is
+the one thing written to disk: `Data/ContactPage/ContactFileRepository` downloads it through
+`SessionManager.authorizedFile(at:accept:)` into `OfflineCopy.downloads` (inside the protected,
+never backed up copy folder, erased with it), the screen shows it with Quick Look, and closing the
+preview deletes it.
+
 ## The signed-in app
 
 `Vaults/VaultsRoute` is the signed-in home. It owns the `NavigationStack`, whose path holds `VaultsDestination`
@@ -212,7 +219,12 @@ A row of People or of Search pushes `ContactPage/ContactScreen` (`VaultsDestinat
 loading, failure (with Try again) or offline state, so one part failing never hides the others.
 The tabs come from the contact's template (Overview, then one tab per template page, then
 Relationships), and a page's sections and fields are drawn from what the instance answered, whatever
-their type. The contact page keeps the vault's tab bar: choosing a tab cuts the path back to the
+their type. Two pure functions decide how, without a view: `TemplateSection.blocks`
+(`Data/ContactPage/SectionBlocks.swift`) cuts a section into titled cards, help texts and dividers,
+and `TemplateField.display` (`FieldDisplay`, in `ContactPages+Derived.swift`) says how one field
+is drawn: text, choices, a link, an address, a related record, a file, an image, rows, hidden or
+not recorded. The field's type stays the instance's string, so an unknown type still shows its
+value. `ContactPage/FieldView` and its row views only draw what `display` says. The contact page keeps the vault's tab bar: choosing a tab cuts the path back to the
 vault (`[VaultsDestination].backToVault()`) and hands `VaultRoute` a `VaultTabRequest`, a tab and a
 serial, so asking for the tab already shown still works.
 

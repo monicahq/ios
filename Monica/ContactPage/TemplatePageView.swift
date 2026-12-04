@@ -1,112 +1,102 @@
 import SwiftUI
 
-/// A template page of the contact: each section a heading and a card of fields, each field its label
-/// above the value the instance wrote, as received. A phone, an email or a web address is a link; a
-/// repeating field lists its rows. Any field type shows, even one the app does not know. Stateless.
-/// See `specs/009-contact-view/research.md`, R3 and R5.
+/// A template page of the contact: each section as its blocks (titled cards of fields, help texts,
+/// dividers), each field drawn as its type asks. A page with no field shows the design's empty state.
+/// Stateless. See `specs/010-contact-page-fields/contracts/ui.md`.
 struct TemplatePageView: View {
     let page: TemplatePage
     let contactName: String
+    let context: FieldContext
 
     @Environment(\.locale) private var locale
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if page.sections.isEmpty {
-                EmptyBlockText(text: String(format: localizedText("contact_empty_page", locale: locale), locale: locale, contactName))
+        let blocks = page.sections.flatMap(\.blocks)
+        VStack(alignment: .leading, spacing: 8) {
+            if blocks.isEmpty {
+                emptyPage
             }
-            ForEach(page.sections) { section in
-                Text(verbatim: section.title)
-                    .font(.title2.bold())
-                    .foregroundStyle(Color.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.horizontal, 4)
-                    .padding(.top, 8)
-                ContactCard {
-                    ForEach(Array(section.fields.enumerated()), id: \.element.id) { index, field in
-                        FieldView(field: field, isFirst: index == 0)
-                    }
+            ForEach(blocks) { block in
+                switch block {
+                case let .card(_, title, fields):
+                    card(title: title, fields: fields)
+                case let .help(_, text):
+                    Text(verbatim: text)
+                        .font(.footnote)
+                        .foregroundStyle(Color.groupedMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 16)
+                case .divider:
+                    Rectangle()
+                        .fill(Color.hairlineStrong)
+                        .frame(height: 1)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .accessibilityHidden(true)
                 }
-            }
-        }
-    }
-}
-
-/// One field: its label above what it holds. Stateless.
-struct FieldView: View {
-    let field: TemplateField
-    let isFirst: Bool
-
-    var body: some View {
-        switch field.shown {
-        case let .rows(rows):
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: field.label)
-                    .font(.footnote)
-                    .foregroundStyle(Color.groupedMuted)
-                    .padding(.leading, 16)
-                    .padding(.top, 10)
-                ForEach(Array(rows.enumerated()), id: \.element.id) { rowIndex, row in
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(Array(row.fields.enumerated()), id: \.element.id) { index, subfield in
-                            FieldView(field: subfield, isFirst: index == 0)
-                        }
-                    }
-                    .padding(.leading, 12)
-                    .accessibilityElement(children: .contain)
-                    .overlay(alignment: .top) {
-                        if rowIndex > 0 {
-                            Rectangle().fill(Color.hairline).frame(height: 0.5).padding(.leading, 16)
-                        }
-                    }
-                }
-            }
-            .overlay(alignment: .top) {
-                if !isFirst {
-                    Rectangle().fill(Color.hairline).frame(height: 0.5).padding(.leading, 16)
-                }
-            }
-        default:
-            LabelledValue(labelText: field.label, isFirst: isFirst) {
-                value
             }
         }
     }
 
     @ViewBuilder
-    private var value: some View {
-        switch field.shown {
-        case .hidden:
-            Label {
-                Text("contact_hidden")
-            } icon: {
-                Image(systemName: "eye.slash")
-            }
-            .foregroundStyle(Color.groupedMuted)
-            .accessibilityLabel(Text("contact_hidden_value"))
-        case .notRecorded:
-            Text("contact_not_recorded")
-                .foregroundStyle(Color.groupedMuted)
-        case let .text(text):
-            if let link = field.link {
-                Link(destination: link) {
-                    Text(verbatim: text)
-                        .foregroundStyle(Color.action)
-                        .multilineTextAlignment(.leading)
-                }
-            } else {
-                Text(verbatim: text)
-            }
-        case let .file(name):
-            Label {
-                Text(verbatim: name)
-            } icon: {
-                Image(systemName: "doc")
-                    .accessibilityHidden(true)
-            }
-        case .rows:
-            EmptyView()
+    private func card(title: String?, fields: [TemplateField]) -> some View {
+        if let title {
+            Text(verbatim: title)
+                .font(.title2.bold())
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 4)
+                .padding(.top, 8)
         }
+        let items = CardItem.items(of: fields)
+        if !items.isEmpty {
+            ContactCard {
+                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                    switch item {
+                    case let .field(field):
+                        FieldView(field: field, isFirst: index == 0, context: context)
+                    case let .images(fields):
+                        CardRow(isFirst: index == 0) {
+                            ImagesRowView(fields: fields, images: context.images, onOpen: context.onOpenImage)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var emptyPage: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "doc")
+                .font(.title)
+                .foregroundStyle(Color.groupedMuted)
+                .frame(width: 64, height: 64)
+                .background(Color.groupedCard, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .accessibilityHidden(true)
+            Text(verbatim: String(format: localizedText("contact_page_empty_title", locale: locale), locale: locale, page.label))
+                .font(.title2.bold())
+                .foregroundStyle(Color.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(verbatim: String(format: localizedText("contact_empty_page", locale: locale), locale: locale, contactName))
+                .font(.body)
+                .foregroundStyle(Color.groupedMuted)
+            // Writing comes later: shown, inactive (009 FR-011).
+            Button {} label: {
+                Text("contact_add_details")
+                    .font(.body.weight(.semibold))
+                    .padding(.horizontal, 24)
+                    .frame(minHeight: 50)
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .disabled(true)
+            .padding(.top, 6)
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
+        .padding(24)
+        .padding(.top, 24)
     }
 }

@@ -4,36 +4,100 @@ import Foundation
 // a field holds something, how many a page holds, what a field shows, the links it opens and how the
 // contact can be reached. See `specs/009-contact-view/data-model.md` and `research.md`, R3 to R5.
 
+/// What a link value does when tapped.
+enum LinkAction: Hashable, Sendable {
+    case call, mail, web, directions
+}
+
+/// How a field is drawn: every decision the page takes about a field, so the view only switches on
+/// it. See `specs/010-contact-page-fields/research.md`, R4.
+enum FieldDisplay: Equatable {
+    /// Sensitive, and the app's token cannot read it.
+    case hidden
+    case notRecorded
+    /// The instance's text, all its lines; for a date, the reminder that follows it.
+    case text(String, reminder: String?)
+    case choices([String])
+    case link(String, URL, LinkAction)
+    case address([String], URL?)
+    /// A contact or a record; `opensContactID` when it is a contact of the vault with a page.
+    case relation(RelatedRecord, opensContactID: String?)
+    case file(TemplateFile)
+    case image(TemplateFile)
+    case avatar(TemplateFile)
+    case rows([FieldRow])
+    /// A divider, a heading or a help text: drawn by the section's blocks, never as a field.
+    case layout
+}
+
 extension TemplateField {
-    /// What a field shows.
-    enum Shown: Equatable {
-        /// Sensitive, and the app's token cannot read it.
-        case hidden
-        case notRecorded
-        case text(String)
-        case file(String)
-        case rows([FieldRow])
+    static let layoutTypes: Set<String> = ["divider", "heading", "help"]
+
+    /// A divider, a heading or a help text: it holds no value.
+    var isLayout: Bool {
+        storesValue == false || Self.layoutTypes.contains(type)
     }
 
-    /// A value, a file or at least one row.
+    /// Holds something to show: a value, a file, a row, a choice, an address or a record.
     var isFilled: Bool {
-        value?.isEmpty == false || fileName?.isEmpty == false || rows?.isEmpty == false
+        guard !isLayout else { return false }
+        return value?.isEmpty == false || file != nil || rows?.isEmpty == false || choices?.isEmpty == false
+            || addressLines?.isEmpty == false || record != nil
     }
 
-    var shown: Shown {
+    var display: FieldDisplay {
+        if isLayout {
+            return .layout
+        }
         if isHidden {
             return .hidden
         }
-        if let rows, !rows.isEmpty {
-            return .rows(rows)
+        if let typed = typedDisplay {
+            return typed
         }
+        // An unknown type, or a detail the instance did not give: its text, as 009 shows it.
         if let value, !value.isEmpty {
-            return .text(value)
+            return .text(value, reminder: nil)
         }
-        if let fileName, !fileName.isEmpty {
-            return .file(fileName)
+        if let file {
+            return .text(file.name, reminder: nil)
         }
         return .notRecorded
+    }
+
+    /// What the field's own type draws, when its details are there; nil to fall back to its text.
+    private var typedDisplay: FieldDisplay? {
+        switch type {
+        case "repeater":
+            if let rows, !rows.isEmpty {
+                return .rows(rows)
+            }
+            return .notRecorded
+        case "file": return file.map(FieldDisplay.file)
+        case "image": return file.map(FieldDisplay.image)
+        case "avatar": return file.map(FieldDisplay.avatar)
+        case "multiselect":
+            guard let choices, !choices.isEmpty else { return nil }
+            return .choices(choices)
+        case "phone", "email", "url":
+            guard let link, let text = [unlabelledValue, value, rawValue].compactMap(\.self).first(where: { !$0.isEmpty })
+            else { return nil }
+            return .link(text, link, type == "phone" ? .call : type == "email" ? .mail : .web)
+        case "address":
+            let lines = (addressLines ?? value?.split(whereSeparator: \.isNewline).map(String.init) ?? [])
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
+            return lines.isEmpty ? .notRecorded : .address(lines, directionsLink(to: lines))
+        case "relation":
+            guard let record else { return nil }
+            let opens = record.kind == .contact && !record.isPartial ? record.id : nil
+            return .relation(record, opensContactID: opens)
+        case "date", "recurring_date":
+            guard let value, !value.isEmpty else { return nil }
+            return .text(value, reminder: reminder?.isEmpty == false ? reminder : nil)
+        default:
+            return nil
+        }
     }
 
     /// What a phone, an email or a web address opens: `tel:`, `mailto:` or the address itself.
@@ -46,10 +110,29 @@ extension TemplateField {
         default: nil
         }
     }
+
+    /// The label above the value: a phone's, an email's or an address's own label in lower case
+    /// ("mobile"), else the field's label.
+    func rowLabel(locale: Locale) -> String {
+        guard let valueLabel = valueLabel?.trimmingCharacters(in: .whitespaces), !valueLabel.isEmpty else { return label }
+        return valueLabel.lowercased(with: locale)
+    }
+}
+
+/// Apple Maps directions to an address, from its lines.
+func directionsLink(to lines: [String]) -> URL? {
+    guard !lines.isEmpty else { return nil }
+    var components = URLComponents()
+    components.scheme = "https"
+    components.host = "maps.apple.com"
+    components.path = "/"
+    components.queryItems = [URLQueryItem(name: "daddr", value: lines.joined(separator: ", "))]
+    return components.url
 }
 
 extension TemplatePage {
-    /// How many fields of the page are filled, as the web counts a tab; nil for none.
+    /// How many fields of the page are filled, as the web counts a tab; nil for none. A divider, a
+    /// heading or a help text never counts.
     var count: Int? {
         let filled = sections.flatMap(\.fields).count(where: \.isFilled)
         return filled == 0 ? nil : filled
@@ -110,9 +193,13 @@ func contactLink(_ action: ContactAction, to value: String) -> URL? {
     return URL(string: "\(scheme):\(address)")
 }
 
-/// A web address the page opens: only `http` and `https`.
+/// A web address the page opens: only `http` and `https`; one written without a scheme
+/// ("bing.example.com") opens as `https`.
 func webLink(_ value: String) -> URL? {
-    let value = value.trimmingCharacters(in: .whitespacesAndNewlines)
+    var value = value.trimmingCharacters(in: .whitespacesAndNewlines)
+    if !value.contains("://"), !value.contains(":"), value.contains("."), !value.contains(" ") {
+        value = "https://" + value
+    }
     guard let url = URL(string: value), let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme), url.host() != nil
     else { return nil }
     return url

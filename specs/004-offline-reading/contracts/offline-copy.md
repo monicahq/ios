@@ -12,8 +12,14 @@ func open(owner: UUID, now: Date)          // SessionManager only
 func erase()                               // SessionManager only
 func recordContact(at: Date)               // SessionManager only
 var context: ModelContext?                 // repositories; nil = no copy available right now
+var downloads: URL?                        // <directory>/Downloads; nil when no copy is open
 func save()                                // repositories; a failure is swallowed
 ```
+
+`downloads` (since `specs/010-contact-page-fields`) is the only place a feature writes a file of the
+instance: a contact's file opened for Quick Look (`ContactFileRepository`). It lies inside the copy's
+folder, so it has the same protection, is never backed up and goes with every erasure; the
+repository also removes each file as soon as its preview closes.
 
 ## Guarantees (given by `OfflineCopy` and `SessionManager`)
 
@@ -52,9 +58,11 @@ func save()                                // repositories; a failure is swallow
 
 - Write to the copy anything the instance did not answer (until offline writing is specified, with
   the `PendingChange` queue and the API's idempotency key and precondition).
-- Keep instance data on the phone anywhere else (`UserDefaults`, files, Keychain, logs).
+- Keep instance data on the phone anywhere else (`UserDefaults`, files outside `downloads`,
+  Keychain, logs).
 - Keep a contact's photo, or its address, in the copy: photos live in memory only
-  (`AvatarRepository`, `specs/005-vaults-list-details`), and offline faces show initials.
+  (`AvatarRepository`, `specs/005-vaults-list-details`), and offline faces show initials. The
+  images of a template page follow the same rule (`specs/010-contact-page-fields`).
 - Open, erase or move the store itself.
 
 ## Strings (English / French)

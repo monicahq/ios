@@ -18,12 +18,26 @@
             var groups: [String] = []
             /// The past life events, newest first.
             var lifeEvents: [String] = []
+            /// What `GET …/contacts/{c}/files/{f}/content` answers, by file id.
+            var files: [String: FileContent] = [:]
         }
+
+        /// The bytes of a contact's file and their type.
+        struct FileContent: Sendable {
+            let data: Data
+            let contentType: String
+        }
+
+        /// A 1×1 PNG and a minimal PDF, for the files of the design's contact.
+        static let tinyPNG =
+            Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==") ??
+            Data()
+        static let tinyPDF = Data("%PDF-1.4\n%%EOF\n".utf8)
 
         /// The contact page routes the fake can be told to fail.
         enum ContactRoute: String, Sendable {
             case contact, pages, reminderDates = "reminder-occurrences", reminders, relationships
-            case relationshipTypes = "relationship-types", groups, lifeEvents = "life-events"
+            case relationshipTypes = "relationship-types", groups, lifeEvents = "life-events", files
         }
 
         /// The relationship types of every account (`resources/docs/api/17-relationship-types.php`).
@@ -35,153 +49,6 @@
 
         /// The design's two contacts: Chandler Bing, with everything, and Ross Geller, with a page.
         static let sheetsOfTheDesign: [String: ContactSheet] = ["chandlerbing": chandler, "rossgeller": ross]
-
-        static let chandler = ContactSheet(
-            contact: contactJSON(
-                id: "chandlerbing", name: "Chandler Bing", favourite: true, age: 58,
-                template: "Basic contact", lastInteraction: 1_291_161_600, photo: true
-            ),
-            pages: pagesJSON([
-                page("p-general", "General", sections: [
-                    section("s-basics", "Basics", fields: [
-                        field("f-nickname", "Nickname", type: "text", value: "Chan"),
-                        field("f-birthday", "Birthday", type: "date", value: "April 8, 1968"),
-                        field("f-job", "Job", type: "text", value: nil),
-                        field("f-notes", "Notes", type: "textarea", hidden: true),
-                    ]),
-                ]),
-                page("p-connect", "Ways to connect", sections: [
-                    section("s-reach", "Ways to reach", fields: [
-                        repeater("f-phones", "Phone numbers", rows: [
-                            [field("f-number-1", "Number", type: "phone", value: "+1 212 555 0100 (Mobile)", input: "+1 212 555 0100")],
-                            [field("f-number-2", "Number", type: "phone", value: "+1 212 555 0199 (Work)", input: "+1 212 555 0199")],
-                        ]),
-                        field("f-email", "Email", type: "email", value: "chandler@bing.com", input: "chandler@bing.com"),
-                        field("f-address", "Address", type: "address", value: "90 Bedford Street\nNew York, NY 10014"),
-                        field("f-site", "Website", type: "url", value: "https://bing.example", input: "https://bing.example"),
-                    ]),
-                ]),
-            ]),
-            reminderDates: [
-                reminderDate("o1", reminder: "r1", "Call about the flat", "2026-12-01", "overdue"),
-                reminderDate("o2", reminder: "r2", "Birthday of Chandler Bing", "2026-12-05", "upcoming"),
-                reminderDate("o3", reminder: "r3", "Squash with Ross", "2026-12-12", "upcoming"),
-                reminderDate("o4", reminder: "r4", "Send the wedding photos", "2026-12-20", "upcoming"),
-                reminderDate("o5", reminder: "r1", "Call about the flat", "2026-11-01", "overdue", answer: "remembered"),
-                reminderDate("o6", reminder: "r1", "Call about the flat", "2026-10-01", "overdue", cancelled: "rule_changed"),
-            ],
-            reminders: [
-                reminder("r1", cadence: "monthly", interval: 1),
-                reminder("r2", cadence: "yearly", interval: 1),
-                reminder("r3", cadence: "weekly", interval: 2),
-                reminder("r4", cadence: "once", interval: 1),
-            ],
-            relationships: [
-                relationship(
-                    "l1",
-                    type: "t-parent",
-                    "Parent",
-                    from: side("helenabing", "Helena Bing", role: "parent"),
-                    to: side("chandlerbing", "Chandler Bing", role: "child")
-                ),
-                relationship(
-                    "l2",
-                    type: "t-parent",
-                    "Parent",
-                    from: side("norabing", "Nora Bing", partial: true, role: "parent"),
-                    to: side("chandlerbing", "Chandler Bing", role: "child")
-                ),
-                relationship(
-                    "l3",
-                    type: "t-parent",
-                    "Parent",
-                    from: side("chandlerbing", "Chandler Bing", role: "parent"),
-                    to: side("ericabing", "Erica Bing", role: "child")
-                ),
-                relationship(
-                    "l4",
-                    type: "t-parent",
-                    "Parent",
-                    from: side("chandlerbing", "Chandler Bing", role: "parent"),
-                    to: side("jackbing", "Jack Bing", partial: true, role: "child")
-                ),
-                relationship(
-                    "l5",
-                    type: "t-partner",
-                    "Partner",
-                    from: side("chandlerbing", "Chandler Bing", role: "partner"),
-                    to: side("monicageller", "Monica Geller", role: "partner")
-                ),
-                relationship(
-                    "l6",
-                    type: "t-partner",
-                    "Partner",
-                    status: "ended",
-                    from: side("janicelitman", "Janice Litman", role: "partner"),
-                    to: side("chandlerbing", "Chandler Bing", role: "partner")
-                ),
-                relationship(
-                    "l7",
-                    type: "t-friend",
-                    "Friend",
-                    from: side("chandlerbing", "Chandler Bing", role: nil),
-                    to: side("joeytribbiani", "Joey Tribbiani", role: nil)
-                ),
-            ],
-            groups: [
-                membership("g1", "Central Perk regulars", joined: "1994-09-22"),
-                membership("g2", "Bing family", joined: nil),
-                membership("g3", "Tulsa office", joined: "2002-03-01", left: "2003-01-15"),
-            ],
-            lifeEvents: [
-                lifeEvent(
-                    "e1",
-                    "The twins start kindergarten",
-                    "2009-09-08",
-                    location: "An elementary school, Westchester",
-                    narrative: "Jack and Judy drove up to see them go in.",
-                    participants: [
-                        "Jack Geller",
-                        "Erica Bing",
-                        "Monica Geller",
-                    ]
-                ),
-                lifeEvent("e2", "Moved to Westchester", "2009-05-01", precision: "month", participants: ["Monica Geller"]),
-                lifeEvent("e3", "Adopted the twins", "2008-05-06", participants: ["Monica Geller", "Erica Bing"]),
-                lifeEvent("e4", "Quit the job in advertising", "2008-01-15"),
-                lifeEvent("e5", "Married Monica", "2006-05-17", location: "New York"),
-                lifeEvent("e6", "Moved in with Monica", "2006-01-01", precision: "year"),
-            ]
-        )
-
-        static let ross = ContactSheet(
-            contact: contactJSON(id: "rossgeller", name: "Ross Geller", template: "Work contact"),
-            pages: pagesJSON([
-                page("p-work", "Work", sections: [
-                    section("s-job", "Job", fields: [
-                        field("f-company", "Company", type: "text", value: "Museum of Prehistoric History"),
-                        field("f-phone", "Work phone", type: "phone", value: nil),
-                    ]),
-                ]),
-            ])
-        )
-
-        /// A contact linked to `count` people, for paging.
-        static func linkedToMany(_ count: Int) -> ContactSheet {
-            ContactSheet(
-                contact: contactJSON(id: "popular", name: "Popular Person"),
-                pages: pagesJSON([]),
-                relationships: (1 ... max(count, 1)).map { index in
-                    relationship(
-                        "m\(index)",
-                        type: "t-friend",
-                        "Friend",
-                        from: side("popular", "Popular Person", role: nil),
-                        to: side("friend\(index)", "Friend \(index)", role: nil)
-                    )
-                }
-            )
-        }
 
         // MARK: Routes
 
@@ -204,9 +71,19 @@
             if settings.failingContactRoutes.contains(asked.kind) {
                 return .failure(.notConnectedToInternet)
             }
+            if let fileID = asked.fileID {
+                guard let file = sheet.files[fileID] else { return Self.notFound }
+                return .data(200, file.data, contentType: file.contentType)
+            }
             let perPage = min(max(value("per_page").flatMap(Int.init) ?? 25, 1), 100)
             let page = max(value("page").flatMap(Int.init) ?? 1, 1)
+            // The addresses of files are the instance's own: written with the fake's host.
+            let api = request.url.absoluteString.components(separatedBy: "/api/v1/vaults").first.map { $0 + "/api/v1" } ?? ""
             return Self.answer(asked.kind, sheet: sheet, groupsOff: settings.groupsOff, perPage: perPage, page: page)
+                .map { answer in
+                    guard case let .json(status, body) = answer else { return answer }
+                    return .json(status, body.replacingOccurrences(of: Self.apiPlaceholder, with: api))
+                }
         }
 
         /// The vault, contact and route a path asks for.
@@ -214,7 +91,12 @@
             let vault: String
             let contact: String
             let kind: ContactRoute
+            /// For `files/{f}/content`, the file asked.
+            var fileID: String?
         }
+
+        /// Stands for the API's address in the answers kept here, replaced by the fake's own.
+        static let apiPlaceholder = "{api}"
 
         /// What a path asks for; nil for a path that is not a contact page's.
         private static func contactRoute(_ route: String, contact query: String?) -> AskedRoute? {
@@ -226,6 +108,9 @@
             if parts.count == 3 {
                 return AskedRoute(vault: parts[0], contact: parts[2], kind: .contact)
             }
+            if parts.count == 6, parts[3] == "files", parts[5] == "content" {
+                return AskedRoute(vault: parts[0], contact: parts[2], kind: .files, fileID: parts[4])
+            }
             guard parts.count == 4, let kind = ContactRoute(rawValue: parts[3]) else { return nil }
             return AskedRoute(vault: parts[0], contact: parts[2], kind: kind)
         }
@@ -236,7 +121,7 @@
             case .contact: return .json(200, #"{"data":\#(sheet.contact)}"#)
             case .pages: return .json(200, #"{"data":\#(sheet.pages)}"#)
             case .groups: return groupsOff ? notFound : .json(200, #"{"data":[\#(sheet.groups.joined(separator: ","))]}"#)
-            case .relationshipTypes: return nil
+            case .relationshipTypes, .files: return nil
             case .reminderDates: rows = sheet.reminderDates
             case .reminders: rows = sheet.reminders
             case .relationships: rows = sheet.relationships
@@ -291,13 +176,40 @@
         }
 
         static func field(
-            _ id: String, _ label: String, type: String, value: String? = nil, input: String? = nil, hidden: Bool = false
+            _ id: String, _ label: String, type: String, value: String? = nil, input: String? = nil, hidden: Bool = false,
+            storesValue: Bool = true, help: String? = nil, choices: [String]? = nil, lines: [String]? = nil,
+            reminder: String? = nil, record: String? = nil, file: String? = nil, valueLabel: String? = nil, unlabelled: String? = nil
         ) -> String {
             let inputJSON = input.map { #"{"value":\#(text($0)),"label_id":null}"# } ?? "null"
+            func list(_ items: [String]?) -> String {
+                items.map { "[" + $0.map(text).joined(separator: ",") + "]" } ?? "null"
+            }
             return """
             {"id":"\(id)","key":"\(id)","label":\(text(label)),"type":"\(type)","is_required":false,\
-            "is_sensitive":\(hidden),"is_hidden":\(hidden),"value":\(value.map(text) ?? "null"),\
-            "input":\(inputJSON),"file":null,"rows":null}
+            "is_sensitive":\(hidden),"is_hidden":\(hidden),"stores_value":\(storesValue),"help_text":\(help.map(text) ?? "null"),\
+            "value":\(value.map(text) ?? "null"),"input":\(inputJSON),"choices":\(list(choices)),\
+            "address_lines":\(list(lines)),"reminder":\(reminder.map(text) ?? "null"),"record":\(record ?? "null"),\
+            "file":\(file ?? "null"),"rows":null,"value_label":\(valueLabel.map(text) ?? "null"),\
+            "unlabelled_value":\(unlabelled.map(text) ?? "null")}
+            """
+        }
+
+        /// What a relation field points to, as `record` in the pages answer.
+        static func record(
+            _ type: String, _ id: String, _ name: String, initials: String? = nil, colour: String? = nil, entityType: String? = nil
+        ) -> String {
+            """
+            {"type":"\(type)","id":"\(id)","name":\(text(name)),"initials":\(initials.map(text) ?? "null"),\
+            "avatar_colour":\(colour.map(text) ?? "null"),"is_partial":\(type == "contact" ? "false" : "null"),\
+            "entity_type":\(entityType.map(text) ?? "null")}
+            """
+        }
+
+        /// A file of the contact "chandlerbing" in vault "personal", served by the content route.
+        static func file(_ id: String, _ name: String, _ mimeType: String, _ size: Int) -> String {
+            """
+            {"id":"\(id)","name":\(text(name)),"url":"https://example.test/files/\(id)","mime_type":"\(mimeType)",\
+            "size":\(size),"content":"\(apiPlaceholder)/vaults/personal/contacts/chandlerbing/files/\(id)/content"}
             """
         }
 

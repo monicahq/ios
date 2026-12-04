@@ -60,54 +60,6 @@ struct ContactSummaryResource: Decodable, Sendable {
     }
 }
 
-/// One field of a section, as the pages answer writes it.
-struct TemplateFieldResource: Decodable, Sendable {
-    struct Input: Decodable, Sendable {
-        let value: FlexibleText?
-    }
-
-    struct File: Decodable, Sendable {
-        let name: String?
-    }
-
-    struct Row: Decodable, Sendable {
-        let id: FlexibleText
-        let fields: [TemplateFieldResource]?
-    }
-
-    let id: FlexibleText
-    let label: String?
-    let type: String?
-    let isHidden: Bool?
-    let value: String?
-    let input: Input?
-    let file: File?
-    let rows: [Row]?
-
-    enum CodingKeys: String, CodingKey {
-        case id, label, type, value, input, file, rows
-        case isHidden = "is_hidden"
-    }
-
-    /// The types whose raw value is kept, for dialling, writing or opening (research.md R5).
-    static let typesWithRawValue: Set<String> = ["phone", "email", "url"]
-
-    var field: TemplateField {
-        let type = type ?? "text"
-        let hidden = isHidden ?? false
-        return TemplateField(
-            id: id.text,
-            label: label ?? "",
-            type: type,
-            isHidden: hidden,
-            value: hidden ? nil : value,
-            rawValue: hidden || !Self.typesWithRawValue.contains(type) ? nil : input?.value?.text,
-            fileName: hidden ? nil : file?.name,
-            rows: hidden ? nil : rows.map { $0.map { FieldRow(id: $0.id.text, fields: ($0.fields ?? []).map(\.field)) } }
-        )
-    }
-}
-
 /// Request 2: `GET /api/v1/vaults/{v}/contacts/{c}/pages`.
 struct ContactPagesResource: Decodable, Sendable {
     struct Attributes: Decodable, Sendable {

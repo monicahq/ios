@@ -14,7 +14,7 @@ struct ContactUiStateTests {
     }
 
     private func field(_ type: String, raw: String) -> TemplateField {
-        TemplateField(id: raw, label: type, type: type, isHidden: false, value: raw, rawValue: raw, fileName: nil, rows: nil)
+        TemplateField(id: raw, label: type, type: type, isHidden: false, value: raw, rawValue: raw, file: nil, rows: nil)
     }
 
     private func page(_ id: String, filled: Int) -> TemplatePage {
@@ -25,7 +25,7 @@ struct ContactUiStateTests {
             isHidden: false,
             value: "v",
             rawValue: nil,
-            fileName: nil,
+            file: nil,
             rows: nil
         ) }
         return TemplatePage(id: id, key: nil, label: id.capitalized, sections: [TemplateSection(id: "s", title: "S", fields: fields)])
@@ -166,5 +166,18 @@ struct ContactUiStateTests {
         #expect(PartState<Int>.loaded(1, staleSince: nil).isFresh)
         #expect(PartState<Int>.failed(.unreachable).value == nil)
         #expect(PartState<Int>.unavailable.staleSince == nil)
+    }
+
+    // MARK: Empty page (specs/010-contact-page-fields, Story 7)
+
+    @Test func `a page with no field gives no block, one with empty fields still lists them`() {
+        let none = TemplatePage(id: "w", key: nil, label: "Work", sections: [TemplateSection(id: "s", title: "", fields: [])])
+        let empty = TemplatePage(id: "g", key: nil, label: "General", sections: [TemplateSection(id: "s", title: "S", fields: [
+            TemplateField(id: "f", label: "Job", type: "text", isHidden: false, value: nil, rawValue: nil, file: nil, rows: nil),
+        ])])
+
+        #expect(none.sections.flatMap(\.blocks).isEmpty)
+        #expect(empty.sections.flatMap(\.blocks).count == 1)
+        #expect(empty.sections.first?.fields.first?.display == .notRecorded)
     }
 }

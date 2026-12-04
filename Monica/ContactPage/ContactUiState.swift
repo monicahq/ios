@@ -75,6 +75,42 @@ enum ContactNotice: Equatable {
     case noApp
 }
 
+/// Images of a page open full screen, and the one shown.
+struct Gallery: Equatable {
+    let images: [PageImage]
+    var index: Int
+
+    var current: PageImage? {
+        images.indices.contains(index) ? images[index] : nil
+    }
+}
+
+/// A file the person opened, on its way to the iPhone's preview.
+enum FilePreview: Equatable {
+    case loading(TemplateFile)
+    /// Written to the copy's `downloads` folder, shown by Quick Look.
+    case ready(URL)
+    case failed(TemplateFile, FilePreviewError)
+
+    /// The file to show in the preview, once written.
+    var readyURL: URL? {
+        if case let .ready(url) = self {
+            url
+        } else {
+            nil
+        }
+    }
+
+    /// Why a file could not be opened, as the page says it.
+    enum FilePreviewError: Equatable {
+        /// The instance has it no more, or does not give it to this session (404).
+        case unavailable
+        /// The instance could not be reached.
+        case offline
+        case other(AuthError)
+    }
+}
+
 /// One quick action under the header.
 struct QuickAction: Hashable {
     let action: ContactAction
@@ -99,6 +135,10 @@ struct ContactUiState: Equatable {
     /// The photos loaded so far, by address.
     var avatars: [URL: Data] = [:]
     var notice: ContactNotice?
+    /// The images open full screen; nil when none is.
+    var gallery: Gallery?
+    /// The file being opened, opened or that could not be.
+    var preview: FilePreview?
 
     /// Since when what is shown is not up to date: the oldest copy shown, nil when all is fresh.
     var staleSince: Date? {
@@ -117,6 +157,18 @@ struct ContactUiState: Equatable {
 
     var faceAddresses: [URL] {
         [face?.avatarURL].compactMap(\.self)
+    }
+
+    /// The images of the page shown, and its avatar fields, still to load.
+    var imageAddresses: [URL] {
+        guard let page = selectedPage else { return [] }
+        var addresses = page.images.map(\.address)
+        for field in page.sections.flatMap(\.fields) {
+            if case let .avatar(file) = field.display, let address = file.content {
+                addresses.append(address)
+            }
+        }
+        return addresses.filter { avatars[$0] == nil }
     }
 
     /// The facts card: Last in touch, then Reminders once they are known, then Template when
