@@ -314,10 +314,16 @@ extension SessionManager {
     /// gave. An address not under the instance's is refused before any request: the token never leaves
     /// the instance, and another site's 401 never ends the session. Renews and retries as `authorized`.
     func authorizedImage(at address: URL) async throws(AuthError) -> MonicaClient.Response {
+        try await authorizedFile(at: address, accept: "image/*")
+    }
+
+    /// A file the API serves only to the session (a file held by a contact's field), at the address
+    /// the instance gave, with the same rules as `authorizedImage`.
+    func authorizedFile(at address: URL, accept: String = "*/*") async throws(AuthError) -> MonicaClient.Response {
         guard let session else { throw .sessionEnded }
         let base = sessionClient(for: session).base + "/"
         guard address.absoluteString.hasPrefix(base), address.host() != nil else { throw .unexpectedAnswer }
-        return try await authorized("GET", url: address, json: nil, accept: "image/*")
+        return try await authorized("GET", url: address, json: nil, accept: accept)
     }
 
     private func authorized(_ method: String, url: URL, json: Data?, accept: String) async throws(AuthError) -> MonicaClient.Response {
@@ -384,17 +390,5 @@ extension SessionManager {
         } catch {
             return !error.isNetwork
         }
-    }
-}
-
-private struct TokenResponse: Decodable {
-    let accessToken: String
-    let refreshToken: String?
-    let expiresIn: TimeInterval
-
-    enum CodingKeys: String, CodingKey {
-        case accessToken = "access_token"
-        case refreshToken = "refresh_token"
-        case expiresIn = "expires_in"
     }
 }

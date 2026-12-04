@@ -105,6 +105,9 @@ jobs:
             -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}
             -Dsonar.sourceEncoding=UTF-8
             -Dsonar.coverageReportPaths=generic-coverage.xml
+            -Dsonar.sources=Monica
+            -Dsonar.tests=MonicaTests
+            -Dsonar.coverage.exclusions=Monica/MonicaApp.swift,**/*Screen.swift,**/*View.swift,Monica/Theme/**
             -Dsonar.cfamily.compile-commands=${{ env.BUILD_WRAPPER_OUT_DIR }}/compile_commands.json
 
       - name: SonarQube Quality Gate check

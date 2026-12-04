@@ -43,13 +43,20 @@ struct ContactPageDecodingTests {
     @Test func `pages keep their sections and fields in order`() throws {
         let pages = try pages()
 
-        #expect(pages.pages.map(\.label) == ["General", "Ways to connect"])
-        #expect(pages.pages.first?.sections.map(\.title) == ["Basics"])
-        #expect(pages.pages.first?.sections.first?.fields.map(\.label) == ["Nickname", "Birthday", "Job", "Notes"])
+        #expect(pages.pages.map(\.label) == ["General", "Ways to connect", "Work"])
+        #expect(pages.pages.first?.sections.map(\.title) == [
+            "Identity",
+            "Dates",
+            "About",
+            "People and records",
+            "Health",
+            "Files and photos",
+        ])
+        #expect(pages.pages.first?.sections.first?.fields.map(\.label).prefix(3) == ["Nickname", "Job title", "Gender"])
     }
 
     @Test func `a repeating field keeps its rows, their integer ids read as text`() throws {
-        let phones = try #require(pages().pages.last?.sections.first?.fields.first)
+        let phones = try #require(pages().pages[1].sections.first?.fields.first)
 
         #expect(phones.type == "repeater")
         #expect(phones.rows?.map(\.id) == ["70", "71"])
@@ -57,7 +64,7 @@ struct ContactPageDecodingTests {
     }
 
     @Test func `the raw value is kept for a phone, an email and a link only`() throws {
-        let fields = try #require(pages().pages.last?.sections.first?.fields)
+        let fields = try #require(pages().pages[1].sections.first?.fields)
 
         #expect(fields[0].rows?.first?.fields.first?.rawValue == "+1 212 555 0100")
         #expect(fields[1].rawValue == "chandler@bing.com")
@@ -71,18 +78,112 @@ struct ContactPageDecodingTests {
         let notes = try #require(pages().pages.first?.sections.first?.fields.last)
 
         #expect(notes.isHidden)
-        #expect(notes.value == nil && notes.rawValue == nil && notes.fileName == nil && notes.rows == nil)
+        #expect(notes.value == nil && notes.rawValue == nil && notes.file == nil && notes.rows == nil)
     }
 
     @Test func `an unknown field type is kept as its text`() throws {
-        let json = #"{"id":7,"label":"Mood","type":"emoji_scale","is_hidden":false,"value":"Happy","file":{"name":"a.png"}}"#
+        let json = #"{"id":7,"label":"Mood","type":"emoji_scale","is_hidden":false,"value":"Happy","file":{"id":"f","name":"a.png"}}"#
 
         let field = try decode(TemplateFieldResource.self, json).field
 
         #expect(field.id == "7")
         #expect(field.type == "emoji_scale")
         #expect(field.value == "Happy")
-        #expect(field.fileName == "a.png")
+        #expect(field.file?.name == "a.png")
+    }
+
+    // MARK: pages, details of #8129
+
+    private let detailed = ##"""
+    {"id":"12","label":"Phone","type":"phone","is_hidden":false,"stores_value":true,"help_text":"Work hours only",
+     "value":"+1 212 555 0198 (Mobile)","input":{"value":"+12125550198","label_id":4,"label_wording":null},
+     "choices":["Jokes","Foosball"],"address_lines":["15 Yemen Road","New York"],"reminder":"Remind me every year",
+     "record":{"type":"contact","id":"monicageller","name":"Monica Geller","initials":"MG",
+               "avatar_colour":"#a8447a","is_partial":false,"entity_type":null},
+     "file":{"id":"e1c5","name":"lease.pdf","url":"https://example.test/files/e1c5","mime_type":"application/pdf","size":245760,
+             "content":"https://example.test/api/v1/vaults/v/contacts/c/files/e1c5/content"},
+     "rows":null,"value_label":"Mobile","unlabelled_value":"+1 212 555 0198"}
+    """##
+
+    @Test func `a field reads every detail the pages answer gives`() throws {
+        let field = try decode(TemplateFieldResource.self, detailed).field
+
+        #expect(field.storesValue == true)
+        #expect(field.helpText == "Work hours only")
+        #expect(field.choices == ["Jokes", "Foosball"])
+        #expect(field.addressLines == ["15 Yemen Road", "New York"])
+        #expect(field.reminder == "Remind me every year")
+        #expect(field.record == RelatedRecord(
+            kind: .contact, id: "monicageller", name: "Monica Geller", initials: "MG", colour: "#a8447a", isPartial: false, entityType: nil
+        ))
+        #expect(field.file == TemplateFile(
+            id: "e1c5", name: "lease.pdf", mimeType: "application/pdf", size: 245_760,
+            content: URL(string: "https://example.test/api/v1/vaults/v/contacts/c/files/e1c5/content")
+        ))
+        #expect(field.valueLabel == "Mobile")
+        #expect(field.unlabelledValue == "+1 212 555 0198")
+    }
+
+    @Test func `a hidden field keeps none of the details`() throws {
+        let json = detailed.replacingOccurrences(of: #""is_hidden":false"#, with: #""is_hidden":true"#)
+
+        let field = try decode(TemplateFieldResource.self, json).field
+
+        #expect(field.choices == nil && field.addressLines == nil && field.reminder == nil && field.record == nil)
+        #expect(field.file == nil && field.valueLabel == nil && field.unlabelledValue == nil && field.value == nil)
+    }
+
+    @Test func `the details are read in a repeating field's rows too`() throws {
+        let json = #"{"id":"r","label":"Jobs","type":"repeater","rows":[{"id":3,"fields":[\#(detailed)]}]}"#
+
+        let field = try decode(TemplateFieldResource.self, json).field
+
+        #expect(field.rows?.first?.fields.first?.choices == ["Jokes", "Foosball"])
+    }
+
+    @Test func `an answer of an instance before #8129 still reads, without details`() throws {
+        let json = #"{"id":"1","label":"Phone","type":"phone","is_hidden":false,"value":"+1 (Mobile)","file":null,"rows":null}"#
+
+        let field = try decode(TemplateFieldResource.self, json).field
+
+        #expect(field.value == "+1 (Mobile)")
+        #expect(field.storesValue == nil && field.choices == nil && field.record == nil && field.file == nil)
+    }
+
+    @Test func `a record of a kind the app does not know is kept, an entity with its kind`() throws {
+        let entity = #"{"id":"1","type":"relation","record":{"type":"entity","id":"a","name":"Ad agency","entity_type":"Organization"}}"#
+        let other = #"{"id":"2","type":"relation","record":{"type":"possession","id":"b","name":"Bike"}}"#
+        let empty = #"{"id":"3","type":"relation","record":{"type":"contact","id":"c","name":""}}"#
+
+        #expect(try decode(TemplateFieldResource.self, entity).field.record?.entityType == "Organization")
+        #expect(try decode(TemplateFieldResource.self, entity).field.record?.kind == .entity)
+        #expect(try decode(TemplateFieldResource.self, other).field.record?.kind == .other("possession"))
+        #expect(try decode(TemplateFieldResource.self, empty).field.record == nil)
+    }
+
+    @Test func `a layout element reads as holding no value`() throws {
+        let json = #"{"id":"h","label":"","type":"help","stores_value":false,"help_text":"Tap a number to call."}"#
+
+        let field = try decode(TemplateFieldResource.self, json).field
+
+        #expect(field.storesValue == false)
+        #expect(field.helpText == "Tap a number to call.")
+    }
+
+    @Test func `pages kept by the app before this version still read`() throws {
+        // A 009 copy: `fileName` and none of the new keys.
+        let kept = #"""
+        {"pages":[{"id":"p","key":null,"label":"General","sections":[{"id":"s","title":"S","fields":[
+          {"id":"f","label":"CV","type":"file","isHidden":false,"value":"cv.pdf","rawValue":null,"fileName":"cv.pdf","rows":null}
+        ]}]}]}
+        """#
+
+        let pages = try decode(ContactPages.self, kept)
+
+        let field = try #require(pages.pages.first?.sections.first?.fields.first)
+        #expect(field.value == "cv.pdf")
+        #expect(field.file == nil)
+        #expect(field.display == .text("cv.pdf", reminder: nil))
     }
 
     @Test func `a page without sections reads as empty`() throws {

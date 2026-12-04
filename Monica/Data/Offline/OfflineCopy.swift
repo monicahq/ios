@@ -66,6 +66,24 @@ final class OfflineCopy {
         erase()
     }
 
+    /// A folder for files the person opens (a contact's file while it is previewed), inside the
+    /// copy's folder: protected and kept out of backups the same way, and erased with the copy at
+    /// every session end. Nil when the copy is not open.
+    var downloads: URL? {
+        guard context != nil else { return nil }
+        let folder = directory.appending(path: "Downloads", directoryHint: .isDirectory)
+        do {
+            try FileManager.default.createDirectory(
+                at: folder,
+                withIntermediateDirectories: true,
+                attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
+            )
+            return folder
+        } catch {
+            return nil
+        }
+    }
+
     /// Notes that the instance answered, for the 30-day limit.
     func recordContact(at now: Date) {
         guard let context, let info = try? context.fetch(FetchDescriptor<CopyInfo>()).first,

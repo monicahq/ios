@@ -55,11 +55,11 @@ struct ContactPageRepositoryTests {
             TemplateSection(id: "s-job", title: "Job", fields: [
                 TemplateField(
                     id: "f-company", label: "Company", type: "text", isHidden: false,
-                    value: "Museum of Prehistoric History", rawValue: nil, fileName: nil, rows: nil
+                    value: "Museum of Prehistoric History", rawValue: nil, file: nil, rows: nil, storesValue: true
                 ),
                 TemplateField(
                     id: "f-phone", label: "Work phone", type: "phone", isHidden: false,
-                    value: nil, rawValue: nil, fileName: nil, rows: nil
+                    value: nil, rawValue: nil, file: nil, rows: nil, storesValue: true
                 ),
             ]),
         ])])))

@@ -118,4 +118,30 @@ struct SessionManagerImageTests {
         await #expect(throws: AuthError.sessionEnded) { _ = try await harness.sessionManager.authorizedImage(at: address) }
         #expect(harness.monica.requests.isEmpty)
     }
+
+    // MARK: Files
+
+    @Test func `fetches a file with the session's token, accepting any type`() async throws {
+        try await signedIn()
+
+        let response = try await harness.sessionManager.authorizedFile(at: address)
+
+        #expect(response.status == 200)
+        let request = try #require(avatarRequests.first)
+        #expect(request.headers["Accept"] == "*/*")
+        #expect(request.headers["Authorization"]?.hasPrefix("Bearer ") == true)
+    }
+
+    @Test func `a file outside the instance is refused without asking`() async throws {
+        try await signedIn()
+        let before = harness.monica.requests.count
+
+        let foreign = try url("https://elsewhere.test/api/v1/vaults/personal/contacts/pam/files/x/content")
+        await #expect(throws: AuthError.unexpectedAnswer) { _ = try await harness.sessionManager.authorizedFile(at: foreign) }
+        #expect(harness.monica.requests.count == before)
+    }
+
+    @Test func `no file is asked without a session`() async throws {
+        await #expect(throws: AuthError.sessionEnded) { _ = try await harness.sessionManager.authorizedFile(at: address) }
+    }
 }

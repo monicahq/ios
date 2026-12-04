@@ -1,3 +1,4 @@
+import QuickLook
 import SwiftUI
 
 /// Connects `ContactScreen` to its `ContactViewModel`, and opens what the quick actions ask.
@@ -28,10 +29,22 @@ struct ContactRoute: View {
                     }
                 }
             },
-            onDismissNotice: { viewModel.dismissNotice() }
+            onDismissNotice: { viewModel.dismissNotice() },
+            onOpenLink: { url in
+                openURL(url) { accepted in
+                    if !accepted {
+                        viewModel.noAppFor(.call)
+                    }
+                }
+            },
+            onOpenImage: { viewModel.openImage(at: $0) },
+            onShowImage: { viewModel.showImage($0) },
+            onCloseGallery: { viewModel.closeGallery() },
+            onOpenFile: { file in Task { await viewModel.openFile(file) } },
+            onClosePreview: { viewModel.closePreview() }
         )
         .task { await viewModel.load() }
-        .task(id: viewModel.state.faceAddresses) { await viewModel.loadAvatars() }
+        .task(id: viewModel.state.faceAddresses + viewModel.state.imageAddresses) { await viewModel.loadAvatars() }
     }
 }
 
@@ -48,6 +61,12 @@ struct ContactScreen: View {
     let onOpenContact: (String) -> Void
     let onAction: (QuickAction) -> Void
     let onDismissNotice: () -> Void
+    var onOpenLink: (URL) -> Void = { _ in }
+    var onOpenImage: (URL) -> Void = { _ in }
+    var onShowImage: (Int) -> Void = { _ in }
+    var onCloseGallery: () -> Void = {}
+    var onOpenFile: (TemplateFile) -> Void = { _ in }
+    var onClosePreview: () -> Void = {}
     /// What relative times count from: now, or a fixed date in previews.
     var now: Date = .now
 
@@ -93,11 +112,35 @@ struct ContactScreen: View {
             default: break
             }
         }
+        .onChange(of: state.preview) { _, preview in
+            if case let .failed(_, error) = preview {
+                let text = switch error {
+                case .unavailable: String(localized: "contact_file_unavailable")
+                case .offline: String(localized: "contact_file_offline")
+                case let .other(error): String(localized: error.message)
+                }
+                AccessibilityNotification.Announcement(text).post()
+            }
+        }
         .onChange(of: state.notice) { _, notice in
             if notice == .noApp {
                 AccessibilityNotification.Announcement(String(localized: "contact_no_app")).post()
             }
         }
+        .fullScreenCover(isPresented: Binding(get: { state.gallery != nil }, set: {
+            if !$0 {
+                onCloseGallery()
+            }
+        })) {
+            if let gallery = state.gallery {
+                ImageGalleryView(gallery: gallery, images: state.avatars, onShow: onShowImage, onClose: onCloseGallery)
+            }
+        }
+        .quickLookPreview(Binding(get: { state.preview?.readyURL }, set: {
+            if $0 == nil {
+                onClosePreview()
+            }
+        }))
         .onChange(of: state.staleSince == nil) {
             AccessibilityNotification.Announcement(staleAnnouncement(since: state.staleSince, now: .now, locale: locale)).post()
         }
@@ -147,7 +190,10 @@ struct ContactScreen: View {
             )
         case .page:
             if let page = state.selectedPage {
-                TemplatePageView(page: page, contactName: summary.name)
+                if case let .failed(file, error) = state.preview {
+                    fileNotice(file, error)
+                }
+                TemplatePageView(page: page, contactName: summary.name, context: fieldContext)
             }
         case .relationships:
             switch state.relationships {
@@ -159,6 +205,56 @@ struct ContactScreen: View {
                 PartPlaceholder(error: nil, name: "contact_tab_relationships") {}
             }
         }
+    }
+
+    private var fieldContext: FieldContext {
+        var opening: TemplateFile?
+        if case let .loading(file) = state.preview {
+            opening = file
+        }
+        return FieldContext(
+            images: state.avatars,
+            openingFile: opening,
+            onOpenLink: onOpenLink,
+            onOpenContact: onOpenContact,
+            onOpenImage: onOpenImage,
+            onOpenFile: onOpenFile
+        )
+    }
+
+    /// Why a file could not be opened, with a way to try again or put the message away.
+    private func fileNotice(_ file: TemplateFile, _ error: FilePreview.FilePreviewError) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 4) {
+                Group {
+                    switch error {
+                    case .unavailable: Text("contact_file_unavailable")
+                    case .offline: Text("contact_file_offline")
+                    case let .other(error): Text(error.message)
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                if error != .unavailable {
+                    Button(String(localized: "contact_try_again")) { onOpenFile(file) }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.action)
+                        .frame(minHeight: 44)
+                }
+            }
+            Spacer(minLength: 0)
+            Button(action: onClosePreview) {
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.groupedMuted)
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(Text("contact_dismiss"))
+        }
+        .padding(.leading, 16)
+        .padding(.top, 4)
+        .background(Color.groupedCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private func message(_ text: LocalizedStringResource, button: LocalizedStringResource, action: @escaping () -> Void) -> some View {

@@ -599,6 +599,24 @@
         }
       }
     },
+    "contact_add_details" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Details"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des détails"
+          }
+        }
+      }
+    },
     "contact_add_family" : {
       "comment" : "The contact page (specs/009-contact-view).",
       "extractionState" : "manual",
@@ -898,6 +916,24 @@
         }
       }
     },
+    "contact_close" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
+          }
+        }
+      }
+    },
     "contact_current_partner" : {
       "comment" : "The contact page (specs/009-contact-view).",
       "extractionState" : "manual",
@@ -1149,6 +1185,222 @@
         }
       }
     },
+    "contact_field_reminder %@" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappel : %@"
+          }
+        }
+      }
+    },
+    "contact_file_kind_archive" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive"
+          }
+        }
+      }
+    },
+    "contact_file_kind_excel" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excel"
+          }
+        }
+      }
+    },
+    "contact_file_kind_file" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichier"
+          }
+        }
+      }
+    },
+    "contact_file_kind_image" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image"
+          }
+        }
+      }
+    },
+    "contact_file_kind_pdf" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF"
+          }
+        }
+      }
+    },
+    "contact_file_kind_powerpoint" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PowerPoint"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PowerPoint"
+          }
+        }
+      }
+    },
+    "contact_file_kind_text" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte"
+          }
+        }
+      }
+    },
+    "contact_file_kind_word" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Word"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Word"
+          }
+        }
+      }
+    },
+    "contact_file_line" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "contact_file_offline" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available offline."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non disponible hors ligne."
+          }
+        }
+      }
+    },
+    "contact_file_unavailable" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is not available."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier n’est pas disponible."
+          }
+        }
+      }
+    },
     "contact_filled_fields %lld" : {
       "comment" : "The contact page (specs/009-contact-view).",
       "extractionState" : "manual",
@@ -1263,6 +1515,24 @@
         }
       }
     },
+    "contact_gallery_counter" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld sur %2$lld"
+          }
+        }
+      }
+    },
     "contact_go_back" : {
       "comment" : "The contact page (specs/009-contact-view).",
       "extractionState" : "manual",
@@ -1349,6 +1619,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Masqué. Cette valeur est sensible."
+          }
+        }
+      }
+    },
+    "contact_hint_call" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calls"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appelle"
+          }
+        }
+      }
+    },
+    "contact_hint_directions" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gets directions"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche l’itinéraire"
+          }
+        }
+      }
+    },
+    "contact_hint_mail" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writes an email"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrit un e-mail"
+          }
+        }
+      }
+    },
+    "contact_hint_open_file" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the file"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre le fichier"
+          }
+        }
+      }
+    },
+    "contact_hint_open_photo" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the photo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre la photo"
+          }
+        }
+      }
+    },
+    "contact_hint_web" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the website"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre le site web"
           }
         }
       }
@@ -1857,6 +2235,24 @@
         }
       }
     },
+    "contact_opening_file %@" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouverture de %@"
+          }
+        }
+      }
+    },
     "contact_opens_page" : {
       "comment" : "The contact page (specs/009-contact-view).",
       "extractionState" : "manual",
@@ -1893,6 +2289,24 @@
         }
       }
     },
+    "contact_page_empty_title" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing in %@ yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien dans %@ pour le moment"
+          }
+        }
+      }
+    },
     "contact_parents" : {
       "comment" : "The contact page (specs/009-contact-view).",
       "extractionState" : "manual",
@@ -1925,6 +2339,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contact partiel"
+          }
+        }
+      }
+    },
+    "contact_record_contact" : {
+      "comment" : "A contact's template pages (specs/010-contact-page-fields).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact"
           }
         }
       }

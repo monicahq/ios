@@ -28,7 +28,8 @@ struct ContactViewModelTests {
             vaultID: "personal",
             contactID: contactID,
             repository: harness.contactPageRepository,
-            avatars: harness.avatarRepository
+            avatars: harness.avatarRepository,
+            files: harness.contactFileRepository
         )
     }
 
@@ -63,7 +64,7 @@ struct ContactViewModelTests {
 
         let state = viewModel.state
         #expect(state.contact.value?.name == "Chandler Bing")
-        #expect(state.pages.value?.pages.count == 2)
+        #expect(state.pages.value?.pages.count == 3)
         #expect(state.reminders.value?.dates.count == 4)
         #expect(state.relationships.value?.total == 7)
         #expect(state.groups.value?.memberships.count == 3)
@@ -250,7 +251,7 @@ struct ContactViewModelTests {
 
         let load = Task { await viewModel.load() }
         try await Task.sleep(for: .milliseconds(100))
-        #expect(viewModel.state.pages.value?.pages.count == 2)
+        #expect(viewModel.state.pages.value?.pages.count == 3)
         await load.value
 
         #expect(viewModel.state.pages.staleSince == loadedAt)

@@ -203,4 +203,29 @@ struct OfflineCopyTests {
         #expect(try reopened.fetchCount(FetchDescriptor<Freshness>()) == 0)
         #expect(try reopened.fetch(FetchDescriptor<CopyInfo>()).map(\.lastContactAt) == [start])
     }
+
+    // MARK: Downloads
+
+    @Test func `downloads is a folder inside the copy, only while it is open`() throws {
+        let copy = copy()
+        #expect(copy.downloads == nil)
+
+        copy.open(owner: owner, now: start)
+
+        let downloads = try #require(copy.downloads)
+        #expect(downloads.path().hasPrefix(folder.path()))
+        #expect(FileManager.default.fileExists(atPath: downloads.path()))
+    }
+
+    @Test func `downloads go with the copy when it is erased`() throws {
+        let copy = copy()
+        copy.open(owner: owner, now: start)
+        let downloads = try #require(copy.downloads)
+        try Data("lease".utf8).write(to: downloads.appending(path: "lease.pdf"))
+
+        copy.erase()
+
+        #expect(FileManager.default.fileExists(atPath: downloads.path()) == false)
+        #expect(copy.downloads == nil)
+    }
 }

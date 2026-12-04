@@ -82,7 +82,10 @@ struct TemplateSection: Hashable, Codable, Sendable, Identifiable {
 }
 
 /// One field of a section. Its type is kept as the instance's text, so a type added later still
-/// shows its label and value (research.md R3).
+/// shows its label and value (009 research.md R3). The details after `rows` came with
+/// monicahq/monica#8129: each is nil when the instance does not give it, when the field is hidden,
+/// and in a copy kept by an earlier version of the app, which then shows `value` as before
+/// (`specs/010-contact-page-fields/data-model.md`).
 struct TemplateField: Hashable, Codable, Sendable, Identifiable {
     let id: String
     let label: String
@@ -94,10 +97,65 @@ struct TemplateField: Hashable, Codable, Sendable, Identifiable {
     /// The raw number or address, for a phone, an email or a link only: what dialling or writing
     /// takes, without the label the value carries.
     let rawValue: String?
-    /// For a file, an image or an avatar: the file's name.
-    let fileName: String?
+    /// For a file, an image or an avatar: the file it holds.
+    let file: TemplateFile?
     /// For a repeating field: its rows, in order; nil for any other field.
     let rows: [FieldRow]?
+    /// False for a divider, a heading and a help text, which only shape the page; nil means true.
+    var storesValue: Bool?
+    /// For a help text, the words it shows.
+    var helpText: String?
+    /// For a multiple choice, the labels picked, in their list's order.
+    var choices: [String]?
+    /// For an address, its lines in the layout of its country.
+    var addressLines: [String]?
+    /// For a date, what the active reminder following it does, in the contact page's words.
+    var reminder: String?
+    /// For a relation, who or what it points to.
+    var record: RelatedRecord?
+    /// For a phone, an email or an address: the words of its own label ("Mobile").
+    var valueLabel: String?
+    /// For a phone, an email or an address: `value` without its label.
+    var unlabelledValue: String?
+}
+
+/// Who or what a relation field points to.
+struct RelatedRecord: Hashable, Codable, Sendable {
+    enum Kind: Hashable, Codable, Sendable {
+        case contact
+        case entity
+        case other(String)
+
+        init(_ type: String) {
+            switch type {
+            case "contact": self = .contact
+            case "entity": self = .entity
+            default: self = .other(type)
+            }
+        }
+    }
+
+    let kind: Kind
+    let id: String
+    let name: String
+    /// A contact's initials and face colour, as People shows them.
+    let initials: String?
+    let colour: String?
+    /// A contact known only by name: it has no page to open.
+    let isPartial: Bool
+    /// For another kind of record: the name of its kind ("Organization").
+    let entityType: String?
+}
+
+/// A file held by a field of the contact.
+struct TemplateFile: Hashable, Codable, Sendable {
+    let id: String
+    let name: String
+    let mimeType: String?
+    /// In bytes.
+    let size: Int?
+    /// Where the API serves its bytes to the session; nil on an instance older than #8129.
+    let content: URL?
 }
 
 /// One row of a repeating field.
