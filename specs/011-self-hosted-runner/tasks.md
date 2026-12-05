@@ -56,7 +56,7 @@ from branches of this repository; fork pull requests never reach the Mac and fai
   and exits 1 (contracts/ci-workflow.md, Runner selection; research.md §1). Add a short comment
   above the first expression explaining why the job fails instead of being skipped (a skipped job
   counts as a passed required check). Keep job names and every other step unchanged.
-- [ ] T003 [US1] Open the pull request of this branch and validate quickstart.md scenario 1: all three
+- [X] T003 [US1] Open the pull request of this branch and validate quickstart.md scenario 1: all three
   jobs run on the Mac ("Runner name" in each job log) and pass; record the run time against the
   median of the last 5 hosted runs (SC-001) for the pull request description.
 - [ ] T004 [US1] Validate quickstart.md scenario 5 from a fork: the three checks fail with the fork
@@ -81,7 +81,7 @@ maintainer's own Xcode state.
 - [X] T006 [US2] In `.github/workflows/ci.yml`, job `build`, step "Build release for devices
   (unsigned)": add `-derivedDataPath build/derived-data` so the build stays in the workspace that
   checkout cleans (research.md §2, FR-003).
-- [ ] T007 [US2] Validate quickstart.md scenarios 2 (re-run all jobs, same result), 3 (simulator
+- [X] T007 [US2] Validate quickstart.md scenarios 2 (re-run all jobs, same result), 3 (simulator
   booted beforehand, `Unit tests` passes and the boot log shows the warm-up) and 4 (no new
   `Monica-*` folder in `~/Library/Developer/Xcode/DerivedData`) (SC-002).
 
@@ -114,7 +114,7 @@ maintainer's own Xcode state.
 - [X] T010 Run the `definition-of-done` checks that apply (`xcodegen generate && swiftformat . && swiftlint --strict`)
   and check the YAML parses: `ruby -ryaml -e 'YAML.load_file(".github/workflows/ci.yml"); YAML.load_file(".github/actions/boot-simulator/action.yml")'`.
   No `docs/FEATURES.md` entry: it lists app features, and this change only touches CI.
-- [ ] T011 Commit following the `commits` skill (`ci(ci): ...`) and open the pull request following
+- [X] T011 Commit following the `commits` skill (`ci(ci): ...`) and open the pull request following
   the `pull-requests` skill, with the timing from T003 and a note that the runner must be online.
 
 ---
