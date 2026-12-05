@@ -30,6 +30,30 @@ swiftlint --strict                                                              
 swiftformat .                                                                     # format
 ```
 
+## Continuous integration
+
+CI (`.github/workflows/ci.yml`) runs the Lint, Unit tests and Build checks on every pull request
+and every push to `main`. For now, it runs on a maintainer's Mac registered as a self-hosted runner,
+because GitHub-hosted macOS runners are too slow. Jobs wait in the queue while that Mac is asleep
+or off.
+
+The runner's Mac needs:
+
+- Xcode, selected with `xcode-select`, with an iPhone 17 simulator
+- [mise](https://mise.jdx.dev) and `jq` (`brew install mise jq`)
+- the runner itself: in the repository's Settings → Actions → Runners → New self-hosted runner
+  (macOS, ARM64), follow the steps, then install it as a service of the logged-in user, which
+  simulators need: `./svc.sh install && ./svc.sh start`
+
+Pull requests from forks never run on that Mac: the repository is public, and the runner would run
+their code. Their checks fail at once with a message, so they cannot be merged as they are. A
+maintainer reads the change, then pushes its branch to this repository to run CI.
+
+### Switching back to GitHub-hosted runners
+
+In `.github/workflows/ci.yml`, set each job's `runs-on` to `macos-latest` and delete its
+"Refuse pull requests from forks" step.
+
 ## Running against a local Monica
 
 Debug builds accept `http://` instance addresses, so the app can sign in to a Monica running on

@@ -9,7 +9,8 @@ runs:
     # CoreSimulator sometimes starts after the job, and xcodebuild then sees no simulator at all.
     # The first boot of a new simulator runs iOS data migration for 1 to 2 minutes, and much
     # longer right after a build. Booting in the background from the start of the job overlaps it
-    # with the build instead. The id makes xcodebuild test on that very simulator.
+    # with the build instead. The id makes xcodebuild test on that very simulator. `bootstatus -b`
+    # boots the simulator only if needed: on the self-hosted runner it may already be booted.
     - name: Start the simulator
       shell: bash
       run: |
@@ -29,7 +30,7 @@ runs:
         # Once booted, an app is launched once: the first launch after a boot is very slow, and it
         # then happens during the build instead of in the first test.
         nohup bash -c '
-          xcrun simctl boot "$0" && xcrun simctl bootstatus "$0" -b > /dev/null
+          xcrun simctl bootstatus "$0" -b > /dev/null
           echo "Booted at $(date +%T)"
           xcrun simctl launch "$0" com.apple.Preferences && sleep 5
           xcrun simctl terminate "$0" com.apple.Preferences
