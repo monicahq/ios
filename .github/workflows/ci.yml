@@ -55,8 +55,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    env:
-      BUILD_WRAPPER_OUT_DIR: build_wrapper_output_directory # Directory where build-wrapper output will be placed
     steps:
       - name: Refuse pull requests from forks
         if: github.event.pull_request.head.repo.fork
@@ -82,14 +80,9 @@ jobs:
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
 
-      - name: Install Build Wrapper
-        uses: SonarSource/sonarqube-scan-action/install-build-wrapper@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
-        id: build-wrapper
-
       # arm64 only, the runner's.
       - name: Build for testing
         run: >
-          ${{ steps.build-wrapper.outputs.build-wrapper-binary }} --out-dir ${{ env.BUILD_WRAPPER_OUT_DIR }}
           xcodebuild build-for-testing -project Monica.xcodeproj -scheme Monica
           -destination 'generic/platform=iOS Simulator' ARCHS=arm64
           -enableCodeCoverage YES COMPILER_INDEX_STORE_ENABLE=NO
@@ -125,7 +118,6 @@ jobs:
             -Dsonar.sources=Monica
             -Dsonar.tests=MonicaTests
             -Dsonar.coverage.exclusions=Monica/MonicaApp.swift,**/*Screen.swift,**/*View.swift,Monica/Theme/**
-            -Dsonar.cfamily.compile-commands=${{ env.BUILD_WRAPPER_OUT_DIR }}/compile_commands.json
 
       - name: SonarQube Quality Gate check
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
