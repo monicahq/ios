@@ -75,6 +75,24 @@ enum ContactNotice: Equatable {
     case noApp
 }
 
+/// A change of the favourite mark asked from the star. See
+/// `specs/012-contact-favorite/data-model.md`, "FavouriteChange".
+enum FavouriteChange: Equatable {
+    /// Sent, not answered yet: the star shows progress and takes no other tap.
+    case saving(wanted: Bool)
+    /// The instance confirmed: the contact is, or is no longer, a favourite.
+    case done(isFavourite: Bool)
+    /// The change was not made; the star keeps its state and the page says why.
+    case failed(FavouriteFailure)
+}
+
+/// Why the favourite mark could not be changed, as the page says it.
+enum FavouriteFailure: Equatable {
+    /// The instance could not be reached.
+    case offline
+    case other(AuthError)
+}
+
 /// Images of a page open full screen, and the one shown.
 struct Gallery: Equatable {
     let images: [PageImage]
@@ -139,6 +157,17 @@ struct ContactUiState: Equatable {
     var gallery: Gallery?
     /// The file being opened, opened or that could not be.
     var preview: FilePreview?
+    /// The change of the favourite mark asked last; nil when none, or its message was dismissed.
+    var favourite: FavouriteChange?
+
+    /// A change of the favourite mark is under way.
+    var isSavingFavourite: Bool {
+        if case .saving = favourite {
+            true
+        } else {
+            false
+        }
+    }
 
     /// Since when what is shown is not up to date: the oldest copy shown, nil when all is fresh.
     var staleSince: Date? {

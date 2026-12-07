@@ -41,7 +41,10 @@ struct ContactRoute: View {
             onShowImage: { viewModel.showImage($0) },
             onCloseGallery: { viewModel.closeGallery() },
             onOpenFile: { file in Task { await viewModel.openFile(file) } },
-            onClosePreview: { viewModel.closePreview() }
+            onClosePreview: { viewModel.closePreview() },
+            // Not tied to the page: a change already sent still completes if the page is left.
+            onToggleFavourite: { Task { await viewModel.toggleFavourite() } },
+            onDismissFavouriteMessage: { viewModel.dismissFavouriteMessage() }
         )
         .task { await viewModel.load() }
         .task(id: viewModel.state.faceAddresses + viewModel.state.imageAddresses) { await viewModel.loadAvatars() }
@@ -67,6 +70,8 @@ struct ContactScreen: View {
     var onCloseGallery: () -> Void = {}
     var onOpenFile: (TemplateFile) -> Void = { _ in }
     var onClosePreview: () -> Void = {}
+    var onToggleFavourite: () -> Void = {}
+    var onDismissFavouriteMessage: () -> Void = {}
     /// What relative times count from: now, or a fixed date in previews.
     var now: Date = .now
 
@@ -122,6 +127,20 @@ struct ContactScreen: View {
                 AccessibilityNotification.Announcement(text).post()
             }
         }
+        .onChange(of: state.favourite) { _, favourite in
+            let text: String? = switch favourite {
+            case .done(isFavourite: true): String(localized: "contact_marked_favourite")
+            case .done(isFavourite: false): String(localized: "contact_no_longer_favourite")
+            case let .failed(failure): String(localized: favouriteFailureText(failure))
+            case .saving, nil: nil
+            }
+            // High priority: VoiceOver is often still saying the star just tapped.
+            if let text {
+                var announcement = AttributedString(text)
+                announcement.accessibilitySpeechAnnouncementPriority = .high
+                AccessibilityNotification.Announcement(announcement).post()
+            }
+        }
         .onChange(of: state.notice) { _, notice in
             if notice == .noApp {
                 AccessibilityNotification.Announcement(String(localized: "contact_no_app")).post()
@@ -149,31 +168,46 @@ struct ContactScreen: View {
     @ViewBuilder
     private func page(_ summary: ContactSummary) -> some View {
         let face = state.face ?? Face(id: summary.id, name: summary.name)
-        ContactHeaderView(summary: summary, face: face, photo: face.avatarURL.flatMap { state.avatars[$0] })
+        ContactHeaderView(
+            summary: summary,
+            face: face,
+            photo: face.avatarURL.flatMap { state.avatars[$0] },
+            isSavingFavourite: state.isSavingFavourite,
+            onToggleFavourite: onToggleFavourite
+        )
         StaleNoticeView(since: state.staleSince)
             .frame(maxWidth: .infinity)
         QuickActionsView(actions: state.quickActions, onAction: onAction)
+        if case let .failed(failure) = state.favourite {
+            noticeCard(favouriteFailureText(failure), onDismiss: onDismissFavouriteMessage)
+        }
         if state.notice == .noApp {
-            HStack(alignment: .firstTextBaseline) {
-                Text("contact_no_app")
-                    .font(.subheadline)
-                    .foregroundStyle(Color.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Button(action: onDismissNotice) {
-                    Image(systemName: "xmark")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.groupedMuted)
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(Text("contact_dismiss"))
-            }
-            .padding(.leading, 16)
-            .background(Color.groupedCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            noticeCard("contact_no_app", onDismiss: onDismissNotice)
         }
         ContactFactsView(facts: state.facts(now: now, locale: locale))
         ContactTabsView(tabs: state.tabs, selection: state.selectedTab, onSelect: onSelectTab)
         tabContent(summary)
+    }
+
+    /// A message of the page, with a way to dismiss it, between the quick actions and the facts.
+    private func noticeCard(_ text: LocalizedStringResource, onDismiss: @escaping () -> Void) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(text)
+                .font(.subheadline)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 12)
+            Spacer(minLength: 0)
+            Button(action: onDismiss) {
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.groupedMuted)
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(Text("contact_dismiss"))
+        }
+        .padding(.leading, 16)
+        .background(Color.groupedCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     @ViewBuilder
@@ -269,5 +303,13 @@ struct ContactScreen: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 48)
+    }
+}
+
+/// Why the favourite mark was not changed, as the page says it.
+func favouriteFailureText(_ failure: FavouriteFailure) -> LocalizedStringResource {
+    switch failure {
+    case .offline: "contact_favourite_offline"
+    case .other: "contact_favourite_failed"
     }
 }

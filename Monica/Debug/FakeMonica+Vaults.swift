@@ -12,7 +12,8 @@
             }
             guard let range = request.url.path().range(of: "/api/v1/vaults") else { return nil }
             let route = String(request.url.path()[range.upperBound...])
-            return contactPage(request, route: route, settings: settings) ?? vaults(request, route: route)
+            return favourite(request, route: route) ?? contactPage(request, route: route, settings: settings)
+                ?? vaults(request, route: route)
         }
 
         /// A typical account's vaults: one default, and the three ways of counting contacts.

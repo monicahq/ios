@@ -40,36 +40,39 @@ struct ContactTopBarView: View {
     }
 }
 
-/// Who the contact is: the large face with a star for a favourite, the name, the age and template,
-/// and the badges. Stateless.
+/// Who the contact is: the large face with the favourite star, the name, the age and template, and
+/// the badges. Stateless: the star only forwards its tap.
 struct ContactHeaderView: View {
     let summary: ContactSummary
     let face: Face
     let photo: Data?
+    /// A change of the favourite mark is under way: the star shows progress and takes no tap.
+    let isSavingFavourite: Bool
+    let onToggleFavourite: () -> Void
 
     @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(spacing: 8) {
-            // The face is capped in size, so the star badge keeps a fixed size too. The wrapper is the
-            // element VoiceOver reads, as FaceView hides itself.
+            // The face is capped in size, so the star keeps a fixed size too. The wrapper is the
+            // element VoiceOver reads, as FaceView hides itself; the star, laid over it, is read after.
             ZStack {
                 FaceView(face: face, photo: photo, size: 104, maxSize: 140)
-                    .overlay(alignment: .bottomTrailing) {
-                        if summary.isFavourite {
-                            Image(systemName: "star.fill")
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(Color.onFavourite)
-                                .frame(width: 30, height: 30)
-                                .background(Color.favourite, in: Circle())
-                                .padding(3)
-                                .background(Color.groupedPage, in: Circle())
-                        }
-                    }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(faceLabel))
             .accessibilityAddTraits(.isImage)
+            .overlay(alignment: .bottomTrailing) {
+                FavouriteStarButton(
+                    isFavourite: summary.isFavourite,
+                    isSaving: isSavingFavourite,
+                    name: summary.name,
+                    action: onToggleFavourite
+                )
+                // The 44 pt target is wider than the badge: it overhangs the face's corner so the badge
+                // sits where it always did.
+                .offset(x: 4, y: 4)
+            }
             Text(verbatim: summary.name)
                 .font(.largeTitle.bold())
                 .foregroundStyle(Color.ink)
@@ -112,6 +115,50 @@ struct ContactHeaderView: View {
             summary.isPartial ? "contact_partial" : nil,
             summary.isArchived ? "contact_archived" : nil,
         ].compactMap(\.self)
+    }
+}
+
+/// The star on the face: filled on the favourite colour for a favourite, outlined otherwise, and a
+/// button that asks for the opposite. See `specs/012-contact-favorite/contracts/ui.md`.
+struct FavouriteStarButton: View {
+    let isFavourite: Bool
+    let isSaving: Bool
+    let name: String
+    let action: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                if isSaving {
+                    ProgressView()
+                        .controlSize(.mini)
+                        .tint(isFavourite ? Color.onFavourite : Color.groupedMuted)
+                } else {
+                    Image(systemName: isFavourite ? "star.fill" : "star")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(isFavourite ? Color.onFavourite : Color.groupedMuted)
+                }
+            }
+            .frame(width: 30, height: 30)
+            .background(isFavourite ? Color.favourite : Color.groupedCard, in: Circle())
+            .overlay {
+                // At least 3:1 against the page and the card, so the outlined badge reads as a control.
+                if !isFavourite {
+                    Circle().strokeBorder(Color.faceOutline)
+                }
+            }
+            .padding(3)
+            .background(Color.groupedPage, in: Circle())
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(isSaving)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: isFavourite)
+        .accessibilityLabel(Text(isFavourite ? "contact_remove_from_favourites \(name)" : "contact_add_to_favourites \(name)"))
+        .accessibilityAddTraits(isFavourite ? .isSelected : [])
     }
 }
 

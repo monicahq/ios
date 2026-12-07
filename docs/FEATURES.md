@@ -66,3 +66,4 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Contact: Repeating fields show each row as a box titled by its first value.
 * Contact: Files show their kind and size and open in a preview; images show as thumbnails and open full screen, swiping from one to the next.
 * Contact: A page with nothing in it says so, with the web's words.
+* Contact: The star on a contact's face marks them as a favourite or takes the mark off, once the instance confirms it, and says why when it cannot.

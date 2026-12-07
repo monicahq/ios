@@ -3,8 +3,9 @@ import Observation
 
 /// A contact's page: six parts, each shown from the copy kept on the phone at once, then replaced by
 /// the instance's answer on its own. Offline, each copy stays, said not up to date; a part that
-/// fails never blanks the others. Nothing is written to the instance. See
-/// `specs/009-contact-view/data-model.md`, "State transitions".
+/// fails never blanks the others. The only change written to the instance is the favourite mark,
+/// shown once the instance confirms it. See `specs/009-contact-view/data-model.md` and
+/// `specs/012-contact-favorite/data-model.md`, "State transitions".
 @MainActor
 @Observable
 final class ContactViewModel {
@@ -78,6 +79,39 @@ final class ContactViewModel {
                 state.avatars[address] = data
             }
         }
+    }
+
+    // MARK: Favourite
+
+    /// Asks the instance for the opposite of the mark shown, one change at a time; the star changes
+    /// only with the instance's answer, and a failure says why.
+    func toggleFavourite() async {
+        guard let summary = state.contact.value, !state.isSavingFavourite else { return }
+        state.favourite = .saving(wanted: !summary.isFavourite)
+        do {
+            let answer = try await repository.setFavourite(!summary.isFavourite, vaultID: vaultID, contactID: contactID)
+            state.contact = .loaded(answer, staleSince: nil)
+            state.favourite = .done(isFavourite: answer.isFavourite)
+        } catch {
+            switch error {
+            case .failed(.sessionEnded), .failed(.sessionExpired), .failed(.cancelled):
+                state.favourite = nil
+            case .notFound:
+                state.favourite = nil
+                state.contact = .notFound
+                repository.forget(vaultID: vaultID, contactID: contactID)
+            case let .failed(error) where error.isNetwork:
+                state.favourite = .failed(.offline)
+            case let .failed(error):
+                state.favourite = .failed(.other(error))
+            case .invalid:
+                state.favourite = .failed(.other(.unexpectedAnswer))
+            }
+        }
+    }
+
+    func dismissFavouriteMessage() {
+        state.favourite = nil
     }
 
     // MARK: Images and files
