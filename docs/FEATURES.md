@@ -68,3 +68,6 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Contact: A page with nothing in it says so, with the web's words.
 * Contact: The star on a contact's face marks them as a favourite or takes the mark off, once the instance confirms it, and says why when it cannot.
 * Vault: Tapping a person under Favourite people or Recently viewed on the dashboard opens their page, and Recently viewed lists them first when you come back.
+* Contact: Edit, at the top of a contact's page, opens "Edit contact", as on the web, also without a connection, saying since when the copy dates.
+* Contact: "Change the name" changes the prefix, first, middle and last names, the suffix, the order the name reads in, the nickname and the name before marriage; only what changed is sent, and a part the instance refuses says why under it.
+* Contact: "Delete contact" sends the contact to the vault's trash after a confirmation, closes their page and forgets them on the phone; the contact that represents you stays, with the web's reason.

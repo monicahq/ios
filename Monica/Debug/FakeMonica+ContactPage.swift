@@ -40,6 +40,10 @@
             case relationshipTypes = "relationship-types", groups, lifeEvents = "life-events", files
             /// `PUT …/contacts/{c}/favourite`.
             case favourite
+            /// `PUT …/contacts/{c}/name`.
+            case name
+            /// `DELETE …/contacts/{c}`.
+            case delete
         }
 
         /// The relationship types of every account (`resources/docs/api/17-relationship-types.php`).
@@ -162,7 +166,7 @@
             case .contact: return .json(200, #"{"data":\#(sheet.contact)}"#)
             case .pages: return .json(200, #"{"data":\#(sheet.pages)}"#)
             case .groups: return groupsOff ? notFound : .json(200, #"{"data":[\#(sheet.groups.joined(separator: ","))]}"#)
-            case .relationshipTypes, .files, .favourite: return nil
+            case .relationshipTypes, .files, .favourite, .name, .delete: return nil
             case .reminderDates: rows = sheet.reminderDates
             case .reminders: rows = sheet.reminders
             case .relationships: rows = sheet.relationships
@@ -186,18 +190,32 @@
             return Self.page(Self.relationshipTypes, perPage: perPage, page: page)
         }
 
-        private static let notFound = Answer.json(404, #"{"message":"Not found."}"#)
+        static let notFound = Answer.json(404, #"{"message":"Not found."}"#)
 
         // MARK: JSON
 
+        /// A contact as `GET …/contacts/{c}` writes it. The name's parts are its first word and the
+        /// rest, written once as the display way of writing the name.
         static func contactJSON(
             id: String, name: String, favourite: Bool = false, partial: Bool = false, archived: Bool = false,
-            age: Int? = nil, template: String? = nil, lastInteraction: Int? = nil, photo: Bool = false
+            isMe: Bool = false, age: Int? = nil, template: String? = nil, lastInteraction: Int? = nil, photo: Bool = false,
+            nickname: String? = nil
         ) -> String {
             let avatar = photo ? #"{"id":"f-\#(id)","url":"https://example.test/files/f-\#(id)"}"# : "null"
+            let words = name.split(separator: " ", maxSplits: 1).map(String.init)
+            let first = words.first.map(text) ?? "null"
+            let last = words.count > 1 ? text(words[1]) : "null"
+            let representation = """
+            {"id":"n-\(id)","kind":"written","language":null,"script":null,"phonetic_system":null,\
+            "formatted_name":null,"prefix":null,"given_name":\(first),"additional_name":null,"family_name":\(last),\
+            "suffix":null,"name_order":null,"position":1,"is_display":true}
+            """
             return """
             {"type":"contact","id":"\(id)","attributes":{"name":\(text(name)),"avatar":\(avatar),\
-            "is_favourite":\(favourite),"is_partial":\(partial),"is_archived":\(archived),"is_me":false,\
+            "prefix":null,"first_name":\(first),"middle_name":null,"last_name":\(last),"suffix":null,\
+            "name_order":null,"nickname":\(nickname.map(text) ?? "null"),"maiden_name":null,\
+            "name_representations":[\(representation)],"structure_version_id":41,\
+            "is_favourite":\(favourite),"is_partial":\(partial),"is_archived":\(archived),"is_me":\(isMe),\
             "age":\(age.map(String.init) ?? "null"),"template_name":\(template.map(text) ?? "null"),\
             "last_interaction_at":\(lastInteraction.map(String.init) ?? "null"),"updated_at":1796000000}}
             """

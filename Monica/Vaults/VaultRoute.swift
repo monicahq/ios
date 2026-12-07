@@ -59,6 +59,11 @@ extension [VaultsDestination] {
     func opening(_ contact: ContactDestination) -> [VaultsDestination] {
         last == .contact(contact) ? self : self + [.contact(contact)]
     }
+
+    /// The path once `contact` is deleted: every page of theirs leaves it, the rest stays in order.
+    func removingContact(_ contact: ContactDestination) -> [VaultsDestination] {
+        filter { $0 != .contact(contact) }
+    }
 }
 
 /// A tab asked of the vault from above it, from the tab bar of a contact's page. Each request is new,

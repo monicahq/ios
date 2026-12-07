@@ -7,7 +7,7 @@ From the design's frame "iOS · Contact" (`Contact.dc.html`), using this app's c
 ## Layout (Overview selected)
 
 ```text
- (‹)                               ( Edit ) (⋯)    ← floating top bar; Edit and ⋯ disabled
+ (‹)                               ( Edit ) (⋯)    ← floating top bar; Edit opens "Edit contact" (spec 014), ⋯ disabled
 ──────────────────────────────────────────────
                   ╭──────╮
                   │  CB  │★                        ← FaceView 104 pt, star badge for a favourite

@@ -1,17 +1,20 @@
 import SwiftUI
 
-/// The floating top bar of a contact's page: Back, then Edit and More options, inactive until
-/// editing exists in the app. Stateless. See `specs/009-contact-view/contracts/ui.md`.
+/// The floating top bar of a contact's page: Back, then Edit, which opens "Edit contact", and More
+/// options, inactive until it does something. Stateless. See `specs/009-contact-view/contracts/ui.md`
+/// and `specs/014-contact-edit/contracts/ui.md`.
 struct ContactTopBarView: View {
     /// The contact's name, said by More options; nil until known.
     let name: String?
     let onBack: () -> Void
+    /// Opens "Edit contact"; nil while the contact is not loaded, which leaves Edit inactive.
+    var onEdit: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 8) {
             VaultTopBarButton(symbol: "chevron.left", label: "contact_back", action: onBack)
             Spacer(minLength: 0)
-            Button {} label: {
+            Button { onEdit?() } label: {
                 Text("contact_edit")
                     .font(.body.weight(.medium))
                     .foregroundStyle(Color.ink)
@@ -20,8 +23,7 @@ struct ContactTopBarView: View {
                     .floatingCapsule()
             }
             .buttonStyle(FloatingButtonStyle())
-            // Inactive until editing a contact exists in the app.
-            .disabled(true)
+            .disabled(onEdit == nil)
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .accessibilityShowsLargeContentViewer { Text("contact_edit") }
             VaultTopBarButton(symbol: "ellipsis", label: name.map { "contact_more_options_for \($0)" } ?? "contact_more_options")

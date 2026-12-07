@@ -8,8 +8,12 @@ struct ContactRoute: View {
     /// A tab of the vault's tab bar, chosen on the page.
     let onTab: (VaultTab) -> Void
     let onOpenContact: (String) -> Void
+    /// The contact was deleted from "Edit contact": the page closes.
+    var onDeleted: (_ name: String) -> Void = { _ in }
 
     @Environment(\.openURL) private var openURL
+    /// "Edit contact", while it is open.
+    @State private var editor: ContactEditViewModel?
 
     var body: some View {
         ContactScreen(
@@ -44,8 +48,30 @@ struct ContactRoute: View {
             onClosePreview: { viewModel.closePreview() },
             // Not tied to the page: a change already sent still completes if the page is left.
             onToggleFavourite: { Task { await viewModel.toggleFavourite() } },
-            onDismissFavouriteMessage: { viewModel.dismissFavouriteMessage() }
+            onDismissFavouriteMessage: { viewModel.dismissFavouriteMessage() },
+            onEdit: viewModel.state.contact.value == nil ? nil : { editor = viewModel.makeEditor() }
         )
+        .sheet(isPresented: Binding(get: { editor != nil }, set: {
+            if !$0 {
+                editor = nil
+            }
+        })) {
+            if let editor {
+                ContactEditRoute(
+                    viewModel: editor,
+                    onSaved: { summary in
+                        viewModel.apply(summary)
+                        self.editor = nil
+                        announceAfterTransition(String(localized: "contact_name_saved"))
+                    },
+                    onDeleted: {
+                        self.editor = nil
+                        onDeleted(editor.state.summary.name)
+                    },
+                    onClose: { self.editor = nil }
+                )
+            }
+        }
         .task { await viewModel.load() }
         .task(id: viewModel.state.faceAddresses + viewModel.state.imageAddresses) { await viewModel.loadAvatars() }
     }
@@ -72,6 +98,8 @@ struct ContactScreen: View {
     var onClosePreview: () -> Void = {}
     var onToggleFavourite: () -> Void = {}
     var onDismissFavouriteMessage: () -> Void = {}
+    /// Opens "Edit contact"; nil while the contact is not loaded.
+    var onEdit: (() -> Void)?
     /// What relative times count from: now, or a fixed date in previews.
     var now: Date = .now
 
@@ -103,7 +131,7 @@ struct ContactScreen: View {
         .background(Color.groupedPage)
         .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .top, spacing: 0) {
-            ContactTopBarView(name: state.contact.value?.name, onBack: onBack)
+            ContactTopBarView(name: state.contact.value?.name, onBack: onBack, onEdit: onEdit)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VaultTabBarView(selection: .people, onSelect: onTab)

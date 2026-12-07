@@ -62,4 +62,11 @@ extension MonicaClient.Response {
             throw .failed(.unexpectedAnswer)
         }
     }
+
+    /// Nothing, when the answer says the request succeeded (a 204 has no body), or the error its
+    /// status stands for, as `decoded()` reads it.
+    func succeeded() throws(ApiError) {
+        guard !(200 ..< 300).contains(status) else { return }
+        let _: AnyPresence = try decoded()
+    }
 }

@@ -293,4 +293,40 @@ struct ContactViewModelTests {
         let context = try #require(reopened.context)
         #expect(try context.fetchCount(FetchDescriptor<CachedContactPart>()) == 0)
     }
+
+    // MARK: Editing
+
+    @Test func `Edit opens only once the contact is known`() async throws {
+        let viewModel = try await signedIn()
+        #expect(viewModel.makeEditor() == nil)
+
+        await viewModel.load()
+        let editor = try #require(viewModel.makeEditor())
+
+        #expect(editor.state.summary == viewModel.state.contact.value)
+        #expect(editor.state.staleSince == nil)
+    }
+
+    @Test func `offline, Edit opens from the copy and says since when`() async throws {
+        let (viewModel, copiedAt) = try await offlineAfterLoading()
+        await viewModel.load()
+
+        let editor = try #require(viewModel.makeEditor())
+
+        #expect(editor.state.staleSince == copiedAt)
+        #expect(editor.state.name[.firstName] == "Chandler")
+    }
+
+    @Test func `the page shows the contact a change answered`() async throws {
+        let viewModel = try await signedIn()
+        await viewModel.load()
+        let editor = try #require(viewModel.makeEditor())
+        editor.change(.lastName, to: "Bong")
+        let summary = try #require(await editor.saveName())
+
+        viewModel.apply(summary)
+
+        #expect(viewModel.state.contact == .loaded(summary, staleSince: nil))
+        #expect(viewModel.state.contact.value?.name == "Chandler Bong")
+    }
 }

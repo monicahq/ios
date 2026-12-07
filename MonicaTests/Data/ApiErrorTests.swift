@@ -37,3 +37,18 @@ struct ApiErrorTests {
         #expect(ApiError(.unreachable) == .failed(.unreachable))
     }
 }
+
+struct ApiErrorSucceededTests {
+    @Test func `an answer without a body succeeds`() throws {
+        try MonicaClient.Response(status: 204, data: Data()).succeeded()
+        try MonicaClient.Response(status: 200, data: Data(#"{"data":{}}"#.utf8)).succeeded()
+    }
+
+    @Test func `the other answers are the errors decoding reads`() {
+        #expect(throws: ApiError.notFound) { try MonicaClient.Response(status: 404, data: Data(#"{"message":""}"#.utf8)).succeeded() }
+        #expect(throws: ApiError.invalid(Refusal(message: "No.", fields: ["contact": "No."]))) {
+            try MonicaClient.Response(status: 422, data: Data(#"{"message":"No.","errors":{"contact":["No."]}}"#.utf8)).succeeded()
+        }
+        #expect(throws: ApiError.failed(.unavailable)) { try MonicaClient.Response(status: 503, data: Data()).succeeded() }
+    }
+}
