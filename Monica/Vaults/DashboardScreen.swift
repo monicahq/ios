@@ -9,6 +9,7 @@ struct DashboardRoute: View {
     let onSwitchVault: (String) -> Void
     let onAllVaults: () -> Void
     let onSearch: () -> Void
+    let onOpenContact: (String) -> Void
 
     var body: some View {
         DashboardScreen(
@@ -21,8 +22,11 @@ struct DashboardRoute: View {
             onAccount: onAccount,
             onSwitchVault: onSwitchVault,
             onAllVaults: onAllVaults,
-            onSearch: onSearch
+            onSearch: onSearch,
+            onOpenContact: onOpenContact
         )
+        // Again each time the vault shows, also back from a contact's page: Recently viewed then
+        // lists the visit the instance recorded.
         .task { await viewModel.load() }
         // The photos of the faces shown, once they show; again when the sections change them.
         .task(id: viewModel.state.faceAddresses) { await viewModel.loadAvatars() }
@@ -42,6 +46,8 @@ struct DashboardScreen: View {
     let onSwitchVault: (String) -> Void
     let onAllVaults: () -> Void
     let onSearch: () -> Void
+    /// Opens the page of a person of Favourite people or Recently viewed.
+    var onOpenContact: (String) -> Void = { _ in }
     /// What relative days count from: now, or a fixed date in previews.
     var now: Date = .now
 
@@ -73,7 +79,8 @@ struct DashboardScreen: View {
                             avatars: state.avatars,
                             today: Day(now, calendar: .current),
                             onToggle: { onToggle(kind) },
-                            onRetry: { onRetry(kind) }
+                            onRetry: { onRetry(kind) },
+                            onOpen: onOpenContact
                         )
                     }
                 }

@@ -119,7 +119,7 @@ struct VaultsRoute: View {
     }
 
     private func open(contact contactID: String, in vaultID: String) {
-        path.append(.contact(ContactDestination(vaultID: vaultID, contactID: contactID)))
+        path = path.opening(ContactDestination(vaultID: vaultID, contactID: contactID))
     }
 }
 

@@ -98,3 +98,14 @@ enum SectionState: Equatable {
         }
     }
 }
+
+extension DashboardSectionKind {
+    /// Whether a row of the section opens the page of the contact it names: the people of Favourite
+    /// people and Recently viewed, as on the web. See `specs/013-vault-dashboard-contact-links/research.md`, R2.
+    var opensContacts: Bool {
+        switch self {
+        case .favourites, .recent: true
+        case .timeline, .attention: false
+        }
+    }
+}

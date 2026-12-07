@@ -1,0 +1,11 @@
+@testable import Monica
+import Testing
+
+struct DashboardUiStateTests {
+    @Test func `only the rows of Favourite people and Recently viewed open a contact`() {
+        #expect(DashboardSectionKind.favourites.opensContacts)
+        #expect(DashboardSectionKind.recent.opensContacts)
+        #expect(!DashboardSectionKind.timeline.opensContacts)
+        #expect(!DashboardSectionKind.attention.opensContacts)
+    }
+}

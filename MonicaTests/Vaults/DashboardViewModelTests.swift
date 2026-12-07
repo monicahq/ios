@@ -263,6 +263,57 @@ struct DashboardViewModelTests {
         #expect(viewModel.state.staleSince == nil)
     }
 
+    // MARK: Coming back from a contact's page
+
+    /// The fake recording a visit of Judy Geller's page, as the instance does when it is opened.
+    private func visitJudy() {
+        let index = harness.monica.settings.dashboards["personal"]?.contacts.firstIndex { $0.id == "judy" }
+        if let index {
+            harness.monica.settings.dashboards["personal"]?.contacts[index].lastConsultedAt = 1_800_100_000
+        }
+    }
+
+    @Test func `coming back from a contact's page, Recently viewed shows the instance's new order`() async throws {
+        let viewModel = try await signedIn()
+        await viewModel.load()
+        #expect(viewModel.state.people(.recent) == ["phoebe", "nora", "judy"])
+        visitJudy()
+
+        await viewModel.load()
+
+        #expect(viewModel.state.people(.recent) == ["judy", "phoebe", "nora"])
+        #expect(viewModel.state.staleSince == nil)
+    }
+
+    @Test func `coming back, the rows stay shown until the instance answers`() async throws {
+        let viewModel = try await signedIn()
+        await viewModel.load()
+        visitJudy()
+        harness.monica.settings.override = { request in
+            request.url.query()?.contains("last-viewed") == true ? .delayed(0.3, .failure(.cannotConnectToHost)) : nil
+        }
+
+        let load = Task { await viewModel.load() }
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(viewModel.state.sections[.recent]?.staleSince == nil)
+        #expect(viewModel.state.people(.recent) == ["phoebe", "nora", "judy"])
+        await load.value
+
+        #expect(viewModel.state.people(.recent) == ["phoebe", "nora", "judy"])
+        #expect(viewModel.state.sections[.recent]?.staleSince != nil)
+    }
+
+    @Test func `offline, coming back keeps the copy and its order`() async throws {
+        let (viewModel, loadedAt) = try await offlineAfterLoading()
+        await viewModel.load()
+        visitJudy()
+
+        await viewModel.load()
+
+        #expect(viewModel.state.people(.recent) == ["phoebe", "nora", "judy"])
+        #expect(DashboardSectionKind.allCases.allSatisfy { viewModel.state.sections[$0]?.staleSince == loadedAt })
+    }
+
     @Test func `with no copy, offline a section says why`() async throws {
         let viewModel = try await signedIn()
         harness.monica.settings.unreachable = true
@@ -307,6 +358,12 @@ private extension DashboardUiState {
         } else {
             nil
         }
+    }
+
+    /// The ids of the people a section lists, in order; nil for another section or none loaded.
+    func people(_ kind: DashboardSectionKind) -> [String]? {
+        guard case let .people(people) = section(kind)?.entries else { return nil }
+        return people.map(\.id)
     }
 
     func section(_ kind: DashboardSectionKind) -> DashboardSection? {
