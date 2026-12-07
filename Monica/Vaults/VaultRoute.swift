@@ -35,6 +35,8 @@ enum VaultsDestination: Hashable {
     case vault(VaultDestination)
     case search(SearchDestination)
     case contact(ContactDestination)
+    /// A contact's whole timeline (`specs/015-contact-timeline`).
+    case timeline(ContactDestination)
 }
 
 extension [VaultsDestination] {
@@ -60,9 +62,15 @@ extension [VaultsDestination] {
         last == .contact(contact) ? self : self + [.contact(contact)]
     }
 
-    /// The path once `contact` is deleted: every page of theirs leaves it, the rest stays in order.
+    /// The path once `contact`'s whole timeline is opened: on top, unless it already is.
+    func openingTimeline(_ contact: ContactDestination) -> [VaultsDestination] {
+        last == .timeline(contact) ? self : self + [.timeline(contact)]
+    }
+
+    /// The path once `contact` is deleted: every page of theirs, and their whole timeline, leave it;
+    /// the rest stays in order.
     func removingContact(_ contact: ContactDestination) -> [VaultsDestination] {
-        filter { $0 != .contact(contact) }
+        filter { $0 != .contact(contact) && $0 != .timeline(contact) }
     }
 }
 

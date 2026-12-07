@@ -130,13 +130,24 @@ struct ContactPageRepositoryTests {
 
         let request = try #require(requests(endingWith: "/vaults/personal/life-events").first)
         #expect(query(request) == ["contact": "chandlerbing", "slice": "past", "per_page": "5"])
+        let slices = try #require(requests(endingWith: "/vaults/personal/life-event-slices").first)
+        #expect(query(slices) == ["contact": "chandlerbing"])
         guard case let .timeline(timeline) = content else {
             Issue.record("Expected the timeline, got \(content)")
             return
         }
         #expect(timeline.events.count == 5)
         #expect(timeline.total == 6)
+        #expect(timeline.upcoming == 2)
         #expect(timeline.hasMore)
+    }
+
+    @Test func `a timeline kept before upcoming events were counted still reads`() throws {
+        let json = Data(#"{"events":[],"total":3}"#.utf8)
+
+        let timeline = try JSONDecoder().decode(ContactTimeline.self, from: json)
+
+        #expect(timeline == ContactTimeline(events: [], total: 3, upcoming: 0))
     }
 
     @Test func `ids are percent-encoded in the path`() async throws {

@@ -10,6 +10,8 @@ struct ContactOverviewView: View {
     let onFilter: (ReminderFilter) -> Void
     let onRetry: (ContactPart) -> Void
     let onOpenContact: (String) -> Void
+    /// "See the whole timeline".
+    var onOpenTimeline: () -> Void = {}
 
     @Environment(\.locale) private var locale
 
@@ -160,13 +162,11 @@ struct ContactOverviewView: View {
                     }
                 }
                 if timeline.hasMore {
-                    Button {} label: {
+                    Button(action: onOpenTimeline) {
                         Text("contact_see_whole_timeline")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(OutlinedButtonStyle())
-                    // Inactive until the whole timeline exists in the app.
-                    .disabled(true)
                 }
             }
         case let .failed(error):

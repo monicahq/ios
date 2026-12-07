@@ -5341,6 +5341,138 @@
         }
       }
     },
+    "timeline_empty_line" : {
+      "comment" : "A contact's whole timeline (specs/015-contact-timeline).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Life events, things you did together and changes to %@’s relationships land here, newest first."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les événements de vie, ce que vous avez fait ensemble et les changements dans les relations de %@ apparaissent ici, du plus récent au plus ancien."
+          }
+        }
+      }
+    },
+    "timeline_empty_title" : {
+      "comment" : "A contact's whole timeline (specs/015-contact-timeline).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing on %@’s timeline yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien dans la chronologie de %@ pour l’instant"
+          }
+        }
+      }
+    },
+    "timeline_loading" : {
+      "comment" : "A contact's whole timeline (specs/015-contact-timeline).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading the timeline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement de la chronologie"
+          }
+        }
+      }
+    },
+    "timeline_more_failed" : {
+      "comment" : "A contact's whole timeline (specs/015-contact-timeline).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The next entries could not be loaded."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les entrées suivantes n’ont pas pu être chargées."
+          }
+        }
+      }
+    },
+    "timeline_more_loaded %lld" : {
+      "comment" : "A contact's whole timeline (specs/015-contact-timeline).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more entry loaded"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more entries loaded"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entrée de plus chargée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entrées de plus chargées"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "timeline_upcoming" : {
+      "comment" : "A contact's whole timeline (specs/015-contact-timeline).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcoming"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À venir"
+          }
+        }
+      }
+    },
     "vault_back_to_list" : {
       "extractionState" : "manual",
       "localizations" : {

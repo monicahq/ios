@@ -45,7 +45,10 @@
                 state.groups = .loaded(ContactGroups(memberships: groups.items.map(\.membership)), staleSince: nil)
             }
             if let events: ApiPage<LifeEventResource> = decode(page(Array(sheet.lifeEvents.prefix(ContactTimeline.rowsShown)))) {
-                let timeline = ContactTimeline(events: events.items.map { $0.event(contactID: id) }, total: sheet.lifeEvents.count)
+                let timeline = ContactTimeline(
+                    events: events.items.map { $0.event(contactID: id) }, total: sheet.lifeEvents.count,
+                    upcoming: sheet.upcomingLifeEvents.count
+                )
                 state.timeline = .loaded(timeline, staleSince: nil)
             }
             return state

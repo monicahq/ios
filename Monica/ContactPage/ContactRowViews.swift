@@ -175,8 +175,11 @@ struct MembershipRowView: View {
 struct TimelineRowView: View {
     let event: TimelineEvent
     let isFirst: Bool
+    /// Under a caption without a year (the whole timeline's Upcoming), the day carries its year.
+    var showsYear = false
 
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -187,15 +190,25 @@ struct TimelineRowView: View {
                 .background(VaultColour.blue.tint, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                // The day under the title at accessibility sizes, so neither is squeezed.
+                let layout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+                layout {
                     Text(verbatim: event.title)
                         .font(.body)
                         .foregroundStyle(Color.ink)
-                    Spacer(minLength: 0)
-                    if let day = timelineDay(event.day, precision: event.precision, locale: locale) {
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Spacer(minLength: 0)
+                    }
+                    if let day = timelineDay(event.day, precision: event.precision, locale: locale, showsYear: showsYear) {
                         Text(verbatim: day)
                             .font(.subheadline)
                             .foregroundStyle(Color.groupedMuted)
+                            // "September 8" rather than "9/8".
+                            .accessibilityLabel(Text(verbatim: timelineSpokenDay(
+                                event.day, precision: event.precision, locale: locale, showsYear: showsYear
+                            ) ?? day))
                     }
                 }
                 ForEach([event.place, event.note, withPeople(event.others, locale: locale)].compactMap(\.self), id: \.self) { line in

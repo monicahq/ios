@@ -71,3 +71,6 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Contact: Edit, at the top of a contact's page, opens "Edit contact", as on the web, also without a connection, saying since when the copy dates.
 * Contact: "Change the name" changes the prefix, first, middle and last names, the suffix, the order the name reads in, the nickname and the name before marriage; only what changed is sent, and a part the instance refuses says why under it.
 * Contact: "Delete contact" sends the contact to the vault's trash after a confirmation, closes their page and forgets them on the phone; the contact that represents you stays, with the web's reason.
+* Contact: "See the whole timeline" opens the contact's whole timeline: upcoming life events first, then the past by year, each heading with its full count.
+* Contact/timeline: The next 30 life events load by themselves when you reach the end of the list, with "Try again" when they cannot.
+* Contact/timeline: The timeline shows at once what the phone kept, says since when it is not up to date offline, and refreshes when pulled down.

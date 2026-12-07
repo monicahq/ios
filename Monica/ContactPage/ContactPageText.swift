@@ -97,11 +97,31 @@ func timelineYearCaption(_ year: Int?, count: Int, locale: Locale) -> String {
     return String(format: localizedText("contact_subtitle", locale: locale), locale: locale, String(year), entries)
 }
 
+/// The caption of the whole timeline's Upcoming section: "Upcoming · 2 entries".
+func timelineUpcomingCaption(count: Int, locale: Locale) -> String {
+    let entries = text("contact_timeline_entries \(count)", locale: locale)
+    return String(
+        format: localizedText("contact_subtitle", locale: locale),
+        locale: locale,
+        localizedText("timeline_upcoming", locale: locale),
+        entries
+    )
+}
+
 /// The day shown beside a life event of the Timeline, under its year's caption: "9/8" for a day,
-/// the month for a month, nothing for less.
-func timelineDay(_ day: Day?, precision: DatePrecision, locale: Locale) -> String? {
+/// the month for a month, nothing for less. With `showsYear`, under a caption without a year (the
+/// whole timeline's Upcoming): "Mar 3, 2027", "March 2027", "2027".
+func timelineDay(_ day: Day?, precision: DatePrecision, locale: Locale, showsYear: Bool = false) -> String? {
     guard let date = day?.date else { return nil }
     let style = Date.FormatStyle(locale: locale, calendar: Day.calendar, timeZone: Day.calendar.timeZone)
+    if showsYear {
+        return switch precision {
+        case .day: date.formatted(style.year().month(.abbreviated).day())
+        case .month: date.formatted(style.year().month(.wide))
+        case .year: date.formatted(style.year())
+        case .decade, .unknown: nil
+        }
+    }
     return switch precision {
     case .day: date.formatted(style.month(.defaultDigits).day())
     case .month: date.formatted(style.month(.wide))
@@ -125,4 +145,30 @@ func lastInTouchText(_ date: Date?, now: Date, locale: Locale) -> String {
 /// The Reminders fact: "1 awaiting an answer" or "none waiting".
 func awaitingText(_ count: Int, locale: Locale) -> String {
     count == 0 ? localizedText("contact_none_waiting", locale: locale) : text("contact_awaiting_answer \(count)", locale: locale)
+}
+
+/// The whole timeline's empty title: the web's, with the contact's name; without it, the page's.
+func timelineEmptyTitle(name: String?, locale: Locale) -> String {
+    guard let name else { return localizedText("contact_no_timeline", locale: locale) }
+    return String(format: localizedText("timeline_empty_title", locale: locale), locale: locale, name)
+}
+
+/// The line under the empty title, with the contact's name; nil without it.
+func timelineEmptyLine(name: String?, locale: Locale) -> String? {
+    name.map { String(format: localizedText("timeline_empty_line", locale: locale), locale: locale, $0) }
+}
+
+/// What VoiceOver says when a page of the whole timeline arrives: "30 more entries loaded".
+func timelineArrivedAnnouncement(_ count: Int, locale: Locale) -> String {
+    text("timeline_more_loaded \(count)", locale: locale)
+}
+
+/// The day of a life event as VoiceOver says it, the month written out: "September 8", or
+/// "March 3, 2027" with `showsYear`; nil when no day is shown.
+func timelineSpokenDay(_ day: Day?, precision: DatePrecision, locale: Locale, showsYear: Bool) -> String? {
+    guard precision == .day, let date = day?.date else {
+        return timelineDay(day, precision: precision, locale: locale, showsYear: showsYear)
+    }
+    let style = Date.FormatStyle(locale: locale, calendar: Day.calendar, timeZone: Day.calendar.timeZone)
+    return showsYear ? date.formatted(style.year().month(.wide).day()) : date.formatted(style.month(.wide).day())
 }

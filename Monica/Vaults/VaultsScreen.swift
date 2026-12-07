@@ -8,6 +8,7 @@ struct VaultsRoute: View {
     let makePeople: (String) -> PeopleViewModel
     let makeSearch: (String) -> SearchViewModel
     let makeContact: (_ vaultID: String, _ contactID: String) -> ContactViewModel
+    let makeTimeline: (_ vaultID: String, _ contactID: String) -> ContactTimelineViewModel
     let makeNewVault: (_ offersDefault: Bool) -> NewVaultViewModel
 
     @State private var path: [VaultsDestination] = []
@@ -75,9 +76,20 @@ struct VaultsRoute: View {
                         onDeleted: { name in
                             path = path.removingContact(contact)
                             announceAfterTransition(String(format: String(localized: "vaults_contact_deleted"), name))
-                        }
+                        },
+                        onOpenTimeline: { path = path.openingTimeline(contact) }
                     )
                     // A new view model for each contact shown.
+                    .id(contact)
+                case let .timeline(contact):
+                    ContactTimelineRoute(
+                        viewModel: makeTimeline(contact.vaultID, contact.contactID),
+                        onBack: { _ = path.popLast() },
+                        onTab: { tab in
+                            path = path.backToVault()
+                            tabRequest = VaultTabRequest(tab: tab, serial: (tabRequest?.serial ?? 0) + 1)
+                        }
+                    )
                     .id(contact)
                 }
             }
