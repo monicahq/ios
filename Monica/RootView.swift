@@ -33,13 +33,14 @@ struct RootView: View {
                     makeSearch: { [searchRepository, contactRepository, vaultRepository] in
                         SearchViewModel(vaultID: $0, search: searchRepository, contacts: contactRepository, vaults: vaultRepository)
                     },
-                    makeContact: { [contactPageRepository, avatarRepository, contactFileRepository] in
+                    makeContact: { [contactPageRepository, avatarRepository, contactFileRepository, searchRepository] in
                         ContactViewModel(
                             vaultID: $0,
                             contactID: $1,
                             repository: contactPageRepository,
                             avatars: avatarRepository,
-                            files: contactFileRepository
+                            files: contactFileRepository,
+                            search: searchRepository
                         )
                     },
                     makeTimeline: { [contactPageRepository] in

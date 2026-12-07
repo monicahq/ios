@@ -130,6 +130,36 @@ final class ContactPageRepository {
         dashboard.forget(contactID: contactID, vaultID: vaultID)
     }
 
+    // MARK: Sections (`specs/016-contact-section-edit/contracts/monica-api.md`)
+
+    /// Writes the fields of one section that changed, in one call, and returns the contact as the
+    /// instance now reads, kept in the copy. The pages are asked again by the page afterwards
+    /// (research.md R9). A file goes in a multipart body, anything else as JSON.
+    func saveSection(
+        _ changes: SectionChanges,
+        sectionID: String,
+        vaultID: String,
+        contactID: String
+    ) async throws(ApiError) -> ContactSummary {
+        let route = "sections/\(Self.encoded(sectionID))"
+        guard changes.needsMultipart else {
+            return try await write("PUT", route, json: changes.json(), vaultID: vaultID, contactID: contactID)
+        }
+        let path = "/api/v1/vaults/\(Self.encoded(vaultID))/contacts/\(Self.encoded(contactID))/\(route)"
+        let response: MonicaClient.Response
+        do {
+            let body = MultipartBody(parts: changes.formParts())
+            response = try await sessionManager.authorized("POST", path, json: body.data, contentType: body.contentType)
+        } catch {
+            throw ApiError(error)
+        }
+        let answer: ApiDocument<ContactSummaryResource> = try response.decoded()
+        let summary = answer.data.summary
+        let updatedAt = answer.data.attributes.updatedAt.map { Date(timeIntervalSince1970: $0) }
+        keep(.contact(summary), vaultID: vaultID, contactID: contactID, serverUpdatedAt: updatedAt)
+        return summary
+    }
+
     /// Sends a change of the contact to `…/contacts/{c}/{route}` and keeps the contact it answers.
     private func write(
         _ method: String, _ route: String, json: Data?, vaultID: String, contactID: String
@@ -294,5 +324,23 @@ final class ContactPageRepository {
         )
         descriptor.fetchLimit = 1
         return try? offlineCopy.context?.fetch(descriptor).first
+    }
+}
+
+extension ContactPageRepository {
+    /// Every country an address can be in, the account's favourites first, as the instance names
+    /// them. Not kept: preparing a write (constitution, principle VIII, named exception).
+    func countries() async throws(ApiError) -> [Country] {
+        let answer: CountriesAnswer = try await get("/api/v1/countries")
+        // A favourite is listed twice: first among the favourites, then in its place among all.
+        var counts: [String: Int] = [:]
+        for item in answer.data {
+            counts[item.code, default: 0] += 1
+        }
+        var seen = Set<String>()
+        return answer.data.map { item in
+            let isFavourite = item.favouriteID != nil && counts[item.code, default: 0] > 1 && seen.insert(item.code).inserted
+            return Country(code: item.code, name: item.name, isFavourite: isFavourite)
+        }
     }
 }

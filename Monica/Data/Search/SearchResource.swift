@@ -31,12 +31,13 @@ struct SearchAnswer: Decodable {
 /// One group of records found: people, an entity type or life events.
 struct SearchGroupResource: Decodable {
     let group: String
+    let label: String?
     let total: Int
     let nextPage: Int?
     let results: [SearchResultResource]
 
     private enum CodingKeys: String, CodingKey {
-        case group, total, results
+        case group, label, total, results
         case nextPage = "next_page"
     }
 }
@@ -58,5 +59,31 @@ struct SearchResultResource: Decodable {
     struct Matched: Decodable {
         let label: String
         let excerpt: String?
+    }
+}
+
+extension SearchAnswer {
+    /// The records a relation field may point to: the contacts of the `people` group, or the records
+    /// of the `entity-type-…` groups, each said of its kind by its group's name.
+    func records(for target: RelationTarget) -> [RelatedRecord] {
+        data.flatMap { group -> [RelatedRecord] in
+            switch target {
+            case .contact:
+                guard group.group == "people" else { return [] }
+                return group.results.filter { $0.type == "contact" }.map { result in
+                    RelatedRecord(
+                        kind: .contact, id: result.id, name: result.name, initials: nil, colour: nil, isPartial: false, entityType: nil
+                    )
+                }
+            case .entity:
+                guard group.group.hasPrefix("entity-type-") else { return [] }
+                return group.results.filter { $0.type == "entity" }.map { result in
+                    RelatedRecord(
+                        kind: .entity, id: result.id, name: result.name, initials: nil, colour: nil, isPartial: false,
+                        entityType: group.label
+                    )
+                }
+            }
+        }
     }
 }

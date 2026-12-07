@@ -69,3 +69,33 @@ struct NameDraft: Equatable, Sendable {
         return trimmed.isEmpty ? nil : trimmed
     }
 }
+
+/// A country an address can be in, as `GET /api/v1/countries` names it.
+struct Country: Hashable, Sendable, Identifiable {
+    /// Two letter code.
+    let code: String
+    let name: String
+    /// One of the account's favourite countries, offered first.
+    let isFavourite: Bool
+
+    var id: String {
+        isFavourite ? "favourite-\(code)" : code
+    }
+}
+
+/// `GET /api/v1/countries`: the favourites first, then every country.
+struct CountriesAnswer: Decodable, Sendable {
+    let data: [CountryResource]
+}
+
+/// One country of `GET /api/v1/countries`.
+struct CountryResource: Decodable, Sendable {
+    let code: String
+    let name: String
+    let favouriteID: FlexibleText?
+
+    enum CodingKeys: String, CodingKey {
+        case code, name
+        case favouriteID = "favourite_id"
+    }
+}

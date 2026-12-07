@@ -74,3 +74,10 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Contact: "See the whole timeline" opens the contact's whole timeline: upcoming life events first, then the past by year, each heading with its full count.
 * Contact/timeline: The next 30 life events load by themselves when you reach the end of the list, with "Try again" when they cannot.
 * Contact/timeline: The timeline shows at once what the phone kept, says since when it is not up to date offline, and refreshes when pulled down.
+* Contact: Each section of a contact's page has a pencil beside its title, opening a sheet to edit that section in a native form.
+* Contact: Every field edits with its own control: text, long text, number with its bounds, duration in hours and minutes, yes or no, a single choice from a menu or a list, several choices with a checkmark and new choices typed in.
+* Contact: Emails, phones and addresses keep their label (Mobile, Work, or your own words), and an address picks its country from a searchable list with your favourites first.
+* Contact: A date edits with the system date picker, a birthday can be saved without its year, and the reminder under a date can be turned on, changed or removed in the same save.
+* Contact: Repeating fields add and remove rows within their limits, a relation is chosen through a search of the vault's people or records, and files and photos can be replaced or removed.
+* Contact: Saving sends only what changed in one go; a refusal shows the instance's words under each field, offline keeps everything typed with Try again, and the page reloads once saved.
+* Contact: A field the app cannot edit yet shows its value and says to edit it on the web; leaving with unsaved changes asks first.

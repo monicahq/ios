@@ -214,11 +214,14 @@ final class SessionManager {
     /// A request to the API of the signed-in instance. Renews access when it has expired, or once
     /// when the instance answers "not authenticated", and retries the request once with the new
     /// access. Returns the answer whatever its status (other than 401), so a repository can tell
-    /// "not found" or "refused" from a failure.
-    func authorized(_ method: String, _ path: String, json: Data? = nil) async throws(AuthError) -> MonicaClient.Response {
+    /// "not found" or "refused" from a failure. `json` is the body, of `contentType` (a multipart
+    /// form for a file).
+    func authorized(
+        _ method: String, _ path: String, json: Data? = nil, contentType: String = "application/json"
+    ) async throws(AuthError) -> MonicaClient.Response {
         guard let session else { throw .sessionEnded }
         guard let url = sessionClient(for: session).url(path) else { throw .unexpectedAnswer }
-        return try await authorized(method, url: url, json: json, accept: "application/json")
+        return try await authorized(method, url: url, json: json, contentType: contentType, accept: "application/json")
     }
 
     /// Renews access, once for every caller: if another caller already renewed since `staleToken`
@@ -326,15 +329,17 @@ extension SessionManager {
         return try await authorized("GET", url: address, json: nil, accept: accept)
     }
 
-    private func authorized(_ method: String, url: URL, json: Data?, accept: String) async throws(AuthError) -> MonicaClient.Response {
+    private func authorized(
+        _ method: String, url: URL, json: Data?, contentType: String = "application/json", accept: String
+    ) async throws(AuthError) -> MonicaClient.Response {
         guard let session else { throw .sessionEnded }
         let generation = generation
         let client = sessionClient(for: session)
         var token = session.needsRenewal(at: now()) ? try await renew(after: session.accessToken) : session.accessToken
-        var response = try await client.send(method: method, url: url, json: json, token: token, accept: accept)
+        var response = try await client.send(method: method, url: url, json: json, contentType: contentType, token: token, accept: accept)
         if response.status == 401 {
             token = try await renew(after: token)
-            response = try await client.send(method: method, url: url, json: json, token: token, accept: accept)
+            response = try await client.send(method: method, url: url, json: json, contentType: contentType, token: token, accept: accept)
             if response.status == 401 {
                 // Renewed and still refused: the session is over, and asking again would loop.
                 if generation == self.generation {

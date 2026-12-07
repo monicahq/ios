@@ -48,6 +48,10 @@
             case name
             /// `DELETE …/contacts/{c}`.
             case delete
+            /// `PUT …/contacts/{c}/sections/{s}`.
+            case section
+            /// `GET /api/v1/countries`.
+            case countries
         }
 
         /// The relationship types of every account (`resources/docs/api/17-relationship-types.php`).
@@ -175,7 +179,7 @@
             case .contact: return .json(200, #"{"data":\#(sheet.contact)}"#)
             case .pages: return .json(200, #"{"data":\#(sheet.pages)}"#)
             case .groups: return groupsOff ? notFound : .json(200, #"{"data":[\#(sheet.groups.joined(separator: ","))]}"#)
-            case .relationshipTypes, .files, .favourite, .name, .delete: return nil
+            case .relationshipTypes, .files, .favourite, .name, .delete, .section, .countries: return nil
             case .reminderDates: rows = sheet.reminderDates
             case .reminders: rows = sheet.reminders
             case .relationships: rows = sheet.relationships
@@ -269,14 +273,16 @@
         static func field(
             _ id: String, _ label: String, type: String, value: String? = nil, input: String? = nil, hidden: Bool = false,
             storesValue: Bool = true, help: String? = nil, choices: [String]? = nil, lines: [String]? = nil,
-            reminder: String? = nil, record: String? = nil, file: String? = nil, valueLabel: String? = nil, unlabelled: String? = nil
+            reminder: String? = nil, record: String? = nil, file: String? = nil, valueLabel: String? = nil, unlabelled: String? = nil,
+            required: Bool = false, rawInput: String? = nil, offer: String? = nil, reminderInput: String? = nil
         ) -> String {
-            let inputJSON = input.map { #"{"value":\#(text($0)),"label_id":null}"# } ?? "null"
+            let inputJSON = rawInput ?? input.map { #"{"value":\#(text($0)),"label_id":null}"# } ?? "null"
             func list(_ items: [String]?) -> String {
                 items.map { "[" + $0.map(text).joined(separator: ",") + "]" } ?? "null"
             }
             return """
-            {"id":"\(id)","key":"\(id)","label":\(text(label)),"type":"\(type)","is_required":false,\
+            {"id":"\(id)","key":"\(id)","label":\(text(label)),"type":"\(type)","is_required":\(required),\
+            "offer":\(offer ?? "null"),"reminder_input":\(reminderInput ?? "null"),\
             "is_sensitive":\(hidden),"is_hidden":\(hidden),"stores_value":\(storesValue),"help_text":\(help.map(text) ?? "null"),\
             "value":\(value.map(text) ?? "null"),"input":\(inputJSON),"choices":\(list(choices)),\
             "address_lines":\(list(lines)),"reminder":\(reminder.map(text) ?? "null"),"record":\(record ?? "null"),\
@@ -304,13 +310,14 @@
             """
         }
 
-        static func repeater(_ id: String, _ label: String, rows: [[String]]) -> String {
+        static func repeater(_ id: String, _ label: String, rows: [[String]], offer: String? = nil) -> String {
             let rowsJSON = rows.enumerated().map { index, fields in
                 #"{"id":\#(70 + index),"position":\#(index + 1),"fields":[\#(fields.joined(separator: ","))]}"#
             }.joined(separator: ",")
             return """
             {"id":"\(id)","key":"\(id)","label":\(text(label)),"type":"repeater","is_required":false,\
-            "is_sensitive":false,"is_hidden":false,"value":null,"input":null,"file":null,"rows":[\(rowsJSON)]}
+            "is_sensitive":false,"is_hidden":false,"value":null,"input":null,"file":null,"offer":\(offer ?? "null"),\
+            "rows":[\(rowsJSON)]}
             """
         }
 
