@@ -688,6 +688,24 @@
         }
       }
     },
+    "contact_add_to_favourites %@" : {
+      "comment" : "The favourite star of a contact's page (specs/012-contact-favorite).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add %@ to favourites"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter %@ aux favoris"
+          }
+        }
+      }
+    },
     "contact_add_to_group" : {
       "comment" : "The contact page (specs/009-contact-view).",
       "extractionState" : "manual",
@@ -1181,6 +1199,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Favori"
+          }
+        }
+      }
+    },
+    "contact_favourite_failed" : {
+      "comment" : "The favourite star of a contact's page (specs/012-contact-favorite).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The favourite could not be changed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le favori n’a pas pu être modifié."
+          }
+        }
+      }
+    },
+    "contact_favourite_offline" : {
+      "comment" : "The favourite star of a contact's page (specs/012-contact-favorite).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monica cannot be reached. The favourite was not changed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monica est injoignable. Le favori n’a pas été modifié."
           }
         }
       }
@@ -1893,6 +1947,24 @@
         }
       }
     },
+    "contact_marked_favourite" : {
+      "comment" : "The favourite star of a contact's page (specs/012-contact-favorite).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked as a favourite."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette personne est dans vos favoris."
+          }
+        }
+      }
+    },
     "contact_message" : {
       "comment" : "The contact page (specs/009-contact-view).",
       "extractionState" : "manual",
@@ -2033,6 +2105,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dans aucun groupe pour l’instant"
+          }
+        }
+      }
+    },
+    "contact_no_longer_favourite" : {
+      "comment" : "The favourite star of a contact's page (specs/012-contact-favorite).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No longer a favourite."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette personne n’est plus dans vos favoris."
           }
         }
       }
@@ -2495,6 +2585,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rappels"
+          }
+        }
+      }
+    },
+    "contact_remove_from_favourites %@" : {
+      "comment" : "The favourite star of a contact's page (specs/012-contact-favorite).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@ from favourites"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer %@ des favoris"
           }
         }
       }

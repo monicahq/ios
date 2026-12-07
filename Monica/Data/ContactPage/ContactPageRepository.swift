@@ -87,6 +87,20 @@ final class ContactPageRepository {
         return content
     }
 
+    /// Marks a contact as a favourite or takes the mark off, stating the state wanted rather than
+    /// asking for a toggle, and returns the contact as the instance now reads, kept in the copy.
+    /// Nothing is written on the phone before the instance answers. See
+    /// `specs/012-contact-favorite/contracts/monica-api.md`.
+    func setFavourite(_ favourite: Bool, vaultID: String, contactID: String) async throws(ApiError) -> ContactSummary {
+        let path = "/api/v1/vaults/\(Self.encoded(vaultID))/contacts/\(Self.encoded(contactID))/favourite"
+        let answer: ApiDocument<ContactSummaryResource> = try await send("PUT", path, json: Data(#"{"favourite":\#(favourite)}"#.utf8))
+            .decoded()
+        let summary = answer.data.summary
+        let updatedAt = answer.data.attributes.updatedAt.map { Date(timeIntervalSince1970: $0) }
+        keep(.contact(summary), vaultID: vaultID, contactID: contactID, serverUpdatedAt: updatedAt)
+        return summary
+    }
+
     /// The error of one of two requests started together.
     private static func apiError(_ error: any Error) -> ApiError {
         error as? ApiError ?? .failed(.unexpectedAnswer)
@@ -106,13 +120,15 @@ final class ContactPageRepository {
     }
 
     private func get<Value: Decodable>(_ path: String) async throws(ApiError) -> Value {
-        let response: MonicaClient.Response
+        try await send("GET", path, json: nil).decoded()
+    }
+
+    private func send(_ method: String, _ path: String, json: Data?) async throws(ApiError) -> MonicaClient.Response {
         do {
-            response = try await sessionManager.authorized("GET", path)
+            return try await sessionManager.authorized(method, path, json: json)
         } catch {
             throw ApiError(error)
         }
-        return try response.decoded()
     }
 
     private static func encoded(_ id: String) -> String {

@@ -38,6 +38,8 @@
         enum ContactRoute: String, Sendable {
             case contact, pages, reminderDates = "reminder-occurrences", reminders, relationships
             case relationshipTypes = "relationship-types", groups, lifeEvents = "life-events", files
+            /// `PUT …/contacts/{c}/favourite`.
+            case favourite
         }
 
         /// The relationship types of every account (`resources/docs/api/17-relationship-types.php`).
@@ -86,6 +88,45 @@
                 }
         }
 
+        /// `PUT /api/v1/vaults/{v}/contacts/{c}/favourite` (`resources/docs/api/06-contacts.php`); nil for
+        /// any other route. Writes the state sent into the contact's sheet and into the vault's people,
+        /// so the contact, the list and its Favourites filter answer it afterwards. See
+        /// `specs/012-contact-favorite/contracts/monica-api.md`.
+        func favourite(_ request: Request, route: String) -> Answer? {
+            let parts = route.split(separator: "/").map(String.init)
+            guard request.method == "PUT", parts.count == 4, parts[1] == "contacts", parts[3] == "favourite" else { return nil }
+            guard request.headers["Authorization"]?.hasPrefix("Bearer ") == true else {
+                return .json(401, #"{"message":"Unauthenticated."}"#)
+            }
+            let (vault, contact) = (parts[0], parts[2])
+            return state.withLock { state in
+                guard state.settings.vaults.contains(where: { $0.id == vault }), !state.settings.goneVaultIDs.contains(vault),
+                      var sheet = state.settings.contactSheets[contact]
+                else { return Self.notFound }
+                if state.settings.failingContactRoutes.contains(.favourite) {
+                    return .failure(.notConnectedToInternet)
+                }
+                guard let body = try? JSONDecoder().decode(FavouriteBody.self, from: request.body) else {
+                    return .json(
+                        422,
+                        #"{"message":"The favourite field must be true or false.","errors":{"favourite":["Not a boolean."]}}"#
+                    )
+                }
+                for old in [#""is_favourite":true"#, #""is_favourite":false"#] {
+                    sheet.contact = sheet.contact.replacingOccurrences(of: old, with: #""is_favourite":\#(body.favourite)"#)
+                }
+                state.settings.contactSheets[contact] = sheet
+                if let index = state.settings.dashboards[vault]?.contacts.firstIndex(where: { $0.id == contact }) {
+                    state.settings.dashboards[vault]?.contacts[index].isFavourite = body.favourite
+                }
+                return .json(200, #"{"data":\#(sheet.contact)}"#)
+            }
+        }
+
+        private struct FavouriteBody: Decodable {
+            let favourite: Bool
+        }
+
         /// The vault, contact and route a path asks for.
         private struct AskedRoute {
             let vault: String
@@ -121,7 +162,7 @@
             case .contact: return .json(200, #"{"data":\#(sheet.contact)}"#)
             case .pages: return .json(200, #"{"data":\#(sheet.pages)}"#)
             case .groups: return groupsOff ? notFound : .json(200, #"{"data":[\#(sheet.groups.joined(separator: ","))]}"#)
-            case .relationshipTypes, .files: return nil
+            case .relationshipTypes, .files, .favourite: return nil
             case .reminderDates: rows = sheet.reminderDates
             case .reminders: rows = sheet.reminders
             case .relationships: rows = sheet.relationships

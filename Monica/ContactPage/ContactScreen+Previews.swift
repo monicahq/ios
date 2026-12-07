@@ -263,4 +263,48 @@
         screen(Sample.ross)
             .dynamicTypeSize(.accessibility3)
     }
+
+    // MARK: Favourite star (specs/012-contact-favorite)
+
+    #Preview("Star: not a favourite") {
+        screen(Sample.ross)
+    }
+
+    #Preview("Star: not a favourite, dark") {
+        screen(Sample.ross)
+            .preferredColorScheme(.dark)
+    }
+
+    #Preview("Star: saving") {
+        screen(Sample.with { $0.favourite = .saving(wanted: false) })
+    }
+
+    #Preview("Star: saving, dark") {
+        screen(Sample.with({ $0.favourite = .saving(wanted: true) }, from: Sample.ross))
+            .preferredColorScheme(.dark)
+    }
+
+    #Preview("Star: offline") {
+        screen(Sample.with({ $0.favourite = .failed(.offline) }, from: Sample.ross))
+    }
+
+    #Preview("Star: offline, dark") {
+        screen(Sample.with({ $0.favourite = .failed(.offline) }, from: Sample.ross))
+            .preferredColorScheme(.dark)
+    }
+
+    #Preview("Star: could not change, French") {
+        screen(Sample.with { $0.favourite = .failed(.other(.unexpectedAnswer)) })
+            .environment(\.locale, Locale(identifier: "fr_FR"))
+    }
+
+    #Preview("Star: offline, largest text") {
+        screen(Sample.with({ $0.favourite = .failed(.offline) }, from: Sample.ross))
+            .dynamicTypeSize(.accessibility3)
+    }
+
+    #Preview("Star: could not change, dark") {
+        screen(Sample.with { $0.favourite = .failed(.other(.unexpectedAnswer)) })
+            .preferredColorScheme(.dark)
+    }
 #endif
