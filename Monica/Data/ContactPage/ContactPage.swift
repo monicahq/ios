@@ -54,10 +54,67 @@ struct ContactSummary: Hashable, Codable, Sendable {
     /// The instance's last change of the contact.
     let updatedAt: Date?
 
+    // What the edit screen changes (`specs/014-contact-edit/data-model.md`). Kept in the copy with the
+    // rest, so the edit screen opens offline; nil in a copy written before they were kept.
+    var prefix: String?
+    var firstName: String?
+    var middleName: String?
+    var lastName: String?
+    var suffix: String?
+    var nameOrder: NameOrder?
+    var nickname: String?
+    var maidenName: String?
+    /// Every way the name is written; nil when the instance does not give them (too old).
+    var nameRepresentations: [NameRepresentation]?
+    /// The template version the page renders from.
+    var structureVersionID: Int?
+
     /// The face drawn for the person: with the address of their photo under `base` when they have
     /// one and `base` is given, initials otherwise.
     func face(vaultID: String, base: String?) -> Face {
         PersonEntry(id: id, name: name, viewedAt: nil, hasPhoto: hasPhoto).face(vaultID: vaultID, base: base)
+    }
+}
+
+/// Which part of a name comes first; nil leaves it to the reader's language.
+enum NameOrder: String, Hashable, Codable, Sendable, CaseIterable {
+    case givenFirst = "given_first"
+    case familyFirst = "family_first"
+}
+
+/// One way of writing a contact's name: 김민지, Kim Min-ji, or how it sounds. See
+/// `specs/014-contact-edit/data-model.md`, NameRepresentation.
+struct NameRepresentation: Hashable, Codable, Sendable {
+    enum Kind: String, Hashable, Codable, Sendable, CaseIterable {
+        case written
+        case transliteration
+        case phonetic
+    }
+
+    /// Nil for one not saved yet.
+    var id: String?
+    var kind: Kind
+    var language: String?
+    var script: String?
+    var phoneticSystem: String?
+    var formattedName: String?
+    var prefix: String?
+    var givenName: String?
+    var additionalName: String?
+    var familyName: String?
+    var suffix: String?
+    var nameOrder: NameOrder?
+    var isDisplay: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case id, kind, language, script, prefix, suffix
+        case phoneticSystem = "phonetic_system"
+        case formattedName = "formatted_name"
+        case givenName = "given_name"
+        case additionalName = "additional_name"
+        case familyName = "family_name"
+        case nameOrder = "name_order"
+        case isDisplay = "is_display"
     }
 }
 

@@ -38,7 +38,9 @@ struct MonicaApp: App {
         dashboardRepository = DashboardRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
         contactRepository = ContactRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
         searchRepository = SearchRepository(sessionManager: sessionManager)
-        contactPageRepository = ContactPageRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
+        contactPageRepository = ContactPageRepository(
+            sessionManager: sessionManager, offlineCopy: offlineCopy, contacts: contactRepository, dashboard: dashboardRepository
+        )
         contactFileRepository = ContactFileRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
         _sessionManager = State(initialValue: sessionManager)
         _welcome = State(initialValue: WelcomeViewModel(

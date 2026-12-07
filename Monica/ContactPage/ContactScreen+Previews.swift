@@ -83,6 +83,8 @@
                 state: state,
                 onBack: {}, onTab: { _ in }, onTryAgain: {}, onRetry: { _ in }, onSelectTab: { _ in }, onFilter: { _ in },
                 onOpenContact: { _ in }, onAction: { _ in }, onDismissNotice: {},
+                // Edit is active once the contact is known, as on the page.
+                onEdit: state.contact.value == nil ? nil : {},
                 now: Sample.now
             )
         }

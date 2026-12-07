@@ -11,17 +11,24 @@ final class ContactPageRepository {
 
     private let sessionManager: SessionManager
     private let offlineCopy: OfflineCopy
+    /// The People rows and dashboard sections a deleted contact leaves.
+    private let contacts: ContactRepository
+    private let dashboard: DashboardRepository
     private let now: () -> Date
     private let calendar: Calendar
 
     init(
         sessionManager: SessionManager,
         offlineCopy: OfflineCopy,
+        contacts: ContactRepository,
+        dashboard: DashboardRepository,
         now: @escaping () -> Date = Date.init,
         calendar: Calendar = .current
     ) {
         self.sessionManager = sessionManager
         self.offlineCopy = offlineCopy
+        self.contacts = contacts
+        self.dashboard = dashboard
         self.now = now
         self.calendar = calendar
     }
@@ -95,6 +102,43 @@ final class ContactPageRepository {
         let path = "/api/v1/vaults/\(Self.encoded(vaultID))/contacts/\(Self.encoded(contactID))/favourite"
         let answer: ApiDocument<ContactSummaryResource> = try await send("PUT", path, json: Data(#"{"favourite":\#(favourite)}"#.utf8))
             .decoded()
+        let summary = answer.data.summary
+        let updatedAt = answer.data.attributes.updatedAt.map { Date(timeIntervalSince1970: $0) }
+        keep(.contact(summary), vaultID: vaultID, contactID: contactID, serverUpdatedAt: updatedAt)
+        return summary
+    }
+
+    // MARK: Editing (`specs/014-contact-edit/contracts/monica-api.md`)
+
+    /// Changes the parts of the name sent (by API key; nil clears one) and returns the contact as the
+    /// instance now reads, kept in the copy. The parts not sent stay as they are on the instance.
+    func saveName(_ changes: [String: String?], vaultID: String, contactID: String) async throws(ApiError) -> ContactSummary {
+        let body = changes.mapValues { $0.map { $0 as Any } ?? NSNull() }
+        let json = (try? JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])) ?? Data("{}".utf8)
+        return try await write("PUT", "name", json: json, vaultID: vaultID, contactID: contactID)
+    }
+
+    /// Deletes a contact, then forgets it on the phone: its page, its People row and its place on the
+    /// dashboard, so nothing shows it offline. A contact the instance no longer has counts as
+    /// deleted. Nothing is forgotten when the instance refuses or cannot be reached.
+    func delete(vaultID: String, contactID: String) async throws(ApiError) {
+        let path = "/api/v1/vaults/\(Self.encoded(vaultID))/contacts/\(Self.encoded(contactID))"
+        do {
+            try await send("DELETE", path, json: nil).succeeded()
+        } catch .notFound {
+            // Already deleted (on the web, or by a first try whose answer was lost).
+        }
+        forget(vaultID: vaultID, contactID: contactID)
+        contacts.forget(contactID: contactID, vaultID: vaultID)
+        dashboard.forget(contactID: contactID, vaultID: vaultID)
+    }
+
+    /// Sends a change of the contact to `…/contacts/{c}/{route}` and keeps the contact it answers.
+    private func write(
+        _ method: String, _ route: String, json: Data?, vaultID: String, contactID: String
+    ) async throws(ApiError) -> ContactSummary {
+        let path = "/api/v1/vaults/\(Self.encoded(vaultID))/contacts/\(Self.encoded(contactID))/\(route)"
+        let answer: ApiDocument<ContactSummaryResource> = try await send(method, path, json: json).decoded()
         let summary = answer.data.summary
         let updatedAt = answer.data.attributes.updatedAt.map { Date(timeIntervalSince1970: $0) }
         keep(.contact(summary), vaultID: vaultID, contactID: contactID, serverUpdatedAt: updatedAt)

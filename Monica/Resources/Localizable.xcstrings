@@ -1005,6 +1005,654 @@
         }
       }
     },
+    "contact_edit_cancel" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        }
+      }
+    },
+    "contact_edit_delete" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the contact"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer le contact"
+          }
+        }
+      }
+    },
+    "contact_edit_delete_explanation" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They wait 30 days in the trash of this vault, where they can be restored."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils attendent 30 jours dans la corbeille de ce coffre, où ils peuvent être restaurés."
+          }
+        }
+      }
+    },
+    "contact_edit_delete_me" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is the contact that represents you, and it stays. Everything on the record is written from its point of view."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est le contact qui vous représente, et il reste. Tout sur l’enregistrement est écrit de son point de vue."
+          }
+        }
+      }
+    },
+    "contact_edit_delete_message" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their relationships, reminders and life events go with them to the trash of this vault, where they wait 30 days and can be restored."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leurs relations, leurs rappels et leurs événements de vie les accompagnent dans la corbeille de ce coffre, où ils attendent 30 jours et peuvent être restaurés."
+          }
+        }
+      }
+    },
+    "contact_edit_delete_section" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete contact"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer le contact"
+          }
+        }
+      }
+    },
+    "contact_edit_delete_title %@" : {
+      "comment" : "The confirmation before deleting a contact; the value is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer %@ ?"
+          }
+        }
+      }
+    },
+    "contact_edit_deleting" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression…"
+          }
+        }
+      }
+    },
+    "contact_edit_discard" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner"
+          }
+        }
+      }
+    },
+    "contact_edit_discard_message" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you typed will be lost."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que vous avez saisi sera perdu."
+          }
+        }
+      }
+    },
+    "contact_edit_discard_title" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard your changes?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner vos modifications ?"
+          }
+        }
+      }
+    },
+    "contact_edit_dismiss" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
+          }
+        }
+      }
+    },
+    "contact_edit_family_first" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Family name first"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom de famille en premier"
+          }
+        }
+      }
+    },
+    "contact_edit_first_name" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First name"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prénom"
+          }
+        }
+      }
+    },
+    "contact_edit_follow_preference" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow my preference"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivre ma préférence"
+          }
+        }
+      }
+    },
+    "contact_edit_given_first" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Given name first"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prénom en premier"
+          }
+        }
+      }
+    },
+    "contact_edit_keep_editing" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep editing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer l’édition"
+          }
+        }
+      }
+    },
+    "contact_edit_last_name" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last name"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
+          }
+        }
+      }
+    },
+    "contact_edit_maiden_name" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name before marriage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom de naissance"
+          }
+        }
+      }
+    },
+    "contact_edit_middle_name" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Middle name"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deuxième prénom"
+          }
+        }
+      }
+    },
+    "contact_edit_name_section" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the name"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier le nom"
+          }
+        }
+      }
+    },
+    "contact_edit_nickname" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickname"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surnom"
+          }
+        }
+      }
+    },
+    "contact_edit_nickname_help" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What they are actually called."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom qu’on lui donne vraiment."
+          }
+        }
+      }
+    },
+    "contact_edit_offline" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monica cannot be reached. Nothing was changed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monica est injoignable. Rien n’a été modifié."
+          }
+        }
+      }
+    },
+    "contact_edit_optional" : {
+      "comment" : "Said after the label of a field that can stay empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif"
+          }
+        }
+      }
+    },
+    "contact_edit_optional_label %@" : {
+      "comment" : "What VoiceOver says for a field that can stay empty; the value is its label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, Optional"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, facultatif"
+          }
+        }
+      }
+    },
+    "contact_edit_prefix" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prefix"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Civilité"
+          }
+        }
+      }
+    },
+    "contact_edit_prefix_placeholder" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dr, Mrs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dr, Mme"
+          }
+        }
+      }
+    },
+    "contact_edit_reads_as" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads as"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se lit"
+          }
+        }
+      }
+    },
+    "contact_edit_save_name" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the name"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer le nom"
+          }
+        }
+      }
+    },
+    "contact_edit_saving" : {
+      "comment" : "Shown on a button while its change is sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement…"
+          }
+        }
+      }
+    },
+    "contact_edit_subtitle %@" : {
+      "comment" : "Under the title of the Edit contact sheet; the value is the contact’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the template does not decide about %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que le modèle ne décide pas concernant %@."
+          }
+        }
+      }
+    },
+    "contact_edit_suffix" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suffix"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suffixe"
+          }
+        }
+      }
+    },
+    "contact_edit_suffix_placeholder" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jr, PhD"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jr, PhD"
+          }
+        }
+      }
+    },
+    "contact_edit_title" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit contact"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier le contact"
+          }
+        }
+      }
+    },
+    "contact_edit_try_again" : {
+      "comment" : "The Edit contact sheet (specs/014-contact-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer"
+          }
+        }
+      }
+    },
     "contact_email" : {
       "comment" : "The contact page (specs/009-contact-view).",
       "extractionState" : "manual",
@@ -2033,6 +2681,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus d’options pour %@"
+          }
+        }
+      }
+    },
+    "contact_name_saved" : {
+      "comment" : "Announced to VoiceOver once the name of a contact is saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name saved"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom enregistré"
           }
         }
       }
@@ -4949,6 +5615,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvert %@"
+          }
+        }
+      }
+    },
+    "vaults_contact_deleted" : {
+      "comment" : "Announced to VoiceOver once a contact is deleted; the value is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact deleted: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact supprimé : %@"
           }
         }
       }

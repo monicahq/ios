@@ -71,7 +71,11 @@ struct VaultsRoute: View {
                             path = path.backToVault()
                             tabRequest = VaultTabRequest(tab: tab, serial: (tabRequest?.serial ?? 0) + 1)
                         },
-                        onOpenContact: { open(contact: $0, in: contact.vaultID) }
+                        onOpenContact: { open(contact: $0, in: contact.vaultID) },
+                        onDeleted: { name in
+                            path = path.removingContact(contact)
+                            announceAfterTransition(String(format: String(localized: "vaults_contact_deleted"), name))
+                        }
                     )
                     // A new view model for each contact shown.
                     .id(contact)

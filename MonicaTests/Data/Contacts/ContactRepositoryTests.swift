@@ -305,4 +305,21 @@ struct ContactRepositoryTests {
         #expect(repository.keptPeople(vaultID: "family") == nil)
         #expect(try context.fetchCount(FetchDescriptor<CachedContact>()) == before)
     }
+
+    // MARK: A deleted contact (`specs/014-contact-edit`)
+
+    @Test func `forgetting a contact removes their row only, the others keep their order`() async throws {
+        let repository = try await signedIn()
+        _ = try await repository.page(vaultID: "personal", filter: .all, page: 1)
+        _ = try await repository.page(vaultID: "work", filter: .all, page: 1)
+        let before = try #require(repository.cachedContacts(vaultID: "personal", filter: .all)).value.map(\.id)
+        let gone = try #require(before.dropFirst().first)
+        let workBefore = repository.cachedContacts(vaultID: "work", filter: .all)?.value.count
+
+        repository.forget(contactID: gone, vaultID: "personal")
+
+        let after = try #require(repository.cachedContacts(vaultID: "personal", filter: .all)).value.map(\.id)
+        #expect(after == before.filter { $0 != gone })
+        #expect(repository.cachedContacts(vaultID: "work", filter: .all)?.value.count == workBefore)
+    }
 }

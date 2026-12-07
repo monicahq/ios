@@ -171,6 +171,15 @@ final class ContactRepository {
         offlineCopy.save()
     }
 
+    /// Forgets one person of a vault's lists, deleted on the instance; the others keep their place.
+    func forget(contactID: String, vaultID: String) {
+        guard let context = offlineCopy.context else { return }
+        for record in records(vaultID: vaultID) where record.serverID == contactID {
+            context.delete(record)
+        }
+        offlineCopy.save()
+    }
+
     private func records(vaultID: String) -> [CachedContact] {
         (try? offlineCopy.context?.fetch(FetchDescriptor<CachedContact>(predicate: #Predicate { $0.vaultID == vaultID }))) ?? []
     }

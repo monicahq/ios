@@ -19,11 +19,18 @@ struct ContactPageDecodingTests {
 
         let summary = try decode(ApiDocument<ContactSummaryResource>.self, json).data.summary
 
-        #expect(summary == ContactSummary(
+        var expected = ContactSummary(
             id: "pam", name: "Pam Beesly", hasPhoto: true, isFavourite: true, isPartial: false, isArchived: false, isMe: false,
             age: 36, templateName: "Default contact", lastInTouch: Date(timeIntervalSince1970: 1_756_166_400),
             updatedAt: Date(timeIntervalSince1970: 1_796_000_000)
-        ))
+        )
+        // What the edit screen changes (`specs/014-contact-edit/data-model.md`).
+        expected.firstName = "Pam"
+        expected.lastName = "Beesly"
+        expected.structureVersionID = 41
+        expected.nameRepresentations = summary.nameRepresentations
+        #expect(summary == expected)
+        #expect(summary.nameRepresentations?.map(\.givenName) == ["Pam"])
     }
 
     @Test func `a contact missing every optional attribute still reads`() throws {

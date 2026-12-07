@@ -80,6 +80,18 @@ struct VaultDestinationTests {
         #expect([vault, .contact(personal)].opening(work).count == 3)
     }
 
+    @Test func `a deleted contact's pages leave the path, the rest stays in order`() {
+        let vault = VaultsDestination.vault(VaultDestination(id: "personal"))
+        let search = VaultsDestination.search(SearchDestination(vaultID: "personal"))
+        let chandler = ContactDestination(vaultID: "personal", contactID: "chandlerbing")
+        let ross = ContactDestination(vaultID: "personal", contactID: "rossgeller")
+
+        let path: [VaultsDestination] = [vault, .contact(chandler), search, .contact(ross), .contact(chandler)]
+
+        #expect(path.removingContact(chandler) == [vault, search, .contact(ross)])
+        #expect([vault, .contact(ross)].removingContact(chandler) == [vault, .contact(ross)])
+    }
+
     @Test func `each tab request is a new one, even for the same tab`() {
         #expect(VaultTabRequest(tab: .people, serial: 1) != VaultTabRequest(tab: .people, serial: 2))
     }

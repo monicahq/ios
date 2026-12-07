@@ -114,6 +114,22 @@ final class ContactViewModel {
         state.favourite = nil
     }
 
+    // MARK: Editing
+
+    /// "Edit contact" on the contact shown, from the copy when that is all there is; nil while the
+    /// contact is not loaded.
+    func makeEditor() -> ContactEditViewModel? {
+        guard let summary = state.contact.value else { return nil }
+        return ContactEditViewModel(
+            vaultID: vaultID, contactID: contactID, summary: summary, staleSince: state.contact.staleSince, repository: repository
+        )
+    }
+
+    /// The contact as the instance answered a change made in "Edit contact".
+    func apply(_ summary: ContactSummary) {
+        state.contact = .loaded(summary, staleSince: nil)
+    }
+
     // MARK: Images and files
 
     /// Opens the images of the page shown full screen, on the one tapped.

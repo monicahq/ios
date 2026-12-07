@@ -112,7 +112,8 @@ struct Harness {
         contactRepository = ContactRepository(sessionManager: sessionManager, offlineCopy: offlineCopy, now: { [clock] in clock.now })
         searchRepository = SearchRepository(sessionManager: sessionManager)
         contactPageRepository = ContactPageRepository(
-            sessionManager: sessionManager, offlineCopy: offlineCopy, now: { [clock] in clock.now }, calendar: Day.calendar
+            sessionManager: sessionManager, offlineCopy: offlineCopy, contacts: contactRepository, dashboard: dashboardRepository,
+            now: { [clock] in clock.now }, calendar: Day.calendar
         )
         contactFileRepository = ContactFileRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
     }

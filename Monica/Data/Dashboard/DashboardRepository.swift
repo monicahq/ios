@@ -103,6 +103,22 @@ final class DashboardRepository {
         offlineCopy.save()
     }
 
+    /// Takes a contact deleted on the instance out of the people the copy lists (Favourite people,
+    /// Recently viewed), and out of their counts. The instance's next answer replaces it anyway.
+    func forget(contactID: String, vaultID: String) {
+        guard let context = offlineCopy.context,
+              let rows = try? context.fetch(FetchDescriptor<CachedDashboardSection>(predicate: #Predicate { $0.vaultID == vaultID }))
+        else { return }
+        for row in rows {
+            guard case let .people(people) = try? JSONDecoder().decode(DashboardEntries.self, from: row.entries) else { continue }
+            let kept = people.filter { $0.id != contactID }
+            guard kept.count < people.count, let entries = try? JSONEncoder().encode(DashboardEntries.people(kept)) else { continue }
+            row.entries = entries
+            row.count = max(row.count - (people.count - kept.count), 0)
+        }
+        offlineCopy.save()
+    }
+
     /// Makes the copy of a section what the instance just answered. Read only: a section is never
     /// changed on the phone, so it always matches the instance.
     private func keep(_ section: DashboardSection, vaultID: String) {

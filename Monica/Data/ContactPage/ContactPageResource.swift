@@ -26,8 +26,25 @@ struct ContactSummaryAttributes: Decodable, Sendable {
     let lastInteractionAt: TimeInterval?
     /// Unix seconds.
     let updatedAt: TimeInterval?
+    let prefix: String?
+    let firstName: String?
+    let middleName: String?
+    let lastName: String?
+    let suffix: String?
+    let nameOrder: NameOrder?
+    let nickname: String?
+    let maidenName: String?
+    let nameRepresentations: [NameRepresentation]?
+    let structureVersionID: Int?
     enum CodingKeys: String, CodingKey {
-        case name, avatar, age
+        case name, avatar, age, prefix, suffix, nickname
+        case firstName = "first_name"
+        case middleName = "middle_name"
+        case lastName = "last_name"
+        case nameOrder = "name_order"
+        case maidenName = "maiden_name"
+        case nameRepresentations = "name_representations"
+        case structureVersionID = "structure_version_id"
         case isFavourite = "is_favourite"
         case isPartial = "is_partial"
         case isArchived = "is_archived"
@@ -55,7 +72,17 @@ struct ContactSummaryResource: Decodable, Sendable {
             age: attributes.age,
             templateName: attributes.templateName,
             lastInTouch: attributes.lastInteractionAt.map { Date(timeIntervalSince1970: $0) },
-            updatedAt: attributes.updatedAt.map { Date(timeIntervalSince1970: $0) }
+            updatedAt: attributes.updatedAt.map { Date(timeIntervalSince1970: $0) },
+            prefix: attributes.prefix,
+            firstName: attributes.firstName,
+            middleName: attributes.middleName,
+            lastName: attributes.lastName,
+            suffix: attributes.suffix,
+            nameOrder: attributes.nameOrder,
+            nickname: attributes.nickname,
+            maidenName: attributes.maidenName,
+            nameRepresentations: attributes.nameRepresentations,
+            structureVersionID: attributes.structureVersionID
         )
     }
 }
