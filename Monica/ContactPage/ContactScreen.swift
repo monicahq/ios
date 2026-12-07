@@ -10,6 +10,8 @@ struct ContactRoute: View {
     let onOpenContact: (String) -> Void
     /// The contact was deleted from "Edit contact": the page closes.
     var onDeleted: (_ name: String) -> Void = { _ in }
+    /// "See the whole timeline".
+    var onOpenTimeline: () -> Void = {}
 
     @Environment(\.openURL) private var openURL
     /// "Edit contact", while it is open.
@@ -49,7 +51,8 @@ struct ContactRoute: View {
             // Not tied to the page: a change already sent still completes if the page is left.
             onToggleFavourite: { Task { await viewModel.toggleFavourite() } },
             onDismissFavouriteMessage: { viewModel.dismissFavouriteMessage() },
-            onEdit: viewModel.state.contact.value == nil ? nil : { editor = viewModel.makeEditor() }
+            onEdit: viewModel.state.contact.value == nil ? nil : { editor = viewModel.makeEditor() },
+            onOpenTimeline: onOpenTimeline
         )
         .sheet(isPresented: Binding(get: { editor != nil }, set: {
             if !$0 {
@@ -100,6 +103,8 @@ struct ContactScreen: View {
     var onDismissFavouriteMessage: () -> Void = {}
     /// Opens "Edit contact"; nil while the contact is not loaded.
     var onEdit: (() -> Void)?
+    /// "See the whole timeline", on Overview.
+    var onOpenTimeline: () -> Void = {}
     /// What relative times count from: now, or a fixed date in previews.
     var now: Date = .now
 
@@ -248,7 +253,8 @@ struct ContactScreen: View {
                 today: Day(now, calendar: .current),
                 onFilter: onFilter,
                 onRetry: onRetry,
-                onOpenContact: onOpenContact
+                onOpenContact: onOpenContact,
+                onOpenTimeline: onOpenTimeline
             )
         case .page:
             if let page = state.selectedPage {

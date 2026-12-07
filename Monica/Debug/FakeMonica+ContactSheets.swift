@@ -212,6 +212,10 @@
                 lifeEvent("e5", "Married Monica", "2006-05-17", location: "New York"),
                 lifeEvent("e6", "Moved in with Monica", "2006-01-01", precision: "year"),
             ],
+            upcomingLifeEvents: [
+                lifeEvent("u1", "Trip to Tulsa", "2027-03-03", location: "Tulsa", participants: ["Monica Geller"]),
+                lifeEvent("u2", "Wedding anniversary dinner", "2027-05-17", participants: ["Monica Geller"]),
+            ],
             files: [
                 "lease": FileContent(data: tinyPDF, contentType: "application/pdf"),
                 "photo-1": FileContent(data: tinyPNG, contentType: "image/png"),
@@ -230,6 +234,25 @@
                     ]),
                 ]),
             ])
+        )
+
+        /// A contact with 75 past life events, twenty a year from 2026 back to 2023 (2025 runs over the
+        /// first two pages of 30), for paging the whole timeline.
+        static let longTimeline = ContactSheet(
+            contact: contactJSON(id: "gunther", name: "Gunther Central"),
+            pages: pagesJSON([]),
+            lifeEvents: (1 ... 75).map { index in
+                let year = 2026 - (index - 1) / 20
+                let month = 12 - ((index - 1) % 20) / 2
+                let day = index % 2 == 1 ? 20 : 10
+                return lifeEvent(
+                    "g\(index)",
+                    "Coffee number \(index)",
+                    String(format: "%04d-%02d-%02d", year, month, day),
+                    location: "Central Perk",
+                    contact: ("gunther", "Gunther Central")
+                )
+            }
         )
 
         /// A contact linked to `count` people, for paging.

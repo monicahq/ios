@@ -311,6 +311,34 @@ private struct LossyItem<Value: Decodable>: Decodable {
     }
 }
 
+/// One slice of `GET …/life-event-slices?contact=`: `count` is the contact's, `total` (ignored) the
+/// vault's. See `specs/015-contact-timeline/contracts/monica-api.md`.
+struct TimelineSliceResource: Decodable, Hashable, Sendable {
+    let slice: String
+    /// How many of the contact's life events the slice holds (`count`).
+    let lifeEvents: Int
+
+    enum CodingKeys: String, CodingKey {
+        case slice
+        case lifeEvents = "count"
+    }
+}
+
+extension TimelineCounts {
+    /// Upcoming, past and each year holding one of the contact's life events; other slices dropped.
+    init(_ slices: [TimelineSliceResource]) {
+        self.init()
+        for resource in slices {
+            switch TimelineSlice(queryValue: resource.slice) {
+            case .upcoming: upcoming = resource.lifeEvents
+            case .past: past = resource.lifeEvents
+            case let .year(year) where resource.lifeEvents > 0: years[year] = resource.lifeEvents
+            case .year, nil: break
+            }
+        }
+    }
+}
+
 extension LifeEventResource {
     /// The life event as a contact's Timeline shows it, without the contact among the others.
     func event(contactID: String) -> TimelineEvent {

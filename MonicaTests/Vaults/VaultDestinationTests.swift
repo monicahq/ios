@@ -92,6 +92,26 @@ struct VaultDestinationTests {
         #expect([vault, .contact(ross)].removingContact(chandler) == [vault, .contact(ross)])
     }
 
+    @Test func `a deleted contact's whole timeline leaves the path too`() {
+        let vault = VaultsDestination.vault(VaultDestination(id: "personal"))
+        let chandler = ContactDestination(vaultID: "personal", contactID: "chandlerbing")
+        let ross = ContactDestination(vaultID: "personal", contactID: "rossgeller")
+
+        let path: [VaultsDestination] = [vault, .contact(ross), .timeline(ross), .contact(chandler), .timeline(chandler)]
+
+        #expect(path.removingContact(chandler) == [vault, .contact(ross), .timeline(ross)])
+    }
+
+    @Test func `the whole timeline opens above the contact's page, once`() {
+        let vault = VaultsDestination.vault(VaultDestination(id: "personal"))
+        let chandler = ContactDestination(vaultID: "personal", contactID: "chandlerbing")
+
+        let opened = [vault, .contact(chandler)].openingTimeline(chandler)
+
+        #expect(opened == [vault, .contact(chandler), .timeline(chandler)])
+        #expect(opened.openingTimeline(chandler) == opened)
+    }
+
     @Test func `each tab request is a new one, even for the same tab`() {
         #expect(VaultTabRequest(tab: .people, serial: 1) != VaultTabRequest(tab: .people, serial: 2))
     }

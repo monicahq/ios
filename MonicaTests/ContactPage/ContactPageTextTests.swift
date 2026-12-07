@@ -116,6 +116,52 @@ struct ContactPageTextTests {
         #expect(ContactTimeline(events: [event("a", nil)], total: 6).hasMore)
     }
 
+    @Test func `upcoming life events alone are more to see`() {
+        #expect(ContactTimeline(events: [event("a", nil)], total: 1, upcoming: 1).hasMore)
+        #expect(ContactTimeline(events: [event("a", nil)], total: 1, upcoming: 0).hasMore == false)
+    }
+
+    @Test func `the upcoming caption counts its entries`() {
+        #expect(timelineUpcomingCaption(count: 2, locale: english) == "Upcoming · 2 entries")
+        #expect(timelineUpcomingCaption(count: 1, locale: french) == "À venir · 1 entrée")
+    }
+
+    @Test func `the empty whole timeline names the contact, as the web does`() {
+        #expect(timelineEmptyTitle(name: "Chandler Bing", locale: english) == "Nothing on Chandler Bing’s timeline yet")
+        #expect(timelineEmptyTitle(name: "Chandler Bing", locale: french) == "Rien dans la chronologie de Chandler Bing pour l’instant")
+        #expect(timelineEmptyTitle(name: nil, locale: english) == "Nothing on the timeline yet")
+        #expect(timelineEmptyLine(name: "Chandler Bing", locale: english) == """
+        Life events, things you did together and changes to Chandler Bing’s relationships land here, newest first.
+        """)
+        #expect(timelineEmptyLine(name: nil, locale: english) == nil)
+    }
+
+    @Test func `VoiceOver hears the month of a life event's day written out`() {
+        let day = Day(year: 2009, month: 9, day: 8)
+
+        #expect(timelineSpokenDay(day, precision: .day, locale: english, showsYear: false) == "September 8")
+        #expect(timelineSpokenDay(day, precision: .day, locale: english, showsYear: true) == "September 8, 2009")
+        #expect(timelineSpokenDay(day, precision: .day, locale: french, showsYear: false) == "8 septembre")
+        #expect(timelineSpokenDay(day, precision: .month, locale: english, showsYear: false) == "September")
+        #expect(timelineSpokenDay(day, precision: .year, locale: english, showsYear: false) == nil)
+    }
+
+    @Test func `the arrival of a page is counted`() {
+        #expect(timelineArrivedAnnouncement(30, locale: english) == "30 more entries loaded")
+        #expect(timelineArrivedAnnouncement(1, locale: english) == "1 more entry loaded")
+        #expect(timelineArrivedAnnouncement(15, locale: french) == "15 entrées de plus chargées")
+    }
+
+    @Test func `an upcoming life event's day carries its year`() {
+        let day = Day(year: 2027, month: 3, day: 3)
+
+        #expect(timelineDay(day, precision: .day, locale: english, showsYear: true) == "Mar 3, 2027")
+        #expect(timelineDay(day, precision: .day, locale: french, showsYear: true) == "3 mars 2027")
+        #expect(timelineDay(day, precision: .month, locale: english, showsYear: true) == "March 2027")
+        #expect(timelineDay(day, precision: .year, locale: english, showsYear: true) == "2027")
+        #expect(timelineDay(day, precision: .unknown, locale: english, showsYear: true) == nil)
+    }
+
     @Test func `a year's caption counts its entries`() {
         #expect(timelineYearCaption(2009, count: 2, locale: english) == "2009 · 2 entries")
         #expect(timelineYearCaption(2009, count: 1, locale: french) == "2009 · 1 entrée")

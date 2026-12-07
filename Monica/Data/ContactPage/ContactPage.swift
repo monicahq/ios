@@ -315,33 +315,35 @@ struct ContactTimeline: Hashable, Codable, Sendable {
     static let rowsShown = 5
 
     let events: [TimelineEvent]
-    /// How many there are in all.
+    /// How many past ones there are in all.
     let total: Int
+    /// How many are dated today or later, which the block does not show.
+    let upcoming: Int
 
-    /// Whether the contact has more life events than those shown.
+    init(events: [TimelineEvent], total: Int, upcoming: Int = 0) {
+        self.events = events
+        self.total = total
+        self.upcoming = upcoming
+    }
+
+    /// A copy kept before upcoming life events were counted reads as none.
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        events = try container.decode([TimelineEvent].self, forKey: .events)
+        total = try container.decode(Int.self, forKey: .total)
+        upcoming = try container.decodeIfPresent(Int.self, forKey: .upcoming) ?? 0
+    }
+
+    /// Whether the whole timeline holds more than the block shows: older past life events, or
+    /// upcoming ones (`specs/015-contact-timeline/research.md`, R6).
     var hasMore: Bool {
-        total > events.count
+        total > events.count || upcoming > 0
     }
 
     /// The events by year, newest year first, in the instance's order within a year. Events without
     /// a readable day come last, under a nil year.
     var byYear: [(year: Int?, events: [TimelineEvent])] {
-        var years: [(year: Int?, events: [TimelineEvent])] = []
-        for event in events {
-            let year = event.day?.year
-            if let index = years.firstIndex(where: { $0.year == year }) {
-                years[index].events.append(event)
-            } else {
-                years.append((year, [event]))
-            }
-        }
-        return years.sorted { lhs, rhs in
-            switch (lhs.year, rhs.year) {
-            case let (left?, right?): left > right
-            case (.some, nil): true
-            default: false
-            }
-        }
+        timelineYears(events)
     }
 }
 

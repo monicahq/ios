@@ -42,6 +42,9 @@ struct RootView: View {
                             files: contactFileRepository
                         )
                     },
+                    makeTimeline: { [contactPageRepository] in
+                        ContactTimelineViewModel(vaultID: $0, contactID: $1, repository: contactPageRepository)
+                    },
                     makeNewVault: { [vaultRepository] in NewVaultViewModel(offersDefault: $0, repository: vaultRepository) }
                 )
             case .signedOut:

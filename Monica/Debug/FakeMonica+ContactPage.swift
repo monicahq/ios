@@ -18,6 +18,8 @@
             var groups: [String] = []
             /// The past life events, newest first.
             var lifeEvents: [String] = []
+            /// The life events dated today or later, nearest first.
+            var upcomingLifeEvents: [String] = []
             /// What `GET …/contacts/{c}/files/{f}/content` answers, by file id.
             var files: [String: FileContent] = [:]
         }
@@ -38,6 +40,8 @@
         enum ContactRoute: String, Sendable {
             case contact, pages, reminderDates = "reminder-occurrences", reminders, relationships
             case relationshipTypes = "relationship-types", groups, lifeEvents = "life-events", files
+            /// `GET …/life-event-slices?contact={c}`.
+            case lifeEventSlices = "life-event-slices"
             /// `PUT …/contacts/{c}/favourite`.
             case favourite
             /// `PUT …/contacts/{c}/name`.
@@ -65,7 +69,7 @@
             func value(_ name: String) -> String? {
                 items.first { $0.name == name }?.value
             }
-            guard request.method == "GET", let asked = Self.contactRoute(route, contact: value("contact")) else {
+            guard request.method == "GET", let asked = Self.contactRoute(route, contact: value("contact"), slice: value("slice")) else {
                 return nil
             }
             guard request.headers["Authorization"]?.hasPrefix("Bearer ") == true else {
@@ -85,7 +89,7 @@
             let page = max(value("page").flatMap(Int.init) ?? 1, 1)
             // The addresses of files are the instance's own: written with the fake's host.
             let api = request.url.absoluteString.components(separatedBy: "/api/v1/vaults").first.map { $0 + "/api/v1" } ?? ""
-            return Self.answer(asked.kind, sheet: sheet, groupsOff: settings.groupsOff, perPage: perPage, page: page)
+            return Self.answer(asked, sheet: sheet, groupsOff: settings.groupsOff, perPage: perPage, page: page)
                 .map { answer in
                     guard case let .json(status, body) = answer else { return answer }
                     return .json(status, body.replacingOccurrences(of: Self.apiPlaceholder, with: api))
@@ -138,16 +142,21 @@
             let kind: ContactRoute
             /// For `files/{f}/content`, the file asked.
             var fileID: String?
+            /// For `life-events`, the `slice` asked.
+            var slice: String?
         }
 
         /// Stands for the API's address in the answers kept here, replaced by the fake's own.
         static let apiPlaceholder = "{api}"
 
         /// What a path asks for; nil for a path that is not a contact page's.
-        private static func contactRoute(_ route: String, contact query: String?) -> AskedRoute? {
+        private static func contactRoute(_ route: String, contact query: String?, slice: String?) -> AskedRoute? {
             let parts = route.split(separator: "/").map(String.init)
             if parts.count == 2, parts[1] == "life-events", let query {
-                return AskedRoute(vault: parts[0], contact: query, kind: .lifeEvents)
+                return AskedRoute(vault: parts[0], contact: query, kind: .lifeEvents, slice: slice)
+            }
+            if parts.count == 2, parts[1] == "life-event-slices", let query {
+                return AskedRoute(vault: parts[0], contact: query, kind: .lifeEventSlices)
             }
             guard parts.count >= 3, parts[1] == "contacts" else { return nil }
             if parts.count == 3 {
@@ -160,9 +169,9 @@
             return AskedRoute(vault: parts[0], contact: parts[2], kind: kind)
         }
 
-        private static func answer(_ kind: ContactRoute, sheet: ContactSheet, groupsOff: Bool, perPage: Int, page: Int) -> Answer? {
+        private static func answer(_ asked: AskedRoute, sheet: ContactSheet, groupsOff: Bool, perPage: Int, page: Int) -> Answer? {
             let rows: [String]
-            switch kind {
+            switch asked.kind {
             case .contact: return .json(200, #"{"data":\#(sheet.contact)}"#)
             case .pages: return .json(200, #"{"data":\#(sheet.pages)}"#)
             case .groups: return groupsOff ? notFound : .json(200, #"{"data":[\#(sheet.groups.joined(separator: ","))]}"#)
@@ -170,9 +179,32 @@
             case .reminderDates: rows = sheet.reminderDates
             case .reminders: rows = sheet.reminders
             case .relationships: rows = sheet.relationships
-            case .lifeEvents: rows = sheet.lifeEvents
+            case .lifeEvents: rows = asked.slice == "upcoming" ? sheet.upcomingLifeEvents : sheet.lifeEvents
+            case .lifeEventSlices: return lifeEventSlices(sheet)
             }
             return Self.page(rows, perPage: perPage, page: page)
+        }
+
+        /// The counts of `GET …/life-event-slices?contact={c}`: upcoming, past, then each year of the
+        /// past, newest first, read from `happened_on`. `total` is the contact's count too: the fake
+        /// has no vault beyond its contacts' sheets.
+        private static func lifeEventSlices(_ sheet: ContactSheet) -> Answer {
+            func slice(_ name: String, _ count: Int) -> String {
+                #"{"slice":"\#(name)","count":\#(count),"total":\#(count)}"#
+            }
+            var years: [String: Int] = [:]
+            for event in sheet.lifeEvents {
+                if let range = event.range(of: #""happened_on":""#) {
+                    years[String(event[range.upperBound...].prefix(4)), default: 0] += 1
+                }
+            }
+            var slices = [slice("upcoming", sheet.upcomingLifeEvents.count)]
+            if !sheet.lifeEvents.isEmpty {
+                slices.append(slice("past", sheet.lifeEvents.count))
+            }
+            slices += years.keys.sorted(by: >).map { slice($0, years[$0] ?? 0) }
+            let total = sheet.lifeEvents.count + sheet.upcomingLifeEvents.count
+            return .json(200, #"{"data":[\#(slices.joined(separator: ","))],"meta":{"total":\#(total),"today":"2026-12-07"}}"#)
         }
 
         /// `GET /api/v1/relationship-types`; nil for any other route.
@@ -324,9 +356,10 @@
 
         static func lifeEvent(
             _ id: String, _ name: String, _ day: String, precision: String = "day",
-            location: String? = nil, narrative: String? = nil, participants: [String] = []
+            location: String? = nil, narrative: String? = nil, participants: [String] = [],
+            contact: (id: String, name: String) = ("chandlerbing", "Chandler Bing")
         ) -> String {
-            let people = ([("chandlerbing", "Chandler Bing")] + participants.map { ($0.lowercased().filter(\.isLetter), $0) })
+            let people = ([(contact.id, contact.name)] + participants.map { ($0.lowercased().filter(\.isLetter), $0) })
                 .enumerated()
                 .map { index, person in #"{"id":"\#(person.0)","name":\#(text(person.1)),"position":\#(index)}"# }
                 .joined(separator: ",")
