@@ -54,6 +54,32 @@ struct VaultDestinationTests {
         #expect([VaultsDestination]().backToVault() == [])
     }
 
+    @Test func `opening a contact puts its page on top of the path`() {
+        let vault = VaultsDestination.vault(VaultDestination(id: "personal"))
+        let search = VaultsDestination.search(SearchDestination(vaultID: "personal"))
+        let chandler = ContactDestination(vaultID: "personal", contactID: "chandlerbing")
+        let helena = ContactDestination(vaultID: "personal", contactID: "helenabing")
+
+        #expect([vault].opening(chandler) == [vault, .contact(chandler)])
+        #expect([vault, search].opening(chandler) == [vault, search, .contact(chandler)])
+        #expect([vault, .contact(helena)].opening(chandler) == [vault, .contact(helena), .contact(chandler)])
+    }
+
+    @Test func `a contact tapped twice opens once`() {
+        let vault = VaultsDestination.vault(VaultDestination(id: "personal"))
+        let chandler = ContactDestination(vaultID: "personal", contactID: "chandlerbing")
+
+        #expect([vault, .contact(chandler)].opening(chandler) == [vault, .contact(chandler)])
+    }
+
+    @Test func `the same contact id in another vault is another page`() {
+        let vault = VaultsDestination.vault(VaultDestination(id: "personal"))
+        let personal = ContactDestination(vaultID: "personal", contactID: "chandlerbing")
+        let work = ContactDestination(vaultID: "work", contactID: "chandlerbing")
+
+        #expect([vault, .contact(personal)].opening(work).count == 3)
+    }
+
     @Test func `each tab request is a new one, even for the same tab`() {
         #expect(VaultTabRequest(tab: .people, serial: 1) != VaultTabRequest(tab: .people, serial: 2))
     }

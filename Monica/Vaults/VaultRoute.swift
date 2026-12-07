@@ -53,6 +53,14 @@ extension [VaultsDestination] {
     }
 }
 
+extension [VaultsDestination] {
+    /// The path once `contact`'s page is opened: on top, unless it already is, so a row tapped twice
+    /// opens it once (`specs/013-vault-dashboard-contact-links/research.md`, R4).
+    func opening(_ contact: ContactDestination) -> [VaultsDestination] {
+        last == .contact(contact) ? self : self + [.contact(contact)]
+    }
+}
+
 /// A tab asked of the vault from above it, from the tab bar of a contact's page. Each request is new,
 /// even for the same tab.
 struct VaultTabRequest: Equatable {
@@ -76,7 +84,7 @@ struct VaultRoute: View {
     let onSearch: () -> Void
     /// The last tab asked from a page above the vault.
     var tabRequest: VaultTabRequest?
-    /// Opens a contact's page from People.
+    /// Opens a contact's page from People or the dashboard.
     var onOpenContact: (String) -> Void = { _ in }
 
     @State private var people: PeopleViewModel?
@@ -90,7 +98,8 @@ struct VaultRoute: View {
                 onAccount: onAccount,
                 onSwitchVault: { onSwitchVault($0, .dashboard) },
                 onAllVaults: onAllVaults,
-                onSearch: onSearch
+                onSearch: onSearch,
+                onOpenContact: onOpenContact
             )
             .shown(tab == .dashboard)
             if let people {

@@ -12,6 +12,8 @@ struct DashboardSectionView: View {
     let today: Day
     let onToggle: () -> Void
     let onRetry: () -> Void
+    /// Opens the page of the contact of a row, in a section that `opensContacts`.
+    var onOpen: (String) -> Void = { _ in }
 
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -154,6 +156,7 @@ struct DashboardSectionView: View {
                     ),
                     when: lifeEventWhen(event.day, precision: event.precision, today: today, locale: locale)
                 )
+                .accessibilityElement(children: .combine)
             }
         case let .attention(dates):
             ForEach(dates.prefix(DashboardSection.rowsShown)) { date in
@@ -168,18 +171,37 @@ struct DashboardSectionView: View {
                     detail: date.subject?.name,
                     when: relativeDay(date.day, today: today, locale: locale)
                 )
+                .accessibilityElement(children: .combine)
             }
         case let .people(people):
             ForEach(people.prefix(DashboardSection.rowsShown)) { person in
-                let face = face(person)
-                row(
-                    leading: AnyView(FaceView(face: face, photo: face.avatarURL.flatMap { avatars[$0] })),
-                    title: person.name,
-                    detail: nil,
-                    when: kind == .recent ? person.viewedAt
-                        .map { relativeDay(Day($0, calendar: .current), today: today, locale: locale) } : nil
-                )
+                personRow(person)
             }
+        }
+    }
+
+    /// A person of Favourite people or Recently viewed: a button opening their page.
+    @ViewBuilder
+    private func personRow(_ person: PersonEntry) -> some View {
+        let face = face(person)
+        let row = row(
+            leading: AnyView(FaceView(face: face, photo: face.avatarURL.flatMap { avatars[$0] })),
+            title: person.name,
+            detail: nil,
+            when: kind == .recent ? person.viewedAt
+                .map { relativeDay(Day($0, calendar: .current), today: today, locale: locale) } : nil,
+            opens: kind.opensContacts
+        )
+        if kind.opensContacts {
+            // The button combines its label, as the header does; Voice Control also takes the name
+            // alone, without "Today".
+            Button { onOpen(person.id) } label: { row }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityInputLabels([Text(verbatim: person.name)])
+        } else {
+            row
+                .accessibilityElement(children: .combine)
         }
     }
 
@@ -194,29 +216,39 @@ struct DashboardSectionView: View {
         )
     }
 
-    /// A row: what it is, a second line, and when, read by VoiceOver as one element.
-    private func row(leading: AnyView, title: String, detail: String?, when: String?) -> some View {
+    /// A row: what it is, a second line, and when, made one VoiceOver element by its caller (or the
+    /// button it is the label of). A row that `opens` a page ends with a chevron, as iOS lists do.
+    private func row(leading: AnyView, title: String, detail: String?, when: String?, opens: Bool = false) -> some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         return separated {
             let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 10))
-            layout {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title)
-                        .font(.body)
-                        .foregroundStyle(Color.ink)
-                    if let detail {
-                        Text(detail)
+            HStack(spacing: 10) {
+                layout {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(title)
+                            .font(.body)
+                            .foregroundStyle(Color.ink)
+                        if let detail {
+                            Text(detail)
+                                .font(.subheadline)
+                                .foregroundStyle(Color.groupedMuted)
+                        }
+                    }
+                    .frame(maxWidth: isLarge ? nil : .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    if let when, !when.isEmpty {
+                        Text(when)
                             .font(.subheadline)
                             .foregroundStyle(Color.groupedMuted)
+                            .fixedSize(horizontal: !isLarge, vertical: true)
                     }
                 }
-                .frame(maxWidth: isLarge ? nil : .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-                if let when, !when.isEmpty {
-                    Text(when)
-                        .font(.subheadline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if opens {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(Color.groupedMuted)
-                        .fixedSize(horizontal: !isLarge, vertical: true)
+                        .accessibilityHidden(true)
                 }
             }
             .padding(.vertical, 10)
@@ -225,7 +257,8 @@ struct DashboardSectionView: View {
         } leading: {
             leading
         }
-        .accessibilityElement(children: .combine)
+        // The whole row is the button's target, blank space included.
+        .contentShape(Rectangle())
     }
 
     /// Content after a leading view, with a hairline above that starts after it, as iOS lists do.

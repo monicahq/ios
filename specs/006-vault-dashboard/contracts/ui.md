@@ -29,7 +29,9 @@ From the design's frame "iOS · Vault sections (v2)", using this app's colours (
 - Cards: `groupedCard` background, corner radius 26, inner rows separated by hairlines inset after
   the icon, as the design. Card spacing 16; screen margins 16.
 - The chevron points right when folded, down when unfolded (rotation off under Reduce Motion).
-- Rows are not tappable (no target screen yet), so they draw no chevron.
+- Timeline and Needs your attention rows are not tappable, so they draw no chevron. Favourite people
+  and Recently viewed rows open the contact's page and end with a chevron: see
+  `specs/013-vault-dashboard-contact-links/contracts/ui.md`.
 
 ## Wording (English source, French from Monica `lang/fr_FR.json`)
 
