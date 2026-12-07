@@ -17,7 +17,8 @@ struct ContactViewModelFilesTests {
             contactID: "chandlerbing",
             repository: harness.contactPageRepository,
             avatars: harness.avatarRepository,
-            files: harness.contactFileRepository
+            files: harness.contactFileRepository,
+            search: harness.searchRepository
         )
     }
 

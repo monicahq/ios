@@ -7,47 +7,71 @@ struct TemplatePageView: View {
     let page: TemplatePage
     let contactName: String
     let context: FieldContext
+    /// The pencil of a section: opens its editor; nil while the page cannot be edited.
+    var onEditSection: ((TemplateSection) -> Void)?
 
     @Environment(\.locale) private var locale
 
     var body: some View {
-        let blocks = page.sections.flatMap(\.blocks)
         VStack(alignment: .leading, spacing: 8) {
-            if blocks.isEmpty {
+            if page.sections.allSatisfy(\.blocks.isEmpty) {
                 emptyPage
             }
-            ForEach(blocks) { block in
-                switch block {
-                case let .card(_, title, fields):
-                    card(title: title, fields: fields)
-                case let .help(_, text):
-                    Text(verbatim: text)
-                        .font(.footnote)
-                        .foregroundStyle(Color.groupedMuted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 16)
-                case .divider:
-                    Rectangle()
-                        .fill(Color.hairlineStrong)
-                        .frame(height: 1)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .accessibilityHidden(true)
-                }
+            ForEach(page.sections) { section in
+                sectionView(section)
+            }
+        }
+    }
+
+    /// A section's blocks, the first titled with the section's title and its pencil. A section with
+    /// no title of its own still shows its pencil, alone above its blocks.
+    @ViewBuilder
+    private func sectionView(_ section: TemplateSection) -> some View {
+        let blocks = section.blocks
+        let onEdit = onEditSection.flatMap { onEdit in section.isEditable ? { onEdit(section) } : nil }
+        if let onEdit, section.title.isEmpty, !blocks.isEmpty {
+            HStack {
+                Spacer(minLength: 0)
+                pencil(sectionTitle(section.title, locale: locale), onEdit: onEdit)
+            }
+        }
+        ForEach(Array(blocks.enumerated()), id: \.element.id) { index, block in
+            switch block {
+            case let .card(_, title, fields):
+                card(title: title, fields: fields, onEdit: index == 0 && !section.title.isEmpty ? onEdit : nil)
+            case let .help(_, text):
+                Text(verbatim: text)
+                    .font(.footnote)
+                    .foregroundStyle(Color.groupedMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 16)
+            case .divider:
+                Rectangle()
+                    .fill(Color.hairlineStrong)
+                    .frame(height: 1)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .accessibilityHidden(true)
             }
         }
     }
 
     @ViewBuilder
-    private func card(title: String?, fields: [TemplateField]) -> some View {
+    private func card(title: String?, fields: [TemplateField], onEdit: (() -> Void)?) -> some View {
         if let title {
-            Text(verbatim: title)
-                .font(.title2.bold())
-                .foregroundStyle(Color.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.horizontal, 4)
-                .padding(.top, 8)
+            HStack(alignment: .top, spacing: 8) {
+                Text(verbatim: title)
+                    .font(.title2.bold())
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                if let onEdit {
+                    Spacer(minLength: 0)
+                    pencil(title, onEdit: onEdit)
+                }
+            }
+            .padding(.horizontal, 4)
+            .padding(.top, 8)
         }
         let items = CardItem.items(of: fields)
         if !items.isEmpty {
@@ -65,6 +89,20 @@ struct TemplatePageView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// "Edit Basic information": the pencil beside a section's title.
+    private func pencil(_ title: String, onEdit: @escaping () -> Void) -> some View {
+        Button(action: onEdit) {
+            Image(systemName: "pencil")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.action)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: String(format: localizedText("section_edit_label %@", locale: locale), locale: locale, title)))
+        .accessibilityInputLabels([Text("section_edit_edit"), Text(verbatim: title)])
     }
 
     private var emptyPage: some View {

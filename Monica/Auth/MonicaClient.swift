@@ -55,6 +55,7 @@ final class MonicaClient: Sendable {
         method: String,
         url: URL,
         json: Data?,
+        contentType: String = "application/json",
         token: String?,
         accept: String = "application/json"
     ) async throws(AuthError) -> Response {
@@ -62,7 +63,7 @@ final class MonicaClient: Sendable {
         request.httpMethod = method
         request.setValue(accept, forHTTPHeaderField: "Accept")
         if let json {
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue(contentType, forHTTPHeaderField: "Content-Type")
             request.httpBody = json
         }
         return try await send(request, token: token)

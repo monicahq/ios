@@ -3,10 +3,6 @@ import Foundation
 /// One field of a section, as the pages answer writes it. The keys added by monicahq/monica#8129
 /// are optional, so an older instance still reads (`specs/010-contact-page-fields/contracts/monica-api.md`).
 struct TemplateFieldResource: Decodable, Sendable {
-    struct Input: Decodable, Sendable {
-        let value: FlexibleText?
-    }
-
     struct Row: Decodable, Sendable {
         let id: FlexibleText
         let fields: [TemplateFieldResource]?
@@ -19,7 +15,7 @@ struct TemplateFieldResource: Decodable, Sendable {
     let storesValue: Bool?
     let helpText: String?
     let value: String?
-    let input: Input?
+    let input: FieldInputResource?
     let choices: [String]?
     let addressLines: [String]?
     let reminder: String?
@@ -28,9 +24,14 @@ struct TemplateFieldResource: Decodable, Sendable {
     let rows: [Row]?
     let valueLabel: String?
     let unlabelledValue: String?
+    let isRequired: Bool?
+    let offer: FieldOfferResource?
+    let reminderInput: ReminderInputResource?
 
     enum CodingKeys: String, CodingKey {
-        case id, label, type, value, input, choices, reminder, record, file, rows
+        case id, label, type, value, input, choices, reminder, record, file, rows, offer
+        case isRequired = "is_required"
+        case reminderInput = "reminder_input"
         case isHidden = "is_hidden"
         case storesValue = "stores_value"
         case helpText = "help_text"
@@ -65,6 +66,10 @@ struct TemplateFieldResource: Decodable, Sendable {
         field.record = record?.record
         field.valueLabel = valueLabel
         field.unlabelledValue = unlabelledValue
+        field.isRequired = isRequired
+        field.input = input?.input
+        field.offer = offer?.offer
+        field.reminderInput = reminderInput?.reminderInput
         return field
     }
 }
@@ -89,6 +94,106 @@ extension FieldRecordResource {
             colour: avatarColour,
             isPartial: isPartial ?? false,
             entityType: entityType
+        )
+    }
+}
+
+/// A field's stored value, as the pages answer writes it since monicahq/monica#8160.
+struct FieldInputResource: Decodable, Sendable {
+    let value: JSONValue?
+    let labelID: Int?
+    let labelWording: String?
+    let yearIsUnknown: Bool?
+    let monthIsUnknown: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case value
+        case labelID = "label_id"
+        case labelWording = "label_wording"
+        case yearIsUnknown = "year_is_unknown"
+        case monthIsUnknown = "month_is_unknown"
+    }
+
+    var input: FieldInput {
+        FieldInput(
+            value: value == .null ? nil : value, labelID: labelID, labelWording: labelWording,
+            yearIsUnknown: yearIsUnknown ?? false, monthIsUnknown: monthIsUnknown ?? false
+        )
+    }
+}
+
+/// What a field accepts, as the pages answer writes it since monicahq/monica#8160.
+struct FieldOfferResource: Decodable, Sendable {
+    let items: [OfferedItemResource]?
+    let takesNewChoices: Bool?
+    let min: Double?
+    let max: Double?
+    let acceptedMimeTypes: [String]?
+    let maxFileSize: Int?
+    let uploadsAvailable: Bool?
+    let relation: RelationOfferResource?
+    let rowsMin: Int?
+    let rowsMax: Int?
+    let fields: [TemplateFieldResource]?
+    let takesReminder: Bool?
+    let yearMayBeUnknown: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case items, min, max, relation, fields
+        case takesNewChoices = "takes_new_choices"
+        case acceptedMimeTypes = "accepted_mime_types"
+        case maxFileSize = "max_file_size"
+        case uploadsAvailable = "uploads_available"
+        case rowsMin = "rows_min"
+        case rowsMax = "rows_max"
+        case takesReminder = "takes_reminder"
+        case yearMayBeUnknown = "year_may_be_unknown"
+    }
+
+    var offer: FieldOffer {
+        FieldOffer(
+            items: (items ?? []).compactMap { item in
+                Int(item.id.text).map {
+                    OfferedItem(id: $0, label: item.label ?? "", isActive: item.isActive ?? true, takesWording: item.takesWording ?? false)
+                }
+            },
+            takesNewChoices: takesNewChoices ?? false,
+            min: min,
+            max: max,
+            acceptedMimeTypes: acceptedMimeTypes ?? [],
+            maxFileSize: maxFileSize,
+            uploadsAvailable: uploadsAvailable,
+            relation: relation.flatMap { relation in
+                switch relation.target {
+                case "contact": .contact
+                case "entity": .entity(typeID: relation.entityType?.id?.text, typeName: relation.entityType?.name)
+                default: nil
+                }
+            },
+            rowsMin: rowsMin,
+            rowsMax: rowsMax,
+            rowFields: fields?.map(\.field),
+            takesReminder: takesReminder ?? false,
+            yearMayBeUnknown: yearMayBeUnknown ?? false
+        )
+    }
+}
+
+/// A date's active reminder, as the pages answer writes it since monicahq/monica#8160.
+struct ReminderInputResource: Decodable, Sendable {
+    let cadence: String?
+    let interval: Int?
+    let time: String?
+    let timezone: String?
+    let name: String?
+
+    var reminderInput: ReminderInput {
+        ReminderInput(
+            cadence: cadence.flatMap(ReminderRepeat.Cadence.init(rawValue:)) ?? .yearly,
+            interval: interval ?? 1,
+            time: time ?? "09:00",
+            timezone: timezone,
+            name: name
         )
     }
 }
@@ -121,6 +226,36 @@ struct FieldRecordResource: Decodable, Sendable {
         case type, id, name, initials
         case avatarColour = "avatar_colour"
         case isPartial = "is_partial"
+        case entityType = "entity_type"
+    }
+}
+
+/// One item a field offers.
+struct OfferedItemResource: Decodable, Sendable {
+    let id: FlexibleText
+    let label: String?
+    let isActive: Bool?
+    let takesWording: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case id, label
+        case isActive = "is_active"
+        case takesWording = "takes_wording"
+    }
+}
+
+/// What a relation field may point to.
+struct RelationOfferResource: Decodable, Sendable {
+    struct EntityType: Decodable, Sendable {
+        let id: FlexibleText?
+        let name: String?
+    }
+
+    let target: String?
+    let entityType: EntityType?
+
+    enum CodingKeys: String, CodingKey {
+        case target
         case entityType = "entity_type"
     }
 }

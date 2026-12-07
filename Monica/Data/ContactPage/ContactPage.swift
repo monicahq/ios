@@ -174,6 +174,16 @@ struct TemplateField: Hashable, Codable, Sendable, Identifiable {
     var valueLabel: String?
     /// For a phone, an email or an address: `value` without its label.
     var unlabelledValue: String?
+    /// The details after this came with monicahq/monica#8160, for editing a section; nil the same way
+    /// (`specs/016-contact-section-edit/data-model.md`).
+    /// Whether the field has to hold a value.
+    var isRequired: Bool?
+    /// The value in the shape the section save takes back; nil when empty, a file or a repeater.
+    var input: FieldInput?
+    /// What the field accepts; nil for a layout element, an avatar, a hidden field and before #8160.
+    var offer: FieldOffer?
+    /// The active reminder of a date, in the shape the save takes back.
+    var reminderInput: ReminderInput?
 }
 
 /// Who or what a relation field points to.
@@ -230,7 +240,7 @@ struct ContactReminders: Hashable, Codable, Sendable {
 
 /// How often a reminder comes back.
 struct ReminderRepeat: Hashable, Codable, Sendable {
-    enum Cadence: String, Codable, Sendable {
+    enum Cadence: String, Codable, Sendable, CaseIterable {
         case once, weekly, monthly, yearly
     }
 

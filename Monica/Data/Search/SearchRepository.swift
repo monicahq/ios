@@ -39,4 +39,32 @@ final class SearchRepository {
         let answer: SearchAnswer = try response.decoded()
         return answer.page
     }
+
+    /// The records of vault `vaultID` a relation field may point to, found by `query`: its contacts,
+    /// or its records of one kind or of any kind. Kept nowhere, as every search. See
+    /// `specs/016-contact-section-edit/contracts/monica-api.md`, §4.
+    func records(vaultID: String, query: String, target: RelationTarget) async throws(ApiError) -> [RelatedRecord] {
+        let vault = vaultID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? vaultID
+        let query = String(query.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.longestQuery))
+        var items = [URLQueryItem(name: "query", value: query), URLQueryItem(name: "per_page", value: String(Self.pageSize))]
+        switch target {
+        case .contact:
+            items.append(URLQueryItem(name: "group", value: "people"))
+        case let .entity(typeID?, _):
+            items.append(URLQueryItem(name: "group", value: "entity-type-\(typeID)"))
+        case .entity:
+            break
+        }
+        var components = URLComponents()
+        components.queryItems = items
+        let queryString = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B") ?? ""
+        let response: MonicaClient.Response
+        do {
+            response = try await sessionManager.authorized("GET", "/api/v1/vaults/\(vault)/search?\(queryString)")
+        } catch {
+            throw ApiError(error)
+        }
+        let answer: SearchAnswer = try response.decoded()
+        return answer.records(for: target)
+    }
 }

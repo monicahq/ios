@@ -5305,6 +5305,1950 @@
         }
       }
     },
+    "section_edit_add" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter"
+          }
+        }
+      }
+    },
+    "section_edit_add_another" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add another"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ajouter un autre"
+          }
+        }
+      }
+    },
+    "section_edit_add_choice" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a choice"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un choix"
+          }
+        }
+      }
+    },
+    "section_edit_add_date" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a date"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une date"
+          }
+        }
+      }
+    },
+    "section_edit_all_countries" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All countries"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les pays"
+          }
+        }
+      }
+    },
+    "section_edit_at" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À"
+          }
+        }
+      }
+    },
+    "section_edit_at_least %@" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au moins %@."
+          }
+        }
+      }
+    },
+    "section_edit_at_most %@" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At most %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au plus %@."
+          }
+        }
+      }
+    },
+    "section_edit_between %@ %@" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Between %1$@ and %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre %1$@ et %2$@."
+          }
+        }
+      }
+    },
+    "section_edit_cancel" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        }
+      }
+    },
+    "section_edit_change" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier"
+          }
+        }
+      }
+    },
+    "section_edit_choose" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir"
+          }
+        }
+      }
+    },
+    "section_edit_choose_contact" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a contact"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un contact"
+          }
+        }
+      }
+    },
+    "section_edit_choose_file" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a file"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un fichier"
+          }
+        }
+      }
+    },
+    "section_edit_choose_kind %@" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir %@"
+          }
+        }
+      }
+    },
+    "section_edit_choose_photo" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a photo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une photo"
+          }
+        }
+      }
+    },
+    "section_edit_choose_record" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a record"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un élément"
+          }
+        }
+      }
+    },
+    "section_edit_city" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "City"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ville"
+          }
+        }
+      }
+    },
+    "section_edit_clear_date" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the date"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer la date"
+          }
+        }
+      }
+    },
+    "section_edit_countries_failed" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The countries cannot be loaded right now."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les pays ne peuvent pas être chargés pour le moment."
+          }
+        }
+      }
+    },
+    "section_edit_country" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Country"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pays"
+          }
+        }
+      }
+    },
+    "section_edit_date" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        }
+      }
+    },
+    "section_edit_day" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour"
+          }
+        }
+      }
+    },
+    "section_edit_discard" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Changes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner les modifications"
+          }
+        }
+      }
+    },
+    "section_edit_discard_message" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you typed in this section will be lost."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que vous avez saisi dans cette section sera perdu."
+          }
+        }
+      }
+    },
+    "section_edit_discard_title" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard your changes?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner vos modifications ?"
+          }
+        }
+      }
+    },
+    "section_edit_dismiss" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
+          }
+        }
+      }
+    },
+    "section_edit_edit" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éditer"
+          }
+        }
+      }
+    },
+    "section_edit_every_months %lld" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every %lld months"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Chaque mois"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tous les %lld mois"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "section_edit_every_weeks %lld" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every %lld weeks"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Chaque semaine"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toutes les %lld semaines"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "section_edit_every_years %lld" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every %lld years"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Chaque année"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tous les %lld ans"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "section_edit_extended" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apartment, suite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appartement, bâtiment"
+          }
+        }
+      }
+    },
+    "section_edit_favourites" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favourites"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoris"
+          }
+        }
+      }
+    },
+    "section_edit_file_picked" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added when you save the section."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouté à l’enregistrement de la section."
+          }
+        }
+      }
+    },
+    "section_edit_file_removed" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This one goes when you save the section."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celui-ci disparaîtra à l’enregistrement de la section."
+          }
+        }
+      }
+    },
+    "section_edit_footer %@" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving writes %@ only."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’enregistrement n’écrit que %@."
+          }
+        }
+      }
+    },
+    "section_edit_gone" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This section no longer exists."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette section n’existe plus."
+          }
+        }
+      }
+    },
+    "section_edit_hours" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hours"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heures"
+          }
+        }
+      }
+    },
+    "section_edit_it_will_say" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It will say"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte du rappel"
+          }
+        }
+      }
+    },
+    "section_edit_keep_editing" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Editing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer l’édition"
+          }
+        }
+      }
+    },
+    "section_edit_label %@" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éditer %@"
+          }
+        }
+      }
+    },
+    "section_edit_label_picker" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libellé"
+          }
+        }
+      }
+    },
+    "section_edit_label_wording" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label name"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom du libellé"
+          }
+        }
+      }
+    },
+    "section_edit_minutes" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes"
+          }
+        }
+      }
+    },
+    "section_edit_month" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Month"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mois"
+          }
+        }
+      }
+    },
+    "section_edit_monthly" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les mois"
+          }
+        }
+      }
+    },
+    "section_edit_new_choice" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New, added when you save"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau, ajouté à l’enregistrement"
+          }
+        }
+      }
+    },
+    "section_edit_no" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non"
+          }
+        }
+      }
+    },
+    "section_edit_no_file" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No file"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun fichier"
+          }
+        }
+      }
+    },
+    "section_edit_no_longer_offered" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No longer offered"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus proposé"
+          }
+        }
+      }
+    },
+    "section_edit_no_results" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun résultat"
+          }
+        }
+      }
+    },
+    "section_edit_no_rows" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing yet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien pour le moment."
+          }
+        }
+      }
+    },
+    "section_edit_none" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune"
+          }
+        }
+      }
+    },
+    "section_edit_not_here" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This kind of field cannot be filled in here yet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce type de champ ne peut pas encore être saisi ici."
+          }
+        }
+      }
+    },
+    "section_edit_not_saved" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The section was not saved."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La section n’a pas été enregistrée."
+          }
+        }
+      }
+    },
+    "section_edit_not_set" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not recorded"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non renseigné"
+          }
+        }
+      }
+    },
+    "section_edit_offline" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The instance cannot be reached. What you typed is kept."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’instance est injoignable. Ce que vous avez saisi est conservé."
+          }
+        }
+      }
+    },
+    "section_edit_ok" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "section_edit_on_the_web" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit this field on the web for now."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifiez ce champ sur le web pour le moment."
+          }
+        }
+      }
+    },
+    "section_edit_once" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fois"
+          }
+        }
+      }
+    },
+    "section_edit_po_box" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PO box"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boîte postale"
+          }
+        }
+      }
+    },
+    "section_edit_postal_code" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postal code"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code postal"
+          }
+        }
+      }
+    },
+    "section_edit_problem_at_least %@" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a number of at least %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un nombre d’au moins %@."
+          }
+        }
+      }
+    },
+    "section_edit_problem_at_most %@" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a number of at most %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un nombre d’au plus %@."
+          }
+        }
+      }
+    },
+    "section_edit_problem_between %@ %@" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a number between %1$@ and %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un nombre entre %1$@ et %2$@."
+          }
+        }
+      }
+    },
+    "section_edit_problem_duration" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter at least one minute."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez au moins une minute."
+          }
+        }
+      }
+    },
+    "section_edit_problem_file_kind" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This kind of file is not accepted here."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce type de fichier n’est pas accepté ici."
+          }
+        }
+      }
+    },
+    "section_edit_problem_file_size %@" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is too large: %@ at most."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier est trop volumineux : %@ au maximum."
+          }
+        }
+      }
+    },
+    "section_edit_problem_file_unreadable" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file cannot be read."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier ne peut pas être lu."
+          }
+        }
+      }
+    },
+    "section_edit_problem_number" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a number."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un nombre."
+          }
+        }
+      }
+    },
+    "section_edit_problem_reminder" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a date for the reminder."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez une date pour le rappel."
+          }
+        }
+      }
+    },
+    "section_edit_problem_required" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This field is required."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce champ est obligatoire."
+          }
+        }
+      }
+    },
+    "section_edit_problem_too_few %lld" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This field needs %lld row at least."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This field needs %lld rows at least."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ce champ demande %lld ligne au minimum."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ce champ demande %lld lignes au minimum."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "section_edit_problem_too_many %lld" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This field takes %lld row at most."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This field takes %lld rows at most."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ce champ accepte %lld ligne au maximum."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ce champ accepte %lld lignes au maximum."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "section_edit_region" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Region"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Région"
+          }
+        }
+      }
+    },
+    "section_edit_remind" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me about this date"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me rappeler cette date"
+          }
+        }
+      }
+    },
+    "section_edit_reminder_removed" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving now removes this reminder. The date itself stays exactly where it is."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer maintenant supprime ce rappel. La date elle-même reste exactement où elle est."
+          }
+        }
+      }
+    },
+    "section_edit_remove" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer"
+          }
+        }
+      }
+    },
+    "section_edit_remove_choice %@" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer %@"
+          }
+        }
+      }
+    },
+    "section_edit_repeats" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeats"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répétition"
+          }
+        }
+      }
+    },
+    "section_edit_replace" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplacer"
+          }
+        }
+      }
+    },
+    "section_edit_required_label %@" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, required"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, obligatoire"
+          }
+        }
+      }
+    },
+    "section_edit_results %lld" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld result"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld results"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld résultat"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld résultats"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "section_edit_row %@ %lld" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld"
+          }
+        }
+      }
+    },
+    "section_edit_row_removed %@" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ removed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : retiré."
+          }
+        }
+      }
+    },
+    "section_edit_rows_full" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is as many as this field takes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est le maximum que ce champ accepte."
+          }
+        }
+      }
+    },
+    "section_edit_save" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
+          }
+        }
+      }
+    },
+    "section_edit_save_label" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save this section"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer cette section"
+          }
+        }
+      }
+    },
+    "section_edit_saved %@" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ saved."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : enregistré."
+          }
+        }
+      }
+    },
+    "section_edit_saving" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement en cours"
+          }
+        }
+      }
+    },
+    "section_edit_search" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher"
+          }
+        }
+      }
+    },
+    "section_edit_search_hint" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type at least two letters."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez au moins deux lettres."
+          }
+        }
+      }
+    },
+    "section_edit_street" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Street"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rue"
+          }
+        }
+      }
+    },
+    "section_edit_try_again" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer"
+          }
+        }
+      }
+    },
+    "section_edit_untitled" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Section"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Section"
+          }
+        }
+      }
+    },
+    "section_edit_uploads_off" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploads are unavailable on this account for now."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les envois de fichiers sont indisponibles sur ce compte pour le moment."
+          }
+        }
+      }
+    },
+    "section_edit_weekly" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les semaines"
+          }
+        }
+      }
+    },
+    "section_edit_year_unknown" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I do not know the year"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je ne connais pas l’année"
+          }
+        }
+      }
+    },
+    "section_edit_yearly" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yearly"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les ans"
+          }
+        }
+      }
+    },
+    "section_edit_yes" : {
+      "comment" : "Editing a section of a contact's page (specs/016-contact-section-edit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oui"
+          }
+        }
+      }
+    },
     "stale_notice" : {
       "comment" : "Under a screen's title when what it shows comes from the copy kept on the phone. %@ is a relative time, already in the person's language: \"3 hours ago\".",
       "extractionState" : "manual",

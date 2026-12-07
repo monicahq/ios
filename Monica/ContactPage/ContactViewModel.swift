@@ -15,19 +15,22 @@ final class ContactViewModel {
     private let repository: ContactPageRepository
     private let avatars: AvatarRepository
     private let files: ContactFileRepository
+    private let search: SearchRepository
 
     init(
         vaultID: String,
         contactID: String,
         repository: ContactPageRepository,
         avatars: AvatarRepository,
-        files: ContactFileRepository
+        files: ContactFileRepository,
+        search: SearchRepository
     ) {
         self.vaultID = vaultID
         self.contactID = contactID
         self.repository = repository
         self.avatars = avatars
         self.files = files
+        self.search = search
         state = ContactUiState(vaultID: vaultID)
     }
 
@@ -128,6 +131,35 @@ final class ContactViewModel {
     /// The contact as the instance answered a change made in "Edit contact".
     func apply(_ summary: ContactSummary) {
         state.contact = .loaded(summary, staleSince: nil)
+    }
+
+    /// The pencil of a section: its editor, opened from the pages shown, a copy not up to date
+    /// included; nil when the section is not on the pages or holds nothing that can be changed.
+    func makeSectionEditor(_ sectionID: String) -> SectionEditViewModel? {
+        let sections = state.pages.value?.pages.flatMap(\.sections) ?? []
+        guard let section = sections.first(where: { $0.id == sectionID }), section.isEditable else { return nil }
+        return SectionEditViewModel(
+            vaultID: vaultID,
+            contactID: contactID,
+            section: section,
+            staleSince: state.pages.staleSince,
+            repository: repository,
+            search: search
+        )
+    }
+
+    /// A section was saved: the contact as the instance answered it, then the pages and the
+    /// reminders read again, the only parts a section changes (016 research.md R9).
+    func sectionSaved(_ summary: ContactSummary) async {
+        apply(summary)
+        async let pages: Void = loadPart(.pages)
+        async let reminders: Void = loadPart(.reminders)
+        _ = await (pages, reminders)
+    }
+
+    /// The section edited is no longer on the instance: the whole page is read again.
+    func sectionGone() async {
+        await load()
     }
 
     // MARK: Images and files

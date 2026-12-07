@@ -22,7 +22,8 @@ struct ContactViewModelFavouriteTests {
             contactID: contactID,
             repository: harness.contactPageRepository,
             avatars: harness.avatarRepository,
-            files: harness.contactFileRepository
+            files: harness.contactFileRepository,
+            search: harness.searchRepository
         )
     }
 

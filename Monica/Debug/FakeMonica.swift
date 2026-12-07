@@ -171,7 +171,9 @@
             if let answer = settings.override?(request) {
                 return answer
             }
-            if let answer = vaultsOrUnreachable(request, settings: settings) ?? relationshipTypes(request, settings: settings) {
+            if let answer = vaultsOrUnreachable(request, settings: settings) ?? relationshipTypes(request, settings: settings)
+                ?? countryList(request, settings: settings)
+            {
                 return answer
             }
             // Routed by the end of the path, so the fake also plays an instance served under a

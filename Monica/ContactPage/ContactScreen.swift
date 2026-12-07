@@ -16,6 +16,8 @@ struct ContactRoute: View {
     @Environment(\.openURL) private var openURL
     /// "Edit contact", while it is open.
     @State private var editor: ContactEditViewModel?
+    /// The section being edited, while its sheet is open.
+    @State private var sectionEditor: SectionEditViewModel?
 
     var body: some View {
         ContactScreen(
@@ -52,7 +54,8 @@ struct ContactRoute: View {
             onToggleFavourite: { Task { await viewModel.toggleFavourite() } },
             onDismissFavouriteMessage: { viewModel.dismissFavouriteMessage() },
             onEdit: viewModel.state.contact.value == nil ? nil : { editor = viewModel.makeEditor() },
-            onOpenTimeline: onOpenTimeline
+            onOpenTimeline: onOpenTimeline,
+            onEditSection: { sectionEditor = viewModel.makeSectionEditor($0.id) }
         )
         .sheet(isPresented: Binding(get: { editor != nil }, set: {
             if !$0 {
@@ -72,6 +75,28 @@ struct ContactRoute: View {
                         onDeleted(editor.state.summary.name)
                     },
                     onClose: { self.editor = nil }
+                )
+            }
+        }
+        .sheet(isPresented: Binding(get: { sectionEditor != nil }, set: {
+            if !$0 {
+                sectionEditor = nil
+            }
+        })) {
+            if let sectionEditor {
+                SectionEditRoute(
+                    viewModel: sectionEditor,
+                    onSaved: { summary in
+                        self.sectionEditor = nil
+                        // Not tied to the sheet: the page reads its pages again once it is closed.
+                        Task { await viewModel.sectionSaved(summary) }
+                        announceAfterTransition(sectionSavedText(sectionEditor.state.draft.title, locale: .current))
+                    },
+                    onGone: {
+                        self.sectionEditor = nil
+                        Task { await viewModel.sectionGone() }
+                    },
+                    onClose: { self.sectionEditor = nil }
                 )
             }
         }
@@ -105,6 +130,8 @@ struct ContactScreen: View {
     var onEdit: (() -> Void)?
     /// "See the whole timeline", on Overview.
     var onOpenTimeline: () -> Void = {}
+    /// The pencil of a section on a template page; nil while the contact is not loaded.
+    var onEditSection: ((TemplateSection) -> Void)?
     /// What relative times count from: now, or a fixed date in previews.
     var now: Date = .now
 
@@ -261,7 +288,7 @@ struct ContactScreen: View {
                 if case let .failed(file, error) = state.preview {
                     fileNotice(file, error)
                 }
-                TemplatePageView(page: page, contactName: summary.name, context: fieldContext)
+                TemplatePageView(page: page, contactName: summary.name, context: fieldContext, onEditSection: onEditSection)
             }
         case .relationships:
             switch state.relationships {
