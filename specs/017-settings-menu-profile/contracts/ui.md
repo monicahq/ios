@@ -68,7 +68,7 @@ DELETE YOUR ACCOUNT
 - Password alert: title "Your password", message "Enter it to confirm it is you." (+ error line),
   `SecureField`, "Save this address" / "Cancel".
 
-## Delete your account (`Monica/Profile/DeleteAccountSheet.swift`)
+## Delete your account (`Monica/Profile/DeleteAccountSheetView.swift`)
 
 Sheet, `.medium` and `.large` detents, drag indicator. Title "Delete your account?" (header), warning,
 the subscription line when `hasSubscription`, "Your password" `SecureField` with help "Enter it to

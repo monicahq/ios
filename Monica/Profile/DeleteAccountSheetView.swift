@@ -3,7 +3,7 @@ import SwiftUI
 /// The confirmation before the account is deleted, as the design's iOS sheet: the warning, the
 /// password, "Delete my account" and "Cancel". It cannot be swiped away while the deletion runs.
 /// Stateless. See `specs/017-settings-menu-profile/contracts/ui.md`.
-struct DeleteAccountSheet: View {
+struct DeleteAccountSheetView: View {
     let state: ProfileUiState
     let onChangePassword: (String) -> Void
     let onConfirm: () -> Void

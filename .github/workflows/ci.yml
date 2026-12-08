@@ -117,7 +117,7 @@ jobs:
             -Dsonar.coverageReportPaths=generic-coverage.xml
             -Dsonar.sources=Monica
             -Dsonar.tests=MonicaTests
-            -Dsonar.coverage.exclusions=Monica/MonicaApp.swift,**/*Screen.swift,**/*View.swift,Monica/Theme/**
+            -Dsonar.coverage.exclusions=Monica/MonicaApp.swift,**/*Screen.swift,**/*View.swift,**/*+Previews.swift,Monica/Theme/**
 
       - name: SonarQube Quality Gate check
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}

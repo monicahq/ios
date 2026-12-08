@@ -112,7 +112,7 @@ code. No UI tests (Principle IV).
 - [X] T030 [US5] Add `SignOutReason.accountDeleted` and `SessionManager.accountDeleted()` (`endLocally(.accountDeleted)`, no revocation; research R8) in `Monica/Auth/SessionManager.swift`, and the welcome message for it in `Monica/Welcome/WelcomeViewModel.swift`; tests in `MonicaTests/Auth/SessionManagerTests.swift` (copy erased, no revocation sent) and `MonicaTests/Welcome/`
 - [X] T031 [US5] Add `deleteAccount(password:) async throws(ApiError)` (contracts/monica-api.md §7: JSON body, 204 → `sessionManager.accountDeleted()`) to `Monica/Data/Profile/ProfileRepository.swift`; tests (204 ends the session, wrong password, 422 `account`, 429, unreachable)
 - [X] T032 [US5] Add to `ProfileViewModel` `askDelete()`, `changeDeletionPassword(_:)`, `confirmDelete()`, `cancelDelete()`, `deleted`, errors kept in the sheet, `canDelete` per data-model.md `Profile.hasPassword`, the subscription line per `Profile.hasSubscription`, in `Monica/Profile/ProfileViewModel.swift`; tests in `MonicaTests/Profile/ProfileViewModelTests.swift`
-- [X] T033 [US5] Build the stateless `DeleteAccountSheet` per contracts/ui.md "Delete your account" (detents, not dismissible while deleting) with previews, in `Monica/Profile/DeleteAccountSheet.swift`, and present it from `ProfileScreen` with the "Delete your account" group (or the no-password text) in `Monica/Profile/ProfileScreen.swift`
+- [X] T033 [US5] Build the stateless `DeleteAccountSheetView` per contracts/ui.md "Delete your account" (detents, not dismissible while deleting) with previews, in `Monica/Profile/DeleteAccountSheetView.swift`, and present it from `ProfileScreen` with the "Delete your account" group (or the no-password text) in `Monica/Profile/ProfileScreen.swift`
 - [X] T034 [US5] Add the deletion strings ("Delete your account", the group warning, "Delete your account?", the sheet warning, the subscription line from the web, "Delete my account", "Cancel", "Your account has been deleted.") en and fr in `Monica/Resources/Localizable.xcstrings`
 
 ---
@@ -132,7 +132,7 @@ code. No UI tests (Principle IV).
 
 - [X] T037 [P] Run `LocalizationParityTests` and check every new key has en and fr in `Monica/Resources/Localizable.xcstrings`
 - [X] T038 [P] Update `docs/FEATURES.md` (feature-documentator skill) and `README.md`/`docs/` if they mention the account sheet
-- [X] T039 Run the `accessibility-reviewer` agent on the diff and fix its findings in `Monica/Account/SettingsMenuView.swift`, `Monica/Profile/ProfileScreen.swift`, `Monica/Profile/DeleteAccountSheet.swift`
+- [X] T039 Run the `accessibility-reviewer` agent on the diff and fix its findings in `Monica/Account/SettingsMenuView.swift`, `Monica/Profile/ProfileScreen.swift`, `Monica/Profile/DeleteAccountSheetView.swift`
 - [ ] T040 Run the definition of done (`xcodegen generate && swiftformat . && swiftlint --strict`, unit tests, `scripts/check-coverage.sh` ≥ 80 %), then the manual checks of `specs/017-settings-menu-profile/quickstart.md` on the iPhone 17 simulator, with screenshots (take-screenshot skill) of the menu, Profile and the deletion sheet
 
 ---

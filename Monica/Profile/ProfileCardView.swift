@@ -1,10 +1,10 @@
 import PhotosUI
 import SwiftUI
 
-// The small stateless pieces of the Profile page and its deletion sheet.
+// The stateless cards of the Profile page and the pieces they share with the deletion sheet.
 
 /// A section of the page, as the web's cards: a heading, then its content.
-struct ProfileCard<Content: View>: View {
+struct ProfileCardView<Content: View>: View {
     let title: LocalizedStringResource
     @ViewBuilder let content: Content
 
@@ -60,7 +60,7 @@ struct ProfileFailureView: View {
 }
 
 /// The first card: the photo, the button to choose one and the one to remove it.
-struct ProfilePhotoCard: View {
+struct ProfilePhotoCardView: View {
     let profile: Profile
     let state: ProfileUiState
     let accountPhoto: Data?
@@ -69,7 +69,7 @@ struct ProfilePhotoCard: View {
     let onDismissFailure: () -> Void
 
     var body: some View {
-        ProfileCard(title: "profile_photo_section") {
+        ProfileCardView(title: "profile_photo_section") {
             VStack(spacing: 12) {
                 AccountPicture(initials: profile.initials, photo: state.photo ?? accountPhoto, size: 96)
                     // The subject of this card, unlike everywhere else the picture shows.
@@ -78,7 +78,7 @@ struct ProfilePhotoCard: View {
                     .accessibilityAddTraits(.isImage)
                 if profile.uploadsAvailable {
                     PhotosPicker(selection: $pickedPhoto, matching: .images) {
-                        ProgressLabel(
+                        ProgressLabelView(
                             title: "profile_choose_photo",
                             running: "profile_sending_photo",
                             isRunning: state.running == .uploadPhoto,
@@ -90,7 +90,7 @@ struct ProfilePhotoCard: View {
                 }
                 if profile.hasPhoto {
                     Button(action: onAskRemovePhoto) {
-                        ProgressLabel(
+                        ProgressLabelView(
                             title: "profile_remove_photo",
                             running: "profile_removing_photo",
                             isRunning: state.running == .removePhoto
@@ -116,13 +116,13 @@ struct ProfilePhotoCard: View {
 }
 
 /// The last card: what deleting the account does, and the button that asks for it.
-struct ProfileDeleteCard: View {
+struct ProfileDeleteCardView: View {
     let hasPassword: Bool
     let canDelete: Bool
     let onAskDelete: () -> Void
 
     var body: some View {
-        ProfileCard(title: "profile_delete_section") {
+        ProfileCardView(title: "profile_delete_section") {
             Text("profile_delete_explanation")
                 .font(.subheadline)
                 .foregroundStyle(Color.ink)
@@ -144,7 +144,7 @@ struct ProfileDeleteCard: View {
 }
 
 /// A button's label that becomes a spinner and the running text while its action runs.
-struct ProgressLabel: View {
+struct ProgressLabelView: View {
     let title: LocalizedStringResource
     let running: LocalizedStringResource
     let isRunning: Bool

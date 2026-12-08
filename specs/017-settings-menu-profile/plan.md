@@ -46,7 +46,7 @@ picture ≤ 5 MB, JPEG
 | Principle | Check | Status |
 |---|---|---|
 | I. Simple | No new target or package. One repository (`ProfileRepository`), one new view model; `AccountViewModel` extended rather than a new menu view model. The menu is a plain overlay, no drawer library. | ✅ |
-| II. Apple practices | `@Observable @MainActor` view models with one `state`; stateless `SettingsMenuView`, `ProfileScreen`, `DeleteAccountSheet`; repository as single source; injected `SessionManager`, `OfflineCopy`, clock; `PhotosPicker`, `.alert` with `SecureField`; no `!`. The side panel is a custom presentation (no system equivalent), chosen to match the requested design (research R1). | ✅ |
+| II. Apple practices | `@Observable @MainActor` view models with one `state`; stateless `SettingsMenuView`, `ProfileScreen`, `DeleteAccountSheetView`; repository as single source; injected `SessionManager`, `OfflineCopy`, clock; `PhotosPicker`, `.alert` with `SecureField`; no `!`. The side panel is a custom presentation (no system equivalent), chosen to match the requested design (research R1). | ✅ |
 | III. Unit tested | Tests for `AccountViewModel`, `ProfileViewModel`, `ProfileRepository`, `preparedPhoto`, `SettingsItem`, schema V6, `SessionManager.accountDeleted/updatePerson`, 429 mapping. | ✅ |
 | IV. No UI tests | Every state in `ProfileUiState`/`AccountUiState`, tested; previews light/dark for each screen. | ✅ |
 | V. Native | SwiftUI only. | ✅ |
@@ -88,7 +88,7 @@ Monica/
 │   ├── ProfileViewModel.swift
 │   ├── ProfileScreen.swift           # route + stateless screen
 │   ├── ProfileScreen+Previews.swift
-│   ├── DeleteAccountSheet.swift
+│   ├── DeleteAccountSheetView.swift
 │   └── PhotoPreparation.swift        # preparedPhoto(_:)
 ├── Data/Profile/
 │   ├── Profile.swift                 # domain value + MeResource decoding

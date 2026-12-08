@@ -73,13 +73,13 @@ struct ProfileScreen: View {
             VStack(alignment: .leading, spacing: 20) {
                 StaleNoticeView(since: state.staleSince)
                 if let profile = state.profile {
-                    ProfilePhotoCard(
+                    ProfilePhotoCardView(
                         profile: profile, state: state, accountPhoto: account.photo, pickedPhoto: $pickedPhoto,
                         onAskRemovePhoto: onAskRemovePhoto, onDismissFailure: onDismissFailure
                     )
                     detailsCard
                     emailCard(profile)
-                    ProfileDeleteCard(hasPassword: profile.hasPassword, canDelete: state.canDelete, onAskDelete: onAskDelete)
+                    ProfileDeleteCardView(hasPassword: profile.hasPassword, canDelete: state.canDelete, onAskDelete: onAskDelete)
                 } else if let error = state.loadError {
                     ErrorText(message: String(localized: error.message), withIcon: true)
                 } else {
@@ -166,7 +166,7 @@ struct ProfileScreen: View {
                 onCancelDelete()
             }
         })) {
-            DeleteAccountSheet(
+            DeleteAccountSheetView(
                 state: state,
                 onChangePassword: { onChange(.password, $0) },
                 onConfirm: onConfirmDelete,
@@ -196,13 +196,13 @@ struct ProfileScreen: View {
     // MARK: The names
 
     private var detailsCard: some View {
-        ProfileCard(title: "profile_details_section") {
+        ProfileCardView(title: "profile_details_section") {
             field(.firstName, label: "profile_first_name", contentType: .givenName)
             field(.lastName, label: "profile_last_name", contentType: .familyName)
             ProfileNoticeView(notice: state.notice, group: .name)
             ProfileFailureView(failure: state.failure(of: .saveName), onDismiss: onDismissFailure)
             Button(action: onSaveName) {
-                ProgressLabel(title: "profile_save_changes", running: "profile_saving", isRunning: state.running == .saveName)
+                ProgressLabelView(title: "profile_save_changes", running: "profile_saving", isRunning: state.running == .saveName)
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(!state.canSaveName)
@@ -212,13 +212,13 @@ struct ProfileScreen: View {
     // MARK: The address
 
     private func emailCard(_ profile: Profile) -> some View {
-        ProfileCard(title: "profile_email_section") {
+        ProfileCardView(title: "profile_email_section") {
             if state.canChangeEmail {
                 field(.email, label: "profile_email", contentType: .emailAddress, help: "profile_email_help")
                 ProfileNoticeView(notice: state.notice, group: .email)
                 ProfileFailureView(failure: state.failure(of: .changeEmail), onDismiss: onDismissFailure)
                 Button(action: onAskEmailChange) {
-                    ProgressLabel(title: "profile_save_email", running: "profile_saving", isRunning: state.running == .changeEmail)
+                    ProgressLabelView(title: "profile_save_email", running: "profile_saving", isRunning: state.running == .changeEmail)
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(!state.canSaveEmail)
