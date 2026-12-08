@@ -8,8 +8,7 @@ struct VaultTopBarView<Trailing: View>: View {
     let vault: Vault?
     /// The vaults of the menu, in the list's order.
     let vaults: [Vault]
-    let initials: String?
-    let accountName: String
+    let account: AccountBadge
     let onAccount: () -> Void
     let onSwitchVault: (String) -> Void
     let onAllVaults: () -> Void
@@ -37,35 +36,7 @@ struct VaultTopBarView<Trailing: View>: View {
     }
 
     private var accountButton: some View {
-        Button(action: onAccount) {
-            Group {
-                if let initials {
-                    // Capped as the system caps bar buttons: the Large Content Viewer shows it big.
-                    Text(initials)
-                        .font(.subheadline.weight(.semibold))
-                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                } else {
-                    Image(systemName: "person.fill")
-                        .font(.body)
-                }
-            }
-            .foregroundStyle(Color.ink)
-            .frame(width: 36, height: 36)
-            .background(Color.hairline, in: Circle())
-            .frame(width: 44, height: 44)
-            .floatingCircle()
-            .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("account_button"))
-        .accessibilityValue(Text(accountName))
-        .accessibilityShowsLargeContentViewer {
-            Label {
-                Text("account_button")
-            } icon: {
-                Image(systemName: "person.crop.circle")
-            }
-        }
+        AccountButton(account: account, action: onAccount)
     }
 
     private var vaultMenu: some View {

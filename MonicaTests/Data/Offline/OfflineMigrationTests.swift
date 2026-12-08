@@ -202,4 +202,36 @@ struct OfflineMigrationTests {
         #expect(try context.fetch(FetchDescriptor<CachedContact>()).map(\.name) == ["Pam Beesly"])
         #expect(try context.fetchCount(FetchDescriptor<CachedContactPart>()) == 0)
     }
+
+    /// Writes a store as version 5 of the app did, then lets it go.
+    private func writeVersion5() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let schema = Schema(versionedSchema: OfflineSchemaV5.self)
+        let container = try ModelContainer(
+            for: schema,
+            configurations: ModelConfiguration(schema: schema, url: folder.appending(path: OfflineCopy.storeName))
+        )
+        let context = ModelContext(container)
+        context.insert(OfflineSchemaV1.CopyInfo(owner: owner, lastContactAt: start))
+        context.insert(OfflineSchemaV2.CachedVault(
+            serverID: "personal", syncedAt: start, position: 0, name: "Personal", details: nil,
+            colour: "#3f5fd0", isDefault: true, contactCount: 6
+        ))
+        context.insert(OfflineSchemaV5.CachedContactPart(
+            vaultID: "personal", contactID: "pam", part: "contact", content: Data("{}".utf8), serverUpdatedAt: nil, syncedAt: start
+        ))
+        try context.save()
+    }
+
+    @Test func `a copy of version 5 opens with its vaults and contact pages intact and no profile yet`() throws {
+        try writeVersion5()
+        let copy = OfflineCopy(directory: folder, isProtectedDataAvailable: { true })
+
+        copy.open(owner: owner, now: start.addingTimeInterval(60))
+
+        let context = try #require(copy.context)
+        #expect(try context.fetch(FetchDescriptor<CachedVault>()).map(\.name) == ["Personal"])
+        #expect(try context.fetch(FetchDescriptor<CachedContactPart>()).map(\.contactID) == ["pam"])
+        #expect(try context.fetchCount(FetchDescriptor<CachedProfile>()) == 0)
+    }
 }

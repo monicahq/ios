@@ -3,8 +3,7 @@ import SwiftUI
 /// Connects `DashboardScreen` to its `DashboardViewModel`.
 struct DashboardRoute: View {
     @State var viewModel: DashboardViewModel
-    let initials: String?
-    let accountName: String
+    let account: AccountBadge
     let onAccount: () -> Void
     let onSwitchVault: (String) -> Void
     let onAllVaults: () -> Void
@@ -14,8 +13,7 @@ struct DashboardRoute: View {
     var body: some View {
         DashboardScreen(
             state: viewModel.state,
-            initials: initials,
-            accountName: accountName,
+            account: account,
             onToggle: { viewModel.toggle($0) },
             onRetry: { kind in Task { await viewModel.retry(kind) } },
             onTryAgain: { Task { await viewModel.tryAgain() } },
@@ -37,8 +35,7 @@ struct DashboardRoute: View {
 /// and above a floating tab bar. Stateless. See `specs/006-vault-dashboard/contracts/ui.md`.
 struct DashboardScreen: View {
     let state: DashboardUiState
-    let initials: String?
-    let accountName: String
+    let account: AccountBadge
     let onToggle: (DashboardSectionKind) -> Void
     let onRetry: (DashboardSectionKind) -> Void
     let onTryAgain: () -> Void
@@ -95,8 +92,7 @@ struct DashboardScreen: View {
             VaultTopBarView(
                 vault: state.vault.vault,
                 vaults: state.vaults,
-                initials: initials,
-                accountName: accountName,
+                account: account,
                 onAccount: onAccount,
                 onSwitchVault: onSwitchVault,
                 onAllVaults: onAllVaults

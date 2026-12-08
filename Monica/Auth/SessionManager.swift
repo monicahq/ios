@@ -9,6 +9,8 @@ enum SignOutReason: Equatable {
     /// Ended elsewhere: from the web's security settings, or refused for another reason.
     case ended
     case instanceChanged
+    /// The person deleted their account from the app.
+    case accountDeleted
 }
 
 enum SessionState: Equatable {
@@ -185,22 +187,23 @@ final class SessionManager {
 
     // MARK: Using the session
 
-    /// Reloads who is signed in, so the home shows the name the web has now. Renews access first
-    /// when needed.
-    func refreshPerson() async throws(AuthError) {
-        let data = try await authorizedGet("/api/v1/me")
-        guard let person = try? JSONDecoder().decode(MeResponse.self, from: data).data.attributes else {
-            throw .unexpectedAnswer
-        }
-        guard var session, person.name != session.name || person.email != session.email else { return }
-        session.name = person.name
-        session.email = person.email
+    /// Keeps the name and address the instance just gave, so every screen showing the person follows.
+    func updatePerson(name: String, email: String) {
+        guard var session, name != session.name || email != session.email else { return }
+        session.name = name
+        session.email = email
         try? store.write(session, for: .session)
         state = .signedIn(session)
     }
 
-    /// A GET on the API of the signed-in instance, for callers that only expect success: any other
-    /// answer is an error.
+    /// Ends the session of a deleted account: its tokens are already gone, so nothing is revoked.
+    func accountDeleted() {
+        store.delete(.pendingSignIn)
+        guard session != nil else { return }
+        endLocally(.accountDeleted)
+    }
+
+    /// A GET on the signed-in instance that only expects success: any other answer is an error.
     func authorizedGet(_ path: String) async throws(AuthError) -> Data {
         let response = try await authorized("GET", path)
         switch response.status {
@@ -211,11 +214,9 @@ final class SessionManager {
         }
     }
 
-    /// A request to the API of the signed-in instance. Renews access when it has expired, or once
-    /// when the instance answers "not authenticated", and retries the request once with the new
-    /// access. Returns the answer whatever its status (other than 401), so a repository can tell
-    /// "not found" or "refused" from a failure. `json` is the body, of `contentType` (a multipart
-    /// form for a file).
+    /// A request to the signed-in instance. Renews access when it has expired, or once when the
+    /// instance answers "not authenticated", then retries once. Returns any answer but 401, so a
+    /// repository tells "not found" or "refused" from a failure. `json` is a body of `contentType`.
     func authorized(
         _ method: String, _ path: String, json: Data? = nil, contentType: String = "application/json"
     ) async throws(AuthError) -> MonicaClient.Response {

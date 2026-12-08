@@ -8,13 +8,18 @@ struct AccountViewModelTests {
 
     private func signedInViewModel() async throws -> AccountViewModel {
         try await harness.signIn()
-        return AccountViewModel(sessionManager: harness.sessionManager, instanceRepository: harness.repository, checker: harness.checker)
+        return AccountViewModel(
+            sessionManager: harness.sessionManager, instanceRepository: harness.repository, checker: harness.checker,
+            profiles: harness.profileRepository
+        )
     }
 
     @Test func `shows who is signed in, and where`() async throws {
         let viewModel = try await signedInViewModel()
 
-        #expect(viewModel.state == AccountUiState(name: "Michael Scott", instanceURL: harness.monica.base))
+        #expect(viewModel.state == AccountUiState(
+            name: "Michael Scott", instanceURL: harness.monica.base, email: "michael.scott@dundermifflin.com"
+        ))
     }
 
     @Test func `the account button shows the initials of the name`() async throws {
@@ -200,5 +205,67 @@ struct AccountViewModelTests {
 
         viewModel.dismissInstanceSheet()
         #expect(viewModel.state.sheet == nil)
+    }
+
+    // MARK: The settings menu
+
+    @Test func `the menu opens and closes`() async throws {
+        let viewModel = try await signedInViewModel()
+
+        viewModel.openMenu()
+        #expect(viewModel.state.isMenuOpen)
+
+        viewModel.closeMenu()
+        #expect(!viewModel.state.isMenuOpen)
+    }
+
+    @Test func `opening Profile closes the menu, and the vaults come back`() async throws {
+        let viewModel = try await signedInViewModel()
+        viewModel.openMenu()
+
+        viewModel.open(.profile)
+
+        #expect(viewModel.state.page == .profile)
+        #expect(!viewModel.state.isMenuOpen)
+
+        viewModel.openMenu()
+        viewModel.backToVaults()
+
+        #expect(viewModel.state.page == nil)
+        #expect(!viewModel.state.isMenuOpen)
+    }
+
+    @Test func `the button shows the photo once the profile has one`() async throws {
+        harness.monica.settings.person.photo = Data([7, 8, 9])
+        let viewModel = try await signedInViewModel()
+
+        await viewModel.refresh()
+
+        #expect(viewModel.state.photo == Data([7, 8, 9]))
+        #expect(viewModel.state.badge == AccountBadge(name: "Michael Scott", photo: Data([7, 8, 9])))
+    }
+
+    @Test func `the name and address saved on the profile page show in the menu`() async throws {
+        let viewModel = try await signedInViewModel()
+        await viewModel.refresh()
+
+        _ = try await harness.profileRepository.saveName(firstName: "Pam", lastName: "Beesly")
+        await viewModel.reloadProfile()
+
+        #expect(viewModel.state.name == "Pam Beesly")
+        #expect(viewModel.state.email == "michael.scott@dundermifflin.com")
+    }
+
+    @Test func `the copy of the profile shows at once, before the instance answers`() async throws {
+        try await harness.signIn()
+        harness.monica.settings.person.firstName = "Jan"
+        _ = try await harness.profileRepository.profile()
+
+        let viewModel = AccountViewModel(
+            sessionManager: harness.sessionManager, instanceRepository: harness.repository, checker: harness.checker,
+            profiles: harness.profileRepository
+        )
+
+        #expect(viewModel.state.name == "Jan Scott")
     }
 }

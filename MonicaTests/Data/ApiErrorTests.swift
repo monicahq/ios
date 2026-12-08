@@ -33,6 +33,15 @@ struct ApiErrorTests {
         #expect(AuthError.unavailable.message.key == "auth_error_unavailable")
     }
 
+    @Test func `a 429 answer is too many attempts`() {
+        let response = MonicaClient.Response(status: 429, data: Data(#"{"message":"Too Many Attempts."}"#.utf8))
+
+        #expect(throws: ApiError.failed(.tooManyAttempts)) {
+            let _: [String] = try response.decoded()
+        }
+        #expect(AuthError.tooManyAttempts.message.key == "auth_error_too_many_attempts")
+    }
+
     @Test func `an auth error stands for a failure`() {
         #expect(ApiError(.unreachable) == .failed(.unreachable))
     }

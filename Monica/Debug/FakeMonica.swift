@@ -100,6 +100,8 @@
             var failingContactRoutes: Set<ContactRoute> = []
             /// Groups are not switched on for the account: every group route answers 404.
             var groupsOff = false
+            /// The person the account belongs to, as `/api/v1/me` describes them.
+            var person = Person()
         }
 
         /// What the fake holds and counts. Internal for its extensions in other files.
@@ -172,7 +174,7 @@
                 return answer
             }
             if let answer = vaultsOrUnreachable(request, settings: settings) ?? relationshipTypes(request, settings: settings)
-                ?? countryList(request, settings: settings)
+                ?? countryList(request, settings: settings) ?? profile(request, settings: settings)
             {
                 return answer
             }
@@ -196,23 +198,21 @@
             case ("POST", "/oauth/revoke"):
                 return .json(200, "")
             case ("GET", "/api/v1/me"):
-                return me(settings, request: request, count: meCount)
+                return me(settings, request: request, count: meCount, base: base)
             default:
                 return .json(404, "<html>Not found</html>")
             }
         }
 
-        private func me(_ settings: Settings, request: Request, count: Int) -> Answer {
+        private func me(_ settings: Settings, request: Request, count: Int, base: String) -> Answer {
             guard request.headers["Authorization"]?.hasPrefix("Bearer ") == true else {
                 return .json(401, #"{"message":"Unauthenticated."}"#)
             }
             if count > 1, let answer = settings.meAfterSignIn {
                 return answer
             }
-            return .json(200, """
-            {"data":{"type":"user","id":"1","attributes":{"first_name":"Michael","last_name":"Scott",\
-            "email":"michael.scott@dundermifflin.com","name_order":"given_first"}}}
-            """)
+            guard !settings.person.isDeleted else { return .json(401, #"{"message":"Unauthenticated."}"#) }
+            return .json(200, Self.meJSON(settings.person, base: base))
         }
 
         private func status(_ settings: Settings) -> Answer {

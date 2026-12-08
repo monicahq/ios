@@ -104,7 +104,7 @@ private struct Preview: View {
     var body: some View {
         NavigationStack {
             DashboardScreen(
-                state: state, initials: "RS", accountName: "Ross Geller",
+                state: state, account: AccountBadge(name: "Ross Geller"),
                 onToggle: { _ in }, onRetry: { _ in }, onTryAgain: {}, onAccount: {}, onSwitchVault: { _ in }, onAllVaults: {},
                 onSearch: {}, now: Sample.today
             )

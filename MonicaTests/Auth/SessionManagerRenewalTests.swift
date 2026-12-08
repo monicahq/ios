@@ -177,31 +177,6 @@ struct SessionManagerRenewalTests {
         #expect(harness.monica.tokenRequestCount == 1)
     }
 
-    @Test func `refreshing the person picks up a new name`() async throws {
-        let harness = Harness()
-        try await harness.signIn()
-        harness.monica.settings.meAfterSignIn = .json(200, """
-        {"data":{"attributes":{"first_name":"Pam","last_name":"Beesly","email":"pam@example.com"}}}
-        """)
-
-        try await harness.sessionManager.refreshPerson()
-
-        #expect(harness.sessionManager.session?.name == "Pam Beesly")
-        #expect(harness.store.read(.session, as: Session.self)?.email == "pam@example.com")
-    }
-
-    @Test func `a profile that cannot be read keeps the session as it was`() async throws {
-        let harness = Harness()
-        try await harness.signIn()
-        let before = harness.sessionManager.session
-        harness.monica.settings.meAfterSignIn = .json(200, #"{"data":{}}"#)
-
-        await #expect(throws: AuthError.unexpectedAnswer) { try await harness.sessionManager.refreshPerson() }
-
-        #expect(harness.sessionManager.session == before)
-        #expect(harness.store.read(.session, as: Session.self) == before)
-    }
-
     // MARK: Any request
 
     @Test(arguments: [201, 404, 422])

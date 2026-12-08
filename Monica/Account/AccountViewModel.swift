@@ -1,7 +1,7 @@
 import Observation
 
-/// The account of a signed-in person, opened from the list of vaults: who they are, where,
-/// logging out and switching instance.
+/// The account of a signed-in person, behind the account button: who they are, the settings menu
+/// and the page it opens, logging out and switching instance. See `specs/017-settings-menu-profile`.
 @MainActor
 @Observable
 final class AccountViewModel {
@@ -9,31 +9,70 @@ final class AccountViewModel {
     private let sessionManager: SessionManager
     private let instanceRepository: InstanceRepository
     private let checker: InstanceChecker
+    private let profiles: ProfileRepository
 
-    init(sessionManager: SessionManager, instanceRepository: InstanceRepository, checker: InstanceChecker) {
+    init(sessionManager: SessionManager, instanceRepository: InstanceRepository, checker: InstanceChecker, profiles: ProfileRepository) {
         self.sessionManager = sessionManager
         self.instanceRepository = instanceRepository
         self.checker = checker
+        self.profiles = profiles
+        // The copy first, offline too; the session's name and address when there is none yet.
+        let cached = profiles.cached()?.value
         state = AccountUiState(
-            name: sessionManager.session?.name ?? "",
-            instanceURL: sessionManager.session?.instance ?? instanceRepository.url
+            name: cached?.name ?? sessionManager.session?.name ?? "",
+            instanceURL: sessionManager.session?.instance ?? instanceRepository.url,
+            email: cached?.email ?? sessionManager.session?.email ?? ""
         )
     }
 
-    /// Reloads who the person is. Renews access on the way when it expired; an ended session takes
-    /// the person back to the welcome screen (the session manager signs out), anything else is
-    /// said here while they stay signed in.
+    /// Reloads who the person is, and their photo. Renews access on the way when it expired; an ended
+    /// session takes the person back to the welcome screen (the session manager signs out), anything
+    /// else is said here while they stay signed in.
     func refresh() async {
         do {
-            try await sessionManager.refreshPerson()
-            state.name = sessionManager.session?.name ?? state.name
+            let profile = try await profiles.profile()
+            state.name = profile.name
+            state.email = profile.email
             state.message = nil
+            state.photo = await profiles.photo(.small)
         } catch {
             switch error {
-            case .sessionEnded, .sessionExpired, .cancelled: break
-            default: state.message = error
+            case .failed(.sessionEnded), .failed(.sessionExpired), .failed(.cancelled): break
+            case let .failed(error): state.message = error
+            case .notFound, .invalid: state.message = .unexpectedAnswer
             }
         }
+    }
+
+    /// Shows the profile as the repository last read it, after a settings page changed it.
+    func reloadProfile() async {
+        if let profile = profiles.cached()?.value {
+            state.name = profile.name
+            state.email = profile.email
+        }
+        state.photo = await profiles.photo(.small)
+    }
+
+    // MARK: The menu
+
+    func openMenu() {
+        state.isMenuOpen = true
+    }
+
+    func closeMenu() {
+        state.isMenuOpen = false
+    }
+
+    /// Shows a settings page in place of the vaults, and closes the menu.
+    func open(_ page: SettingsPage) {
+        state.page = page
+        state.isMenuOpen = false
+    }
+
+    /// Back to the vaults, where the person left them.
+    func backToVaults() {
+        state.page = nil
+        state.isMenuOpen = false
     }
 
     // MARK: Logging out

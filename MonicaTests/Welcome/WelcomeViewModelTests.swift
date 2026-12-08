@@ -311,6 +311,16 @@ struct WelcomeViewModelTests {
         #expect(viewModel.state.signIn == .failed(.sessionEnded))
     }
 
+    @Test func `says the account was deleted after deleting it`() async throws {
+        try await harness.signIn()
+        harness.sessionManager.accountDeleted()
+        let viewModel = viewModel()
+
+        viewModel.appeared()
+
+        #expect(viewModel.state.signIn == .failed(.accountDeleted))
+    }
+
     @Test func `says the session expired after a long time unused`() async throws {
         try await harness.signIn()
         harness.monica.settings.refusesRenewal = true

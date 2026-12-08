@@ -3,8 +3,7 @@ import SwiftUI
 /// Connects `PeopleScreen` to its `PeopleViewModel`.
 struct PeopleRoute: View {
     @State var viewModel: PeopleViewModel
-    let initials: String?
-    let accountName: String
+    let account: AccountBadge
     let onAccount: () -> Void
     let onSwitchVault: (String) -> Void
     let onAllVaults: () -> Void
@@ -14,8 +13,7 @@ struct PeopleRoute: View {
     var body: some View {
         PeopleScreen(
             state: viewModel.state,
-            initials: initials,
-            accountName: accountName,
+            account: account,
             onQuery: { viewModel.setQuery($0) },
             onFilter: { filter in Task { await viewModel.select(filter) } },
             onLoadMore: { Task { await viewModel.loadMore() } },
@@ -39,8 +37,7 @@ struct PeopleScreen: View {
     static let rowsBeforeEnd = 5
 
     let state: PeopleUiState
-    let initials: String?
-    let accountName: String
+    let account: AccountBadge
     let onQuery: (String) -> Void
     let onFilter: (ContactFilter) -> Void
     let onLoadMore: () -> Void
@@ -99,8 +96,7 @@ struct PeopleScreen: View {
             VaultTopBarView(
                 vault: state.vault.vault,
                 vaults: state.vaults,
-                initials: initials,
-                accountName: accountName,
+                account: account,
                 onAccount: onAccount,
                 onSwitchVault: onSwitchVault,
                 onAllVaults: onAllVaults

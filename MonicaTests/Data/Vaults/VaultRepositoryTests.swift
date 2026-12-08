@@ -125,7 +125,7 @@ struct VaultRepositoryTests {
         (.json(200, "not json"), .failed(.unexpectedAnswer)),
         (.json(422, "not json"), .failed(.unexpectedAnswer)),
         (.json(404, #"{"message":"Not found."}"#), .notFound),
-        (.json(429, #"{"message":"Too Many Attempts."}"#), .failed(.unexpectedAnswer)),
+        (.json(429, #"{"message":"Too Many Attempts."}"#), .failed(.tooManyAttempts)),
         (.json(503, "maintenance"), .failed(.unavailable)),
         (.json(200, #"{"data":[{"id":"a"}],"meta":{"total":1}}"#), .failed(.unexpectedAnswer)),
         (.json(401, #"{"message":"Unauthenticated."}"#), .failed(.sessionEnded)),
