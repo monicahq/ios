@@ -61,7 +61,7 @@ private struct Preview: View {
     var body: some View {
         NavigationStack {
             PeopleScreen(
-                state: state, initials: "RF", accountName: "Regis Freyd",
+                state: state, account: AccountBadge(name: "Regis Freyd"),
                 onQuery: { _ in }, onFilter: { _ in }, onLoadMore: {}, onRetryPage: {}, onTryAgain: {}, onRowAppear: { _ in },
                 onAccount: {}, onSwitchVault: { _ in }, onAllVaults: {},
                 now: Sample.today

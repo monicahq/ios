@@ -71,7 +71,7 @@ struct SearchRepositoryTests {
     @Test(arguments: [
         (403, ApiError.failed(.notAllowed)),
         (404, ApiError.notFound),
-        (429, ApiError.failed(.unexpectedAnswer)),
+        (429, ApiError.failed(.tooManyAttempts)),
         (503, ApiError.failed(.unavailable)),
     ])
     func `an answer other than success is told apart`(status: Int, error: ApiError) async throws {

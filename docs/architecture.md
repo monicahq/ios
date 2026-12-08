@@ -202,8 +202,10 @@ preview deletes it.
 ## The signed-in app
 
 `Vaults/VaultsRoute` is the signed-in home. It owns the `NavigationStack`, whose path holds `VaultsDestination`
-values: a vault (`VaultDestination`), and above it its search (`SearchDestination`), the account sheet (`Account/AccountSheetView`, which opens the instance
-sheet over it) and the new vault sheet. The list hides the system navigation bar and draws its own
+values: a vault (`VaultDestination`), and above it its search (`SearchDestination`), and the new vault
+sheet. The account button opens the settings menu (`Account/SettingsMenuView`), a panel from the leading
+edge over the whole home, with the instance sheet and log out. `AccountUiState.page` picks what the home
+shows: the vaults (their path kept) or a settings page such as `Profile/ProfileScreen`. The list hides the system navigation bar and draws its own
 top bar, as the design does; pushed screens use the system bar and its Back button.
 
 A vault opens in `Vaults/VaultRoute`, which holds the vault's tabs (`VaultTab`: the dashboard and

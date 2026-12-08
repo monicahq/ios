@@ -6,7 +6,7 @@ import UIKit
 @MainActor
 private func vaultsPreview(_ state: VaultsUiState) -> some View {
     VaultsScreen(
-        state: state, initials: "MS", accountName: "Michael Scott",
+        state: state, account: AccountBadge(name: "Michael Scott"),
         onVaultTap: { _ in }, onNewVault: {}, onRefresh: {}, onTryAgain: {}, onDismissRefreshMessage: {}, onAccount: {},
         now: previewNow
     )

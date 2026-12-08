@@ -81,3 +81,11 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Contact: Repeating fields add and remove rows within their limits, a relation is chosen through a search of the vault's people or records, and files and photos can be replaced or removed.
 * Contact: Saving sends only what changed in one go; a refusal shows the instance's words under each field, offline keeps everything typed with Try again, and the page reloads once saved.
 * Contact: A field the app cannot edit yet shows its value and says to edit it on the web; leaving with unsaved changes asks first.
+* Account: Your initials now open the settings menu, a panel from the left with your photo, name and address, the settings of the web grouped as there, the instance and Log out.
+* Account: Settings not built yet are listed in the menu and marked "Not available yet."
+* Account: The account button shows your photo when you have one.
+* Profile: Added the Profile page, to change your first and last name.
+* Profile: Choose a photo from the library or remove it; photos are made smaller before they are sent.
+* Profile: Change your email address after typing your password; the new address works once confirmed from its inbox.
+* Profile: Delete your account after typing your password, which signs you out and erases the copy on the phone.
+* Profile: Without a connection, the page stays readable from the copy on the phone, with "Not up to date".

@@ -34,6 +34,7 @@ final class WelcomeViewModel {
         switch reason {
         case .expired: state.signIn = .failed(.sessionExpired)
         case .ended: state.signIn = .failed(.sessionEnded)
+        case .accountDeleted: state.signIn = .failed(.accountDeleted)
         case .loggedOut, .instanceChanged, nil: break
         }
     }

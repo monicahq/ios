@@ -22,10 +22,15 @@ enum AuthError: Error, Equatable {
     case signInExpired
     case sessionExpired
     case sessionEnded
+    /// Not a failure: the person deleted their account, as the welcome screen then says.
+    case accountDeleted
     case notAllowed
     /// The instance answered that it cannot answer for a moment (HTTP 503): maintenance, or a
     /// service it needs, such as its search engine, is down.
     case unavailable
+    /// The instance refused because of too many attempts in a short time (HTTP 429), as it does for
+    /// requests carrying a password.
+    case tooManyAttempts
     case unexpectedAnswer
 
     /// What the person reads, with the next step.
@@ -49,8 +54,10 @@ enum AuthError: Error, Equatable {
         case .signInExpired: "auth_error_sign_in_expired"
         case .sessionExpired: "auth_error_session_expired"
         case .sessionEnded: "auth_error_session_revoked"
+        case .accountDeleted: "auth_account_deleted"
         case .notAllowed: "auth_error_not_allowed"
         case .unavailable: "auth_error_unavailable"
+        case .tooManyAttempts: "auth_error_too_many_attempts"
         case .unexpectedAnswer: "auth_error_server"
         }
     }

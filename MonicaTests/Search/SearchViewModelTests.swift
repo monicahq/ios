@@ -187,7 +187,7 @@ struct SearchViewModelTests {
         #expect(viewModel.state.phase == .tooShort)
     }
 
-    @Test(arguments: [(403, AuthError.notAllowed), (404, AuthError.unexpectedAnswer), (429, AuthError.unexpectedAnswer)])
+    @Test(arguments: [(403, AuthError.notAllowed), (404, AuthError.unexpectedAnswer), (429, AuthError.tooManyAttempts)])
     func `another error says what happened, and Try Again asks again`(status: Int, error: AuthError) async throws {
         let viewModel = try await harness.signedInToSearch()
         harness.monica.settings.override = { request in

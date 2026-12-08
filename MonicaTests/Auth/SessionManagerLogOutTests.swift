@@ -19,6 +19,30 @@ struct SessionManagerLogOutTests {
         #expect(!harness.store.contains(.pendingRevocation))
     }
 
+    @Test func `a deleted account ends the session without telling the instance, and erases the copy`() async throws {
+        let harness = Harness()
+        try await harness.signIn()
+        let requests = harness.monica.requests.count
+
+        harness.sessionManager.accountDeleted()
+
+        #expect(harness.sessionManager.state == .signedOut(.accountDeleted))
+        #expect(SecretKey.allCases.allSatisfy { !harness.store.contains($0) })
+        #expect(harness.monica.requests.count == requests)
+        #expect(harness.offlineCopy.context == nil)
+        #expect(!FileManager.default.fileExists(atPath: harness.copyFolder.path()))
+    }
+
+    @Test func `the person's new name and address are kept in the session`() async throws {
+        let harness = Harness()
+        try await harness.signIn()
+
+        harness.sessionManager.updatePerson(name: "Pam Beesly", email: "pam@example.com")
+
+        #expect(harness.sessionManager.session?.name == "Pam Beesly")
+        #expect(harness.store.read(.session, as: Session.self)?.email == "pam@example.com")
+    }
+
     @Test func `logging out leaves no secret in the Keychain, even a sign-in in progress`() async throws {
         let harness = Harness()
         try await harness.signIn()

@@ -88,8 +88,7 @@ struct VaultRoute: View {
     @State var dashboard: DashboardViewModel
     let makePeople: () -> PeopleViewModel
     @State var tab: VaultTab
-    let initials: String?
-    let accountName: String
+    let account: AccountBadge
     let onAccount: () -> Void
     /// Another vault was chosen in the menu, while this tab was shown.
     let onSwitchVault: (String, VaultTab) -> Void
@@ -106,8 +105,7 @@ struct VaultRoute: View {
         ZStack {
             DashboardRoute(
                 viewModel: dashboard,
-                initials: initials,
-                accountName: accountName,
+                account: account,
                 onAccount: onAccount,
                 onSwitchVault: { onSwitchVault($0, .dashboard) },
                 onAllVaults: onAllVaults,
@@ -118,8 +116,7 @@ struct VaultRoute: View {
             if let people {
                 PeopleRoute(
                     viewModel: people,
-                    initials: initials,
-                    accountName: accountName,
+                    account: account,
                     onAccount: onAccount,
                     onSwitchVault: { onSwitchVault($0, .people) },
                     onAllVaults: onAllVaults,

@@ -14,6 +14,7 @@ struct RootView: View {
     let contactPageRepository: ContactPageRepository
     let contactFileRepository: ContactFileRepository
     let makeAccount: () -> AccountViewModel
+    let makeProfile: () -> ProfileViewModel
 
     @Environment(\.scenePhase) private var scenePhase
 
@@ -46,7 +47,8 @@ struct RootView: View {
                     makeTimeline: { [contactPageRepository] in
                         ContactTimelineViewModel(vaultID: $0, contactID: $1, repository: contactPageRepository)
                     },
-                    makeNewVault: { [vaultRepository] in NewVaultViewModel(offersDefault: $0, repository: vaultRepository) }
+                    makeNewVault: { [vaultRepository] in NewVaultViewModel(offersDefault: $0, repository: vaultRepository) },
+                    makeProfile: makeProfile
                 )
             case .signedOut:
                 WelcomeRoute(viewModel: welcome)
