@@ -80,3 +80,7 @@ This repo uses [Spec Kit](https://github.com/github/spec-kit):
 4. `/speckit-tasks`, then `/speckit-implement`
 
 Specs live in `specs/`, the constitution in `.specify/memory/constitution.md`.
+
+## License
+
+Monica for iOS is licensed under the [Mozilla Public License 2.0](LICENSE).
