@@ -83,4 +83,4 @@ Specs live in `specs/`, the constitution in `.specify/memory/constitution.md`.
 
 ## License
 
-Monica for iOS is licensed under the [Mozilla Public License 2.0](LICENSE).
+Monica for iOS is licensed under the [Mozilla Public License 2.0](LICENSE.md).
