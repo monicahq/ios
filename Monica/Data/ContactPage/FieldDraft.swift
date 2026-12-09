@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+//
+// SPDX-License-Identifier: MPL-2.0
+
 import Foundation
 
 // A section being edited: each field's stored value beside the value typed, what is sent, and what

@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+//
+// SPDX-License-Identifier: MPL-2.0
+
 import Foundation
 
 // The words of a search, how they match and how they are shown. Pure functions, shared by the

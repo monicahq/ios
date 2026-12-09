@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+//
+// SPDX-License-Identifier: MPL-2.0
+
 import SwiftUI
 
 // How a vault colour is drawn: its initial (also the form's swatch) on a tinted square. The pairs

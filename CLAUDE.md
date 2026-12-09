@@ -40,6 +40,8 @@ Summary of what it demands:
   run `xcodegen generate` after pulling or changing `project.yml`)
 - XcodeGen, SwiftFormat and SwiftLint pinned in `mise.toml` (`mise install`)
 - `com.monicahq.ios`, iOS 18 minimum, iPhone, Swift 6 language mode, warnings are errors
+- MPL-2.0. Every new source file starts with the SPDX notice shown in `README.md` (License);
+  files that cannot carry one are declared in `REUSE.toml`. CI runs `reuse lint`.
 
 ## Before considering a change done
 Follow the `definition-of-done` skill. In short:

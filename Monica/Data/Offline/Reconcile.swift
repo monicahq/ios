@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+//
+// SPDX-License-Identifier: MPL-2.0
+
 /// What an answer from the instance changes in the offline copy of a list.
 struct SyncChanges: Equatable {
     /// Records to refresh with the instance's answer, by the instance's id.

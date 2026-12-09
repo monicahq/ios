@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
 # Features
 
 Chronological list of every feature and improvement. Maintained with the `feature-documentator` skill.
