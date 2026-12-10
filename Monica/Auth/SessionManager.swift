@@ -5,23 +5,6 @@
 import Foundation
 import Observation
 
-/// Why the person is signed out, when the app knows.
-enum SignOutReason: Equatable {
-    case loggedOut
-    /// Unused for longer than a refresh token lives.
-    case expired
-    /// Ended elsewhere: from the web's security settings, or refused for another reason.
-    case ended
-    case instanceChanged
-    /// The person deleted their account from the app.
-    case accountDeleted
-}
-
-enum SessionState: Equatable {
-    case signedOut(SignOutReason?)
-    case signedIn(Session)
-}
-
 /// The one owner of the session: it starts and completes sign-in, stores the session in the
 /// Keychain, renews its access, signs out, and tells the app whether the person is signed in. No
 /// other type reads a token. It also owns the life of the offline copy: opened for a session,

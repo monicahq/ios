@@ -69,3 +69,20 @@ struct PendingRevocation: Codable, Equatable, CustomStringConvertible, CustomDeb
         description
     }
 }
+
+/// Why the person is signed out, when the app knows.
+enum SignOutReason: Equatable {
+    case loggedOut
+    /// Unused for longer than a refresh token lives.
+    case expired
+    /// Ended elsewhere: from the web's security settings, or refused for another reason.
+    case ended
+    case instanceChanged
+    /// The person deleted their account from the app.
+    case accountDeleted
+}
+
+enum SessionState: Equatable {
+    case signedOut(SignOutReason?)
+    case signedIn(Session)
+}
