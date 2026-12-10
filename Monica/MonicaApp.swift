@@ -74,7 +74,8 @@ struct MonicaApp: App {
                         profiles: profileRepository
                     )
                 },
-                makeProfile: { [profileRepository] in ProfileViewModel(repository: profileRepository) }
+                makeProfile: { [profileRepository] in ProfileViewModel(repository: profileRepository) },
+                makePreferences: { [profileRepository] in PreferencesViewModel(repository: profileRepository) }
             )
         }
     }

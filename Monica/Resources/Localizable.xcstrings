@@ -4819,6 +4819,1110 @@
         }
       }
     },
+    "preferences_date_day_first" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day first"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour en premier"
+          }
+        }
+      }
+    },
+    "preferences_date_format" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date format"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format de date"
+          }
+        }
+      }
+    },
+    "preferences_date_format_description" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The order the parts of a date are written in."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ordre dans lequel les éléments d’une date sont écrits."
+          }
+        }
+      }
+    },
+    "preferences_date_month_first" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Month first"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mois en premier"
+          }
+        }
+      }
+    },
+    "preferences_date_month_spelled" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Month spelled out"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mois en toutes lettres"
+          }
+        }
+      }
+    },
+    "preferences_date_year_first" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Year first"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Année en premier"
+          }
+        }
+      }
+    },
+    "preferences_follow_language" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow the language"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivre la langue"
+          }
+        }
+      }
+    },
+    "preferences_formats" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language and formats"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue et formats"
+          }
+        }
+      }
+    },
+    "preferences_language" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue"
+          }
+        }
+      }
+    },
+    "preferences_language_description" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The language the application is shown in."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La langue dans laquelle l’application est affichée."
+          }
+        }
+      }
+    },
+    "preferences_language_sheet" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interface language"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue de l’interface"
+          }
+        }
+      }
+    },
+    "preferences_links" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liens"
+          }
+        }
+      }
+    },
+    "preferences_links_description" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What a link to a vault or a person is written with. Turning names off keeps the ones you have already saved working."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce avec quoi un lien vers un coffre ou une personne est écrit. Désactiver les noms n’empêche pas les liens déjà enregistrés de fonctionner."
+          }
+        }
+      }
+    },
+    "preferences_links_identifiers" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identifiers"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identifiants"
+          }
+        }
+      }
+    },
+    "preferences_links_names" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readable names"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noms lisibles"
+          }
+        }
+      }
+    },
+    "preferences_list_failed" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monica could not send the list for this choice. Try again later."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monica n’a pas pu envoyer la liste de ce choix. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "preferences_loading" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading your preferences"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement de vos préférences"
+          }
+        }
+      }
+    },
+    "preferences_note" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These preferences apply to Monica on the web and to the emails it sends. This app follows your phone’s language and formats."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces préférences s’appliquent à Monica sur le web et aux e-mails qu’il envoie. Cette application suit la langue et les formats de votre téléphone."
+          }
+        }
+      }
+    },
+    "preferences_number_comma_dot" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comma and dot"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Virgule et point"
+          }
+        }
+      }
+    },
+    "preferences_number_dot_comma" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dot and comma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point et virgule"
+          }
+        }
+      }
+    },
+    "preferences_number_format" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number format"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format des nombres"
+          }
+        }
+      }
+    },
+    "preferences_number_format_description" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The separators between the thousands and before the decimals."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les séparateurs entre les milliers et avant les décimales."
+          }
+        }
+      }
+    },
+    "preferences_number_no_separator" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No separator"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun séparateur"
+          }
+        }
+      }
+    },
+    "preferences_number_space_comma" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space and comma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace et virgule"
+          }
+        }
+      }
+    },
+    "preferences_offline" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need a connection to change your preferences."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une connexion est nécessaire pour modifier vos préférences."
+          }
+        }
+      }
+    },
+    "preferences_ok" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "preferences_preview" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is %1$@ on %2$@ where you are, in %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il est %1$@ le %2$@ chez vous, en %3$@."
+          }
+        }
+      }
+    },
+    "preferences_retry" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer"
+          }
+        }
+      }
+    },
+    "preferences_saved" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your preferences are saved."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos préférences sont enregistrées."
+          }
+        }
+      }
+    },
+    "preferences_saved_detail" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They follow you to every device you sign in from."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles vous suivent sur tous les appareils depuis lesquels vous vous connectez."
+          }
+        }
+      }
+    },
+    "preferences_sending" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement"
+          }
+        }
+      }
+    },
+    "preferences_time_12" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12-hour"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 heures"
+          }
+        }
+      }
+    },
+    "preferences_time_24" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24-hour"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 heures"
+          }
+        }
+      }
+    },
+    "preferences_time_format" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time format"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format de l’heure"
+          }
+        }
+      }
+    },
+    "preferences_time_format_description" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How a time of day is written."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La façon dont une heure de la journée est écrite."
+          }
+        }
+      }
+    },
+    "preferences_time_zone" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time zone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuseau horaire"
+          }
+        }
+      }
+    },
+    "preferences_time_zone_clear" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear the search"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer la recherche"
+          }
+        }
+      }
+    },
+    "preferences_time_zone_current" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your time zone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre fuseau horaire"
+          }
+        }
+      }
+    },
+    "preferences_time_zone_help" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No. Your time zone decides how dates and times are written for you. Each reminder keeps the time zone it was created with, so a birthday set for 9:00 in New York still arrives at 9:00 New York time after you move to London."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non. Votre fuseau horaire décide de la façon dont les dates et les heures vous sont écrites. Chaque rappel garde le fuseau horaire avec lequel il a été créé, donc un anniversaire prévu à 9 h à New York arrive toujours à 9 h, heure de New York, après votre déménagement à Londres."
+          }
+        }
+      }
+    },
+    "preferences_time_zone_help_label" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help about the time zone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide sur le fuseau horaire"
+          }
+        }
+      }
+    },
+    "preferences_time_zone_help_title" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Does this move my reminders?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela déplace-t-il mes rappels ?"
+          }
+        }
+      }
+    },
+    "preferences_time_zone_no_result" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No city by that name. Try the country instead."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune ville de ce nom. Essayez plutôt le pays."
+          }
+        }
+      }
+    },
+    "preferences_time_zone_now" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ now"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ maintenant"
+          }
+        }
+      }
+    },
+    "preferences_time_zone_results %lld" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld city found"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cities found"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ville trouvée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld villes trouvées"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "preferences_time_zone_saved" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your time zone is saved."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre fuseau horaire est enregistré."
+          }
+        }
+      }
+    },
+    "preferences_time_zone_saved_detail" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates and times now read the way they do where you are."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les dates et les heures s’affichent désormais comme là où vous êtes."
+          }
+        }
+      }
+    },
+    "preferences_time_zone_search" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search a city or a country"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chercher une ville ou un pays"
+          }
+        }
+      }
+    },
+    "preferences_time_zone_search_hint" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a city, or a country to see its cities."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapez une ville, ou un pays pour voir ses villes."
+          }
+        }
+      }
+    },
+    "preferences_time_zone_set" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set to %@. Dates and reminders are written in it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglé sur %@. Les dates et les rappels l’utilisent."
+          }
+        }
+      }
+    },
+    "preferences_time_zone_set_place" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set to %1$@. Dates and reminders are written in %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglé sur %1$@. Les dates et les rappels utilisent %2$@."
+          }
+        }
+      }
+    },
+    "preferences_update_instance" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update your Monica instance to change this from the app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettez à jour votre instance Monica pour modifier ceci depuis l’application."
+          }
+        }
+      }
+    },
+    "preferences_use_device" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use my device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser mon appareil"
+          }
+        }
+      }
+    },
+    "preferences_vault_list" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the list of vaults"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher la liste des coffres"
+          }
+        }
+      }
+    },
+    "preferences_vault_list_description" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When this is off, you go straight to your default vault."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque cette option est désactivée, vous accédez directement à votre coffre par défaut."
+          }
+        }
+      }
+    },
+    "preferences_vault_list_help" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you keep everything in one vault, the list holds a single card you click every time. While it is off, your default vault cannot be deleted."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous rangez tout dans un seul coffre, la liste n’affiche qu’une carte sur laquelle vous cliquez à chaque fois. Tant que la liste est désactivée, votre coffre par défaut ne peut pas être supprimé."
+          }
+        }
+      }
+    },
+    "preferences_vault_list_help_label" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help about the list of vaults"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide sur la liste des coffres"
+          }
+        }
+      }
+    },
+    "preferences_vault_list_help_title" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why would I turn this off?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi la désactiver ?"
+          }
+        }
+      }
+    },
+    "preferences_vault_list_hidden" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You now go straight to your default vault."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous accédez désormais directement à votre coffre par défaut."
+          }
+        }
+      }
+    },
+    "preferences_vault_list_shown" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list of vaults is shown again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La liste des coffres est de nouveau affichée."
+          }
+        }
+      }
+    },
+    "preferences_vaults" : {
+      "comment" : "The Preferences page (specs/018-account-preferences).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaults"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffres"
+          }
+        }
+      }
+    },
     "profile_cancel" : {
       "extractionState" : "manual",
       "localizations" : {

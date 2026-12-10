@@ -23,6 +23,8 @@ struct Profile: Codable, Equatable, Sendable {
     /// Where the 96 pixel photo is read; nil without a photo.
     var photoAddress: URL?
     var updatedAt: Date?
+    /// How the account reads to them; nil in a copy kept before the app read it.
+    var preferences: AccountPreferences?
 
     /// Their name in the order they chose on the web.
     var name: String {
@@ -69,7 +71,16 @@ struct ProfileDocument: Decodable {
             uploadsAvailable: attributes.uploadsAvailable ?? false,
             hasSubscription: attributes.hasSubscription ?? false,
             photoAddress: hasPhoto ? data.links?.photo.flatMap(URL.init(string:)) : nil,
-            updatedAt: attributes.updatedAt.map { Date(timeIntervalSince1970: $0) }
+            updatedAt: attributes.updatedAt.map { Date(timeIntervalSince1970: $0) },
+            preferences: AccountPreferences(
+                locale: attributes.locale,
+                timeFormat: attributes.timeFormat.flatMap(TimeFormat.init) ?? .twentyFour,
+                dateFormat: attributes.dateFormat.flatMap(DateFormat.init),
+                numberFormat: attributes.numberFormat.flatMap(NumberFormat.init),
+                usesReadableAddresses: attributes.usesReadableAddresses,
+                showsVaultList: attributes.showsVaultList ?? true,
+                timezone: attributes.timezone ?? "UTC"
+            )
         )
     }
 }
@@ -86,6 +97,14 @@ private struct ProfileAttributes: Decodable {
     let uploadsAvailable: Bool?
     let hasSubscription: Bool?
     let updatedAt: TimeInterval?
+    let locale: String?
+    let timezone: String?
+    let timeFormat: String?
+    let dateFormat: String?
+    let numberFormat: String?
+    /// Absent before monicahq/monica#8176.
+    let usesReadableAddresses: Bool?
+    let showsVaultList: Bool?
 
     enum CodingKeys: String, CodingKey {
         case firstName = "first_name"
@@ -98,5 +117,12 @@ private struct ProfileAttributes: Decodable {
         case uploadsAvailable = "uploads_available"
         case hasSubscription = "has_subscription"
         case updatedAt = "updated_at"
+        case locale
+        case timezone
+        case timeFormat = "time_format"
+        case dateFormat = "date_format"
+        case numberFormat = "number_format"
+        case usesReadableAddresses = "uses_readable_addresses"
+        case showsVaultList = "shows_vault_list"
     }
 }

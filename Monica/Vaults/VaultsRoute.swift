@@ -16,6 +16,7 @@ struct VaultsRoute: View {
     let makeTimeline: (_ vaultID: String, _ contactID: String) -> ContactTimelineViewModel
     let makeNewVault: (_ offersDefault: Bool) -> NewVaultViewModel
     let makeProfile: () -> ProfileViewModel
+    let makePreferences: () -> PreferencesViewModel
 
     /// Kept while a settings page shows, so coming back lands where the person was.
     @State private var path: [VaultsDestination] = []
@@ -37,6 +38,12 @@ struct VaultsRoute: View {
                         account: account.state.badge,
                         onAccount: { account.openMenu() },
                         onChanged: { Task { await account.reloadProfile() } }
+                    )
+                case .preferences:
+                    PreferencesRoute(
+                        viewModel: makePreferences(),
+                        account: account.state.badge,
+                        onAccount: { account.openMenu() }
                     )
                 case nil:
                     vaults
