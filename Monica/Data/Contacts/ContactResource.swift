@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+//
+// SPDX-License-Identifier: MPL-2.0
+
 import Foundation
 
 /// A contact, as `GET /api/v1/vaults/{vault}/contacts` describes it: only what the dashboard's rows

@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+//
+// SPDX-License-Identifier: MPL-2.0
+
 import Foundation
 
 /// Contacts' photos, fetched from the instance with the session and kept in memory only: never in

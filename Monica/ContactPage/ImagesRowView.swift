@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+//
+// SPDX-License-Identifier: MPL-2.0
+
 import SwiftUI
 
 /// Image fields following each other: square thumbnails, three to a row (one per line at the

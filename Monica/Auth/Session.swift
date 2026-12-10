@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+//
+// SPDX-License-Identifier: MPL-2.0
+
 import Foundation
 
 /// The person signed in on this phone: which instance issued the session, the tokens that open
@@ -64,4 +68,21 @@ struct PendingRevocation: Codable, Equatable, CustomStringConvertible, CustomDeb
     var debugDescription: String {
         description
     }
+}
+
+/// Why the person is signed out, when the app knows.
+enum SignOutReason: Equatable {
+    case loggedOut
+    /// Unused for longer than a refresh token lives.
+    case expired
+    /// Ended elsewhere: from the web's security settings, or refused for another reason.
+    case ended
+    case instanceChanged
+    /// The person deleted their account from the app.
+    case accountDeleted
+}
+
+enum SessionState: Equatable {
+    case signedOut(SignOutReason?)
+    case signedIn(Session)
 }

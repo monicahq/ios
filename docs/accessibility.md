@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
 # Accessibility
 
 Accessibility is **mandatory** (constitution, principle VII). A screen that does not pass this page

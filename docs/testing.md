@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
 # Testing
 
 Every change ships with unit tests (see the constitution, principles III and IV). There is **no UI

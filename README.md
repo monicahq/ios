@@ -80,3 +80,20 @@ This repo uses [Spec Kit](https://github.com/github/spec-kit):
 4. `/speckit-tasks`, then `/speckit-implement`
 
 Specs live in `specs/`, the constitution in `.specify/memory/constitution.md`.
+
+## License
+
+Monica for iOS is licensed under the [Mozilla Public License 2.0](LICENSE.md).
+
+This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of
+the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+Every file says who holds its copyright and under which licence it is, following
+[REUSE](https://reuse.software): source files start with an SPDX notice, and `REUSE.toml` covers
+the files that cannot carry one. CI checks it with `reuse lint`. A new Swift file starts with:
+
+```swift
+// SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+//
+// SPDX-License-Identifier: MPL-2.0
+```
