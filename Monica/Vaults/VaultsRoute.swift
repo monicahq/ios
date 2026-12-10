@@ -11,9 +11,11 @@ struct VaultsRoute: View {
     @State var account: AccountViewModel
     let makeDashboard: (String) -> DashboardViewModel
     let makePeople: (String) -> PeopleViewModel
+    let makeKnowledge: (String) -> KnowledgeViewModel
     let makeSearch: (String) -> SearchViewModel
     let makeContact: (_ vaultID: String, _ contactID: String) -> ContactViewModel
     let makeTimeline: (_ vaultID: String, _ contactID: String) -> ContactTimelineViewModel
+    let makeNote: (NoteDestination) -> NoteViewModel
     let makeNewVault: (_ offersDefault: Bool) -> NewVaultViewModel
     let makeProfile: () -> ProfileViewModel
     let makePreferences: () -> PreferencesViewModel
@@ -124,6 +126,7 @@ struct VaultsRoute: View {
                     VaultRoute(
                         dashboard: makeDashboard(destination.id),
                         makePeople: { makePeople(destination.id) },
+                        makeKnowledge: { makeKnowledge(destination.id) },
                         tab: destination.tab,
                         account: account.state.badge,
                         onAccount: { account.openMenu() },
@@ -137,7 +140,10 @@ struct VaultsRoute: View {
                         onAllVaults: { path.removeAll() },
                         onSearch: { path.append(.search(SearchDestination(vaultID: destination.id))) },
                         tabRequest: tabRequest,
-                        onOpenContact: { open(contact: $0, in: destination.id) }
+                        onOpenContact: { open(contact: $0, in: destination.id) },
+                        onOpenNote: { id, title in
+                            path = path.opening(NoteDestination(vaultID: destination.id, noteID: id, title: title))
+                        }
                     )
                     // A new view model for each vault shown.
                     .id(destination.id)
@@ -162,6 +168,16 @@ struct VaultsRoute: View {
                     )
                     // A new view model for each contact shown.
                     .id(contact)
+                case let .note(note):
+                    NoteRoute(
+                        viewModel: makeNote(note),
+                        onBack: { _ = path.popLast() },
+                        onTab: { tab in
+                            path = path.backToVault()
+                            tabRequest = VaultTabRequest(tab: tab, serial: (tabRequest?.serial ?? 0) + 1)
+                        }
+                    )
+                    .id(note)
                 case let .timeline(contact):
                     ContactTimelineRoute(
                         viewModel: makeTimeline(contact.vaultID, contact.contactID),

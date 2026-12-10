@@ -17,6 +17,7 @@ struct RootView: View {
     let searchRepository: SearchRepository
     let contactPageRepository: ContactPageRepository
     let contactFileRepository: ContactFileRepository
+    let knowledgeRepository: KnowledgeRepository
     let makeAccount: () -> AccountViewModel
     let makeProfile: () -> ProfileViewModel
     let makePreferences: () -> PreferencesViewModel
@@ -39,6 +40,9 @@ struct RootView: View {
                     makePeople: { [vaultRepository, contactRepository, avatarRepository] in
                         PeopleViewModel(id: $0, vaults: vaultRepository, contacts: contactRepository, avatars: avatarRepository)
                     },
+                    makeKnowledge: { [vaultRepository, knowledgeRepository] in
+                        KnowledgeViewModel(id: $0, vaults: vaultRepository, knowledge: knowledgeRepository)
+                    },
                     makeSearch: { [searchRepository, contactRepository, vaultRepository] in
                         SearchViewModel(vaultID: $0, search: searchRepository, contacts: contactRepository, vaults: vaultRepository)
                     },
@@ -54,6 +58,9 @@ struct RootView: View {
                     },
                     makeTimeline: { [contactPageRepository] in
                         ContactTimelineViewModel(vaultID: $0, contactID: $1, repository: contactPageRepository)
+                    },
+                    makeNote: { [knowledgeRepository] in
+                        NoteViewModel(vaultID: $0.vaultID, noteID: $0.noteID, title: $0.title, knowledge: knowledgeRepository)
                     },
                     makeNewVault: { [vaultRepository] in NewVaultViewModel(offersDefault: $0, repository: vaultRepository) },
                     makeProfile: makeProfile,

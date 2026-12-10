@@ -15,6 +15,7 @@ struct VaultDestinationTests {
 
         #expect(here.switching(to: "work", on: .people) == VaultDestination(id: "work", tab: .people))
         #expect(here.switching(to: "work", on: .dashboard) == VaultDestination(id: "work", tab: .dashboard))
+        #expect(here.switching(to: "work", on: .knowledge) == VaultDestination(id: "work", tab: .knowledge))
     }
 
     @Test func `choosing the vault shown changes nothing`() {
@@ -118,5 +119,16 @@ struct VaultDestinationTests {
 
     @Test func `each tab request is a new one, even for the same tab`() {
         #expect(VaultTabRequest(tab: .people, serial: 1) != VaultTabRequest(tab: .people, serial: 2))
+    }
+
+    @Test func `a note tapped twice opens once, and going back to the vault drops it`() {
+        let vault = VaultsDestination.vault(VaultDestination(id: "personal", tab: .knowledge))
+        let note = NoteDestination(vaultID: "personal", noteID: "paint", title: "Paint colours")
+
+        let opened = [vault].opening(note)
+
+        #expect(opened == [vault, .note(note)])
+        #expect(opened.opening(note) == opened)
+        #expect(opened.backToVault() == [vault])
     }
 }

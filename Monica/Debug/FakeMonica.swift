@@ -108,6 +108,8 @@
             var person = Person()
             /// The account's log and the emails it sent.
             var accountLogs = AccountLogs()
+            /// The Knowledge of every vault of the account.
+            var knowledge = Knowledge()
         }
 
         /// What the fake holds and counts. Internal for its extensions in other files.

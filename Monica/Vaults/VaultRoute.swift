@@ -8,6 +8,7 @@ import SwiftUI
 enum VaultTab: Hashable {
     case dashboard
     case people
+    case knowledge
 }
 
 /// Where the list of vaults can lead: a vault, on one of its tabs.
@@ -33,14 +34,23 @@ struct ContactDestination: Hashable {
     let contactID: String
 }
 
+/// A note of a vault's Knowledge, opened from the Knowledge tab with the title of its row.
+struct NoteDestination: Hashable {
+    let vaultID: String
+    let noteID: String
+    let title: String
+}
+
 /// Where the list of vaults leads, in its navigation stack: a vault, then above it its search and
-/// the contacts opened.
+/// the contacts and notes opened.
 enum VaultsDestination: Hashable {
     case vault(VaultDestination)
     case search(SearchDestination)
     case contact(ContactDestination)
     /// A contact's whole timeline (`specs/015-contact-timeline`).
     case timeline(ContactDestination)
+    /// A note of Knowledge (`specs/020-knowledge-folders-notes`).
+    case note(NoteDestination)
 }
 
 extension [VaultsDestination] {
@@ -66,6 +76,12 @@ extension [VaultsDestination] {
         last == .contact(contact) ? self : self + [.contact(contact)]
     }
 
+    /// The path once `note` is opened: on top, unless it already is, so a row tapped twice opens it
+    /// once.
+    func opening(_ note: NoteDestination) -> [VaultsDestination] {
+        last == .note(note) ? self : self + [.note(note)]
+    }
+
     /// The path once `contact`'s whole timeline is opened: on top, unless it already is.
     func openingTimeline(_ contact: ContactDestination) -> [VaultsDestination] {
         last == .timeline(contact) ? self : self + [.timeline(contact)]
@@ -85,12 +101,14 @@ struct VaultTabRequest: Equatable {
     let serial: Int
 }
 
-/// A vault: its Dashboard and People screens and the tab bar between them. Both screens stay alive
-/// once shown, so each keeps its rows and its scroll position when the person comes back
-/// (specs/007-contacts-list/research.md, R8). People is built the first time it is chosen.
+/// A vault: its Dashboard, People and Knowledge screens and the tab bar between them. Each screen
+/// stays alive once shown, so it keeps its rows and its scroll position when the person comes back
+/// (specs/007-contacts-list/research.md, R8). People and Knowledge are built the first time they are
+/// chosen.
 struct VaultRoute: View {
     @State var dashboard: DashboardViewModel
     let makePeople: () -> PeopleViewModel
+    let makeKnowledge: () -> KnowledgeViewModel
     @State var tab: VaultTab
     let account: AccountBadge
     let onAccount: () -> Void
@@ -102,8 +120,11 @@ struct VaultRoute: View {
     var tabRequest: VaultTabRequest?
     /// Opens a contact's page from People or the dashboard.
     var onOpenContact: (String) -> Void = { _ in }
+    /// Opens a note of Knowledge, by its id and its title.
+    var onOpenNote: (String, String) -> Void = { _, _ in }
 
     @State private var people: PeopleViewModel?
+    @State private var knowledge: KnowledgeViewModel?
 
     var body: some View {
         ZStack {
@@ -128,6 +149,17 @@ struct VaultRoute: View {
                 )
                 .shown(tab == .people)
             }
+            if let knowledge {
+                KnowledgeRoute(
+                    viewModel: knowledge,
+                    account: account,
+                    onAccount: onAccount,
+                    onSwitchVault: { onSwitchVault($0, .knowledge) },
+                    onAllVaults: onAllVaults,
+                    onOpenNote: onOpenNote
+                )
+                .shown(tab == .knowledge)
+            }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VaultTabBarView(selection: tab) { select($0) }
@@ -146,6 +178,9 @@ struct VaultRoute: View {
     private func select(_ tab: VaultTab) {
         if tab == .people, people == nil {
             people = makePeople()
+        }
+        if tab == .knowledge, knowledge == nil {
+            knowledge = makeKnowledge()
         }
         self.tab = tab
     }

@@ -84,6 +84,7 @@ struct Harness {
     let contactFileRepository: ContactFileRepository
     let profileRepository: ProfileRepository
     let logsRepository: AccountLogsRepository
+    let knowledgeRepository: KnowledgeRepository
     /// The folder of the offline copy, of its own for each test.
     let copyFolder = temporaryCopyFolder()
     /// What `UIApplication.isProtectedDataAvailable` says for the copies this harness makes.
@@ -124,6 +125,7 @@ struct Harness {
         contactFileRepository = ContactFileRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
         profileRepository = ProfileRepository(sessionManager: sessionManager, offlineCopy: offlineCopy, now: { [clock] in clock.now })
         logsRepository = AccountLogsRepository(sessionManager: sessionManager, offlineCopy: offlineCopy, now: { [clock] in clock.now })
+        knowledgeRepository = KnowledgeRepository(sessionManager: sessionManager, offlineCopy: offlineCopy, now: { [clock] in clock.now })
     }
 
     /// Another session manager on the same Keychain and the same offline copy folder: the app
