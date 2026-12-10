@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+//
+// SPDX-License-Identifier: MPL-2.0
+
 /// Whether a record of the offline copy matches the instance, or holds a change made on the phone
 /// that the instance has not received yet.
 ///

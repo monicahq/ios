@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+#
+# SPDX-License-Identifier: MPL-2.0
+
 # Fail when the unit tests cover less than 80% of the lines of non-UI code.
 # Usage: scripts/check-coverage.sh <unit-tests.xcresult> [minimum-percent]
 #

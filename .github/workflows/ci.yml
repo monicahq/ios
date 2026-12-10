@@ -48,6 +48,19 @@ jobs:
         if: success() || failure()
         run: swiftlint --strict --reporter github-actions-logging
 
+  # The REUSE action runs in a container, which needs Linux. It builds nothing from the pull
+  # request, so a GitHub-hosted runner is safe for forks too.
+  licence:
+    name: Licence notices (REUSE)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run reuse lint
+        uses: fsfe/reuse-action@676e2d560c9a403aa252096d99fcab3e1132b0f5 # v6.0.0
+
   unit-tests:
     name: Unit tests
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'self-hosted' }}

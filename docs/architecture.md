@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
 # Architecture
 
 We follow Apple's documented patterns for SwiftUI, Observation and Swift concurrency, and keep them
