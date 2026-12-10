@@ -102,3 +102,9 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Preferences: A note says these preferences apply to Monica on the web and its emails, while the app follows the phone.
 * Preferences: On an older instance, only the list of vaults and "Use my device" can be changed, and the other rows say the instance needs updating.
 * Preferences: Without a connection, the page stays readable from the copy on the phone, with "Not up to date", and changes are disabled.
+* Logs: Added the Logs page to the settings menu, showing the account's activity, newest first, with who did what, when and from which address.
+* Logs: Load more adds older entries of the activity, never showing one twice.
+* Logs: The emails sent section shows the five most recent emails with their delivery status in words.
+* Logs: Open an email sent to read its copy as plain text, without its links.
+* Logs: Browse all emails opens every email sent, most recent first.
+* Logs: Without a connection, the page, the emails and any email already opened stay readable from the copy on the phone, with "Not up to date".

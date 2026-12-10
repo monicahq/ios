@@ -8,6 +8,7 @@ import Foundation
 enum SettingsPage: Hashable, Sendable {
     case profile
     case preferences
+    case logs
 }
 
 /// One line of the settings menu, as the web's settings page lists it
@@ -41,7 +42,7 @@ extension SettingsGroup {
             SettingsItem(id: "security", title: "settings_security", symbol: "lock", page: nil),
             SettingsItem(id: "preferences", title: "settings_preferences", symbol: "gearshape", page: .preferences),
             SettingsItem(id: "notifications", title: "settings_notifications", symbol: "bell", page: nil),
-            SettingsItem(id: "logs", title: "settings_logs", symbol: "clock.arrow.circlepath", page: nil),
+            SettingsItem(id: "logs", title: "settings_logs", symbol: "clock.arrow.circlepath", page: .logs),
             SettingsItem(id: "export", title: "settings_export", symbol: "arrow.up.arrow.down", page: nil),
         ]),
         SettingsGroup(id: "contacts", title: "settings_group_contacts", items: [

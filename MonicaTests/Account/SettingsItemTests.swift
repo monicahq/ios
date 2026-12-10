@@ -12,11 +12,11 @@ struct SettingsItemTests {
         #expect(SettingsGroup.all.first?.items.first?.id == "profile")
     }
 
-    @Test func `Profile and Preferences open a page, the others not yet`() {
+    @Test func `Profile, Preferences and Logs open a page, the others not yet`() {
         let available = SettingsGroup.all.flatMap(\.items).filter(\.isAvailable)
 
-        #expect(available.map(\.id) == ["profile", "preferences"])
-        #expect(available.map(\.page) == [.profile, .preferences])
+        #expect(available.map(\.id) == ["profile", "preferences", "logs"])
+        #expect(available.map(\.page) == [.profile, .preferences, .logs])
     }
 
     @Test func `every item has its own id`() {

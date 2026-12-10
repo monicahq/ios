@@ -18,6 +18,7 @@ struct MonicaApp: App {
     private let contactPageRepository: ContactPageRepository
     private let contactFileRepository: ContactFileRepository
     private let profileRepository: ProfileRepository
+    private let logsRepository: AccountLogsRepository
 
     init() {
         let defaults = UserDefaults.standard
@@ -48,6 +49,7 @@ struct MonicaApp: App {
         )
         contactFileRepository = ContactFileRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
         profileRepository = ProfileRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
+        logsRepository = AccountLogsRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
         _sessionManager = State(initialValue: sessionManager)
         _welcome = State(initialValue: WelcomeViewModel(
             instanceRepository: instanceRepository,
@@ -75,7 +77,10 @@ struct MonicaApp: App {
                     )
                 },
                 makeProfile: { [profileRepository] in ProfileViewModel(repository: profileRepository) },
-                makePreferences: { [profileRepository] in PreferencesViewModel(repository: profileRepository) }
+                makePreferences: { [profileRepository] in PreferencesViewModel(repository: profileRepository) },
+                makeLogs: { [logsRepository] in LogsViewModel(repository: logsRepository) },
+                makeEmails: { [logsRepository] in EmailsViewModel(repository: logsRepository) },
+                makeEmail: { [logsRepository] in EmailViewModel(email: $0, repository: logsRepository) }
             )
         }
     }
