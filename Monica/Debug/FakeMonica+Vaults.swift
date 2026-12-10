@@ -16,7 +16,10 @@
             }
             guard let range = request.url.path().range(of: "/api/v1/vaults") else { return nil }
             let route = String(request.url.path()[range.upperBound...])
-            return contactEdit(request, route: route) ?? sectionSave(request, route: route) ?? favourite(request, route: route)
+            return knowledge(request, route: route, settings: settings) ?? contactEdit(request, route: route) ?? sectionSave(
+                request,
+                route: route
+            ) ?? favourite(request, route: route)
                 ?? contactPage(request, route: route, settings: settings)
                 ?? vaults(request, route: route)
         }

@@ -4,7 +4,7 @@
 
 import SwiftUI
 
-/// The vault's tabs, as they will be: Dashboard and People work; Things, Knowledge and adding
+/// The vault's tabs, as they will be: Dashboard, People and Knowledge work; Things and adding
 /// somebody are shown dimmed until they exist in the app. A plain row rather than a `TabView`, which
 /// cannot show a tab that cannot be chosen (specs/007-contacts-list/research.md, R8). Stateless.
 struct VaultTabBarView: View {
@@ -18,9 +18,9 @@ struct VaultTabBarView: View {
             HStack(spacing: 0) {
                 tab("dashboard_tab_dashboard", symbol: "house", tab: .dashboard)
                 tab("dashboard_tab_people", symbol: "person.2", tab: .people)
-                // Disabled until things and knowledge exist in the app.
+                // Disabled until things exist in the app.
                 tab("dashboard_tab_things", symbol: "key", tab: nil)
-                tab("dashboard_tab_knowledge", symbol: "book", tab: nil)
+                tab("dashboard_tab_knowledge", symbol: "book", tab: .knowledge)
             }
             .padding(4)
             .frame(minHeight: 62)

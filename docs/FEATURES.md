@@ -108,3 +108,9 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Logs: Open an email sent to read its copy as plain text, without its links.
 * Logs: Browse all emails opens every email sent, most recent first.
 * Logs: Without a connection, the page, the emails and any email already opened stay readable from the copy on the phone, with "Not up to date".
+* Knowledge: The Knowledge tab of a vault now opens, showing how many folders, notes and lists it holds.
+* Knowledge: Each folder shows its notes and lists together, sorted by title, a note saying when it was last edited.
+* Knowledge: A list is shown dimmed and marked "Not in the app yet", as lists cannot be opened in the app yet.
+* Knowledge: Tapping a note opens it, with its folder, when it was edited and its text: headings, lists, tasks, quotes, code, rules, tables and links.
+* Knowledge: HTML written in a note stays plain text, an image shows its description only, and only web links open, in the browser.
+* Knowledge: Without a connection, the folders and every note already opened stay readable from the copy on the phone, with "Not up to date".

@@ -11,7 +11,8 @@ import SwiftData
 /// earlier versions stay here unchanged, for the migration to read stores written with them.
 /// See `specs/004-offline-reading/data-model.md`, `specs/005-vaults-list-details/data-model.md` and
 /// `specs/006-vault-dashboard/data-model.md`, `specs/007-contacts-list/data-model.md` and
-/// `specs/009-contact-view/data-model.md`, `specs/017-settings-menu-profile/data-model.md`.
+/// `specs/009-contact-view/data-model.md`, `specs/017-settings-menu-profile/data-model.md`,
+/// `specs/019-account-logs/data-model.md` and `specs/020-knowledge-folders-notes/data-model.md`.
 ///
 /// Version 1: the list of vaults (`specs/004-offline-reading`). Frozen.
 enum OfflineSchemaV1: VersionedSchema {
@@ -344,7 +345,7 @@ enum OfflineSchemaV4: VersionedSchema {
 }
 
 /// The current version of the offline copy.
-typealias OfflineSchema = OfflineSchemaV7
+typealias OfflineSchema = OfflineSchemaV8
 typealias CopyInfo = OfflineSchemaV1.CopyInfo
 typealias Freshness = OfflineSchemaV1.Freshness
 typealias CachedVault = OfflineSchemaV2.CachedVault
@@ -354,13 +355,15 @@ typealias CachedContact = OfflineSchemaV4.CachedContact
 typealias CachedContactPart = OfflineSchemaV5.CachedContactPart
 typealias CachedProfile = OfflineSchemaV6.CachedProfile
 typealias CachedAccountPart = OfflineSchemaV7.CachedAccountPart
+typealias CachedKnowledgeFolder = OfflineSchemaV8.CachedKnowledgeFolder
+typealias CachedKnowledgeNote = OfflineSchemaV8.CachedKnowledgeNote
 
 /// How a store of an older schema becomes the current one.
 enum OfflineMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
         [
             OfflineSchemaV1.self, OfflineSchemaV2.self, OfflineSchemaV3.self, OfflineSchemaV4.self, OfflineSchemaV5.self,
-            OfflineSchemaV6.self, OfflineSchemaV7.self,
+            OfflineSchemaV6.self, OfflineSchemaV7.self, OfflineSchemaV8.self,
         ]
     }
 
@@ -372,6 +375,7 @@ enum OfflineMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: OfflineSchemaV4.self, toVersion: OfflineSchemaV5.self),
             .lightweight(fromVersion: OfflineSchemaV5.self, toVersion: OfflineSchemaV6.self),
             .lightweight(fromVersion: OfflineSchemaV6.self, toVersion: OfflineSchemaV7.self),
+            .lightweight(fromVersion: OfflineSchemaV7.self, toVersion: OfflineSchemaV8.self),
         ]
     }
 }
