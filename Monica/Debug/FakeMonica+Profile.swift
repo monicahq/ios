@@ -25,16 +25,31 @@
             var updatedAt: TimeInterval = 1_756_339_200
             /// Set once the account was deleted.
             var isDeleted = false
+            /// The preferences, as a new account on the web has them.
+            var locale: String?
+            var timeFormat = "24"
+            var dateFormat: String?
+            var numberFormat: String?
+            var usesReadableAddresses = true
+            var showsVaultList = true
+            var timezone = "Europe/Paris"
+            /// False plays an instance older than monicahq/monica#8176: no `uses_readable_addresses`, and
+            /// 404 on `/me/preferences`, `/languages` and `/timezones`.
+            var hasPreferencesAPI = true
         }
 
         /// `GET /api/v1/me` as the instance writes it for `person`.
         static func meJSON(_ person: Person, base: String) -> String {
             let photo = person.photo == nil ? "null" : "\"\(base)/api/v1/me/photo/96\""
+            let readable = person.hasPreferencesAPI ? "\"uses_readable_addresses\":\(person.usesReadableAddresses)," : ""
             return """
             {"data":{"type":"user","id":"1","attributes":{"first_name":\(text(person.firstName)),\
             "last_name":\(text(person.lastName)),"email":\(text(person.email)),"email_verified":\(person.emailVerified),\
             "name_order":"\(person.nameOrder)","has_photo":\(person.photo != nil),"has_password":\(person.password != nil),\
             "uploads_available":\(person.uploadsAvailable),"has_subscription":\(person.hasSubscription),\
+            "locale":\(optional(person.locale)),"timezone":\(text(person.timezone)),"time_format":\(text(person.timeFormat)),\
+            "date_format":\(optional(person.dateFormat)),"number_format":\(optional(person.numberFormat)),\
+            \(readable)"shows_vault_list":\(person.showsVaultList),\
             "updated_at":\(Int(person.updatedAt))},"links":{"self":"\(base)/api/v1/me","photo":\(photo)}}}
             """
         }

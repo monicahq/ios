@@ -89,3 +89,10 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Profile: Change your email address after typing your password; the new address works once confirmed from its inbox.
 * Profile: Delete your account after typing your password, which signs you out and erases the copy on the phone.
 * Profile: Without a connection, the page stays readable from the copy on the phone, with "Not up to date".
+* Preferences: Added the Preferences page to the settings menu, showing your language, formats, links, list of vaults and time zone as the web has them.
+* Preferences: Change your language, time, date and number formats and links, each saved at once, with the web's examples and a preview line.
+* Preferences: Show or skip the list of vaults on the web.
+* Preferences: Find your time zone by city or country, or take the phone's with "Use my device".
+* Preferences: A note says these preferences apply to Monica on the web and its emails, while the app follows the phone.
+* Preferences: On an older instance, only the list of vaults and "Use my device" can be changed, and the other rows say the instance needs updating.
+* Preferences: Without a connection, the page stays readable from the copy on the phone, with "Not up to date", and changes are disabled.

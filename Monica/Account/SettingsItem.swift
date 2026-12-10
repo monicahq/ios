@@ -3,6 +3,7 @@ import Foundation
 /// A settings page the app has a screen for, which the menu opens in place of the vaults.
 enum SettingsPage: Hashable, Sendable {
     case profile
+    case preferences
 }
 
 /// One line of the settings menu, as the web's settings page lists it
@@ -34,7 +35,7 @@ extension SettingsGroup {
         SettingsGroup(id: "you", title: "settings_group_you", items: [
             SettingsItem(id: "profile", title: "settings_profile", symbol: "person.crop.circle", page: .profile),
             SettingsItem(id: "security", title: "settings_security", symbol: "lock", page: nil),
-            SettingsItem(id: "preferences", title: "settings_preferences", symbol: "gearshape", page: nil),
+            SettingsItem(id: "preferences", title: "settings_preferences", symbol: "gearshape", page: .preferences),
             SettingsItem(id: "notifications", title: "settings_notifications", symbol: "bell", page: nil),
             SettingsItem(id: "logs", title: "settings_logs", symbol: "clock.arrow.circlepath", page: nil),
             SettingsItem(id: "export", title: "settings_export", symbol: "arrow.up.arrow.down", page: nil),

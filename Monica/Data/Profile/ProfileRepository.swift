@@ -60,6 +60,31 @@ final class ProfileRepository {
         return response.data
     }
 
+    /// The languages the instance offers, named in the app's language. 404 on an instance older than
+    /// the preferences API.
+    func languages() async throws(ApiError) -> [Language] {
+        let list: ApiList<Language> = try await get("/api/v1/languages").decoded()
+        return list.items
+    }
+
+    /// The time zones the instance's search offers, named in the app's language. 404 on an instance
+    /// older than the preferences API.
+    func timezones() async throws(ApiError) -> [TimeZoneEntry] {
+        let list: ApiList<TimeZoneEntry> = try await get("/api/v1/timezones").decoded()
+        return list.items
+    }
+
+    /// Keeps the descriptions of the current language and zone with the preferences, so they read
+    /// offline. Returns the preferences kept.
+    @discardableResult
+    func remember(language: Language?, zone: TimeZoneEntry?) -> AccountPreferences? {
+        guard var profile = cached()?.value, profile.preferences != nil else { return nil }
+        profile.preferences?.language = language
+        profile.preferences?.zone = zone
+        store(profile, syncedAt: row()?.syncedAt)
+        return profile.preferences
+    }
+
     // MARK: Changing
 
     /// Changes the first and last names, sent as typed.
@@ -89,6 +114,22 @@ final class ProfileRepository {
         try await keep(send("PUT", "/email", json: Self.json(["email": email, "password": password])))
     }
 
+    /// Changes one of the language, the formats or the links.
+    func savePreferences(_ change: PreferencesChange) async throws(ApiError) -> Profile {
+        try await keep(send("PUT", "/preferences", json: change.body))
+    }
+
+    /// Changes the time zone dates and times are written in for the person.
+    func saveTimezone(_ timezone: String) async throws(ApiError) -> Profile {
+        try await keep(send("PUT", "/timezone", json: Self.json(["timezone": timezone])))
+    }
+
+    /// Shows the list of vaults on the web, or skips it for the default vault.
+    func saveVaultList(shown: Bool) async throws(ApiError) -> Profile {
+        let body = (try? JSONSerialization.data(withJSONObject: ["shows_vault_list": shown])) ?? Data("{}".utf8)
+        return try await keep(send("PUT", "/vault-list", json: body))
+    }
+
     /// Deletes the account and everything in it, then ends the session on the phone: the instance has
     /// already ended every token, and the offline copy is erased.
     func deleteAccount(password: String) async throws(ApiError) {
@@ -109,11 +150,26 @@ final class ProfileRepository {
         }
     }
 
+    private func get(_ path: String) async throws(ApiError) -> MonicaClient.Response {
+        do {
+            return try await sessionManager.authorized("GET", path, json: nil, contentType: "application/json")
+        } catch {
+            throw .failed(error)
+        }
+    }
+
     /// Reads the profile an answer holds, keeps it, and tells the session the name and address.
     private func keep(_ response: MonicaClient.Response) throws(ApiError) -> Profile {
         let document: ProfileDocument = try response.decoded()
-        let profile = document.profile
+        var profile = document.profile
         let previous = cached()?.value
+        // The descriptions stay while the language and the zone they describe do.
+        if let kept = previous?.preferences, profile.preferences?.locale == kept.locale {
+            profile.preferences?.language = kept.language
+        }
+        if let kept = previous?.preferences, profile.preferences?.timezone == kept.timezone {
+            profile.preferences?.zone = kept.zone
+        }
         if previous?.hasPhoto != profile.hasPhoto || previous?.updatedAt != profile.updatedAt {
             // A new, removed or replaced photo: fetched again rather than waiting for the hour the
             // instance allows, since the app keeps no URL cache.
@@ -124,14 +180,16 @@ final class ProfileRepository {
         return profile
     }
 
-    private func store(_ profile: Profile) {
+    /// Writes `profile` into the copy, as read from the instance at `syncedAt` (now by default).
+    private func store(_ profile: Profile, syncedAt: Date? = nil) {
         guard let context = offlineCopy.context, let data = try? JSONEncoder().encode(profile) else { return }
+        let syncedAt = syncedAt ?? now()
         if let row = row() {
             row.content = data
             row.serverUpdatedAt = profile.updatedAt
-            row.syncedAt = now()
+            row.syncedAt = syncedAt
         } else {
-            context.insert(CachedProfile(content: data, serverUpdatedAt: profile.updatedAt, syncedAt: now()))
+            context.insert(CachedProfile(content: data, serverUpdatedAt: profile.updatedAt, syncedAt: syncedAt))
         }
         offlineCopy.save()
     }

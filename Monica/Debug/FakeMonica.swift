@@ -175,6 +175,7 @@
             }
             if let answer = vaultsOrUnreachable(request, settings: settings) ?? relationshipTypes(request, settings: settings)
                 ?? countryList(request, settings: settings) ?? profile(request, settings: settings)
+                ?? preferences(request, settings: settings)
             {
                 return answer
             }
