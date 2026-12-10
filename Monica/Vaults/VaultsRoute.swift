@@ -17,6 +17,9 @@ struct VaultsRoute: View {
     let makeNewVault: (_ offersDefault: Bool) -> NewVaultViewModel
     let makeProfile: () -> ProfileViewModel
     let makePreferences: () -> PreferencesViewModel
+    let makeLogs: () -> LogsViewModel
+    let makeEmails: () -> EmailsViewModel
+    let makeEmail: (EmailSent) -> EmailViewModel
 
     /// Kept while a settings page shows, so coming back lands where the person was.
     @State private var path: [VaultsDestination] = []
@@ -44,6 +47,14 @@ struct VaultsRoute: View {
                         viewModel: makePreferences(),
                         account: account.state.badge,
                         onAccount: { account.openMenu() }
+                    )
+                case .logs:
+                    LogsRoute(
+                        viewModel: makeLogs(),
+                        account: account.state.badge,
+                        onAccount: { account.openMenu() },
+                        makeEmails: makeEmails,
+                        makeEmail: makeEmail
                     )
                 case nil:
                     vaults

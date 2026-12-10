@@ -106,6 +106,8 @@
             var groupsOff = false
             /// The person the account belongs to, as `/api/v1/me` describes them.
             var person = Person()
+            /// The account's log and the emails it sent.
+            var accountLogs = AccountLogs()
         }
 
         /// What the fake holds and counts. Internal for its extensions in other files.
@@ -179,7 +181,7 @@
             }
             if let answer = vaultsOrUnreachable(request, settings: settings) ?? relationshipTypes(request, settings: settings)
                 ?? countryList(request, settings: settings) ?? profile(request, settings: settings)
-                ?? preferences(request, settings: settings)
+                ?? preferences(request, settings: settings) ?? accountLogs(request, settings: settings)
             {
                 return answer
             }

@@ -344,7 +344,7 @@ enum OfflineSchemaV4: VersionedSchema {
 }
 
 /// The current version of the offline copy.
-typealias OfflineSchema = OfflineSchemaV6
+typealias OfflineSchema = OfflineSchemaV7
 typealias CopyInfo = OfflineSchemaV1.CopyInfo
 typealias Freshness = OfflineSchemaV1.Freshness
 typealias CachedVault = OfflineSchemaV2.CachedVault
@@ -353,11 +353,15 @@ typealias CachedDashboardSection = OfflineSchemaV3.CachedDashboardSection
 typealias CachedContact = OfflineSchemaV4.CachedContact
 typealias CachedContactPart = OfflineSchemaV5.CachedContactPart
 typealias CachedProfile = OfflineSchemaV6.CachedProfile
+typealias CachedAccountPart = OfflineSchemaV7.CachedAccountPart
 
 /// How a store of an older schema becomes the current one.
 enum OfflineMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [OfflineSchemaV1.self, OfflineSchemaV2.self, OfflineSchemaV3.self, OfflineSchemaV4.self, OfflineSchemaV5.self, OfflineSchemaV6.self]
+        [
+            OfflineSchemaV1.self, OfflineSchemaV2.self, OfflineSchemaV3.self, OfflineSchemaV4.self, OfflineSchemaV5.self,
+            OfflineSchemaV6.self, OfflineSchemaV7.self,
+        ]
     }
 
     static var stages: [MigrationStage] {
@@ -367,6 +371,7 @@ enum OfflineMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: OfflineSchemaV3.self, toVersion: OfflineSchemaV4.self),
             .lightweight(fromVersion: OfflineSchemaV4.self, toVersion: OfflineSchemaV5.self),
             .lightweight(fromVersion: OfflineSchemaV5.self, toVersion: OfflineSchemaV6.self),
+            .lightweight(fromVersion: OfflineSchemaV6.self, toVersion: OfflineSchemaV7.self),
         ]
     }
 }

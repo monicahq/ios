@@ -20,6 +20,9 @@ struct RootView: View {
     let makeAccount: () -> AccountViewModel
     let makeProfile: () -> ProfileViewModel
     let makePreferences: () -> PreferencesViewModel
+    let makeLogs: () -> LogsViewModel
+    let makeEmails: () -> EmailsViewModel
+    let makeEmail: (EmailSent) -> EmailViewModel
 
     @Environment(\.scenePhase) private var scenePhase
 
@@ -54,7 +57,10 @@ struct RootView: View {
                     },
                     makeNewVault: { [vaultRepository] in NewVaultViewModel(offersDefault: $0, repository: vaultRepository) },
                     makeProfile: makeProfile,
-                    makePreferences: makePreferences
+                    makePreferences: makePreferences,
+                    makeLogs: makeLogs,
+                    makeEmails: makeEmails,
+                    makeEmail: makeEmail
                 )
             case .signedOut:
                 WelcomeRoute(viewModel: welcome)

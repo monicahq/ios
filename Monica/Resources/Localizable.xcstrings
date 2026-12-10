@@ -4237,6 +4237,480 @@
       },
       "extractionState" : "manual"
     },
+    "logs_activity" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activité"
+          }
+        }
+      }
+    },
+    "logs_activity_description" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every action that touched this account, newest first, with where it came from."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque action qui a touché ce compte, la plus récente en premier, avec l’endroit d’où elle venait."
+          }
+        }
+      }
+    },
+    "logs_activity_empty" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every change to your account is written down here, with the time it happened and the address it came from."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque changement sur votre compte est noté ici, avec l’heure à laquelle il a eu lieu et l’adresse d’où il venait."
+          }
+        }
+      }
+    },
+    "logs_activity_empty_title" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing has happened yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne s’est encore passé"
+          }
+        }
+      }
+    },
+    "logs_all_emails_description" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every email we sent to your account, most recent first. Open one to read what was sent."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque e-mail que nous avons envoyé à votre compte, le plus récent en premier. Ouvrez-en un pour lire ce qui a été envoyé."
+          }
+        }
+      }
+    },
+    "logs_browse_all_emails" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse all emails"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir tous les e-mails"
+          }
+        }
+      }
+    },
+    "logs_copy_not_kept" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy was not kept."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette copie n’a pas été conservée."
+          }
+        }
+      }
+    },
+    "logs_emails" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emails sent"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mails envoyés"
+          }
+        }
+      }
+    },
+    "logs_emails_description" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If one you expected never arrived, look here first. An entry still on its way means the mail service has not confirmed it yet. No entry at all means it was never sent."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si l’un que vous attendiez n’est jamais arrivé, regardez ici d’abord. Une entrée encore en route veut dire que le service de messagerie ne l’a pas encore confirmée. L’absence d’entrée veut dire qu’il n’a jamais été envoyé."
+          }
+        }
+      }
+    },
+    "logs_emails_empty" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The emails we send you, such as sign-in links and password changes, appear here once they are sent, with whether they arrived."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les e-mails que nous vous envoyons, comme les liens de connexion et les changements de mot de passe, apparaissent ici une fois envoyés, avec le fait qu’ils sont arrivés ou non."
+          }
+        }
+      }
+    },
+    "logs_emails_empty_title" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No email has been sent yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun e-mail n’a encore été envoyé"
+          }
+        }
+      }
+    },
+    "logs_links_removed" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We remove the links from this copy, since they have probably expired."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous retirons les liens de cette copie, car ils ont probablement expiré."
+          }
+        }
+      }
+    },
+    "logs_load_more" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load more"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charger plus"
+          }
+        }
+      }
+    },
+    "logs_loading" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement…"
+          }
+        }
+      }
+    },
+    "logs_more_offline" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Older entries need a connection."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les entrées plus anciennes demandent une connexion."
+          }
+        }
+      }
+    },
+    "logs_no_address" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No address, so this was the application itself"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune adresse, c’était donc l’application elle-même"
+          }
+        }
+      }
+    },
+    "logs_no_subject" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No subject"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans objet"
+          }
+        }
+      }
+    },
+    "logs_retry" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer"
+          }
+        }
+      }
+    },
+    "logs_rows_added %lld" : {
+      "comment" : "The Logs page (specs/019-account-logs). Announced after Load more, as the web.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld row added"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rows added"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ligne ajoutée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lignes ajoutées"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "logs_sent" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyé %@"
+          }
+        }
+      }
+    },
+    "logs_status_bounced" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bounced"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejeté"
+          }
+        }
+      }
+    },
+    "logs_status_complained" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked as spam"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signalé comme indésirable"
+          }
+        }
+      }
+    },
+    "logs_status_delivered" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivered"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribué"
+          }
+        }
+      }
+    },
+    "logs_status_sent" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On its way"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours d’acheminement"
+          }
+        }
+      }
+    },
+    "logs_to" : {
+      "comment" : "The Logs page (specs/019-account-logs).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À :"
+          }
+        }
+      }
+    },
     "new_vault_cancel" : {
       "extractionState" : "manual",
       "localizations" : {

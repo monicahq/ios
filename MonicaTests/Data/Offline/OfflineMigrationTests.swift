@@ -238,4 +238,47 @@ struct OfflineMigrationTests {
         #expect(try context.fetch(FetchDescriptor<CachedContactPart>()).map(\.contactID) == ["pam"])
         #expect(try context.fetchCount(FetchDescriptor<CachedProfile>()) == 0)
     }
+
+    /// Writes a store as version 6 of the app did, then lets it go.
+    private func writeVersion6() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let schema = Schema(versionedSchema: OfflineSchemaV6.self)
+        let container = try ModelContainer(
+            for: schema,
+            configurations: ModelConfiguration(schema: schema, url: folder.appending(path: OfflineCopy.storeName))
+        )
+        let context = ModelContext(container)
+        context.insert(OfflineSchemaV1.CopyInfo(owner: owner, lastContactAt: start))
+        context.insert(OfflineSchemaV6.CachedProfile(content: Data("{}".utf8), serverUpdatedAt: nil, syncedAt: start))
+        try context.save()
+    }
+
+    @Test func `a copy of version 6 opens with its profile intact and no part of the logs yet`() throws {
+        try writeVersion6()
+        let copy = OfflineCopy(directory: folder, isProtectedDataAvailable: { true })
+
+        copy.open(owner: owner, now: start.addingTimeInterval(60))
+
+        let context = try #require(copy.context)
+        #expect(try context.fetchCount(FetchDescriptor<CachedProfile>()) == 1)
+        #expect(try context.fetchCount(FetchDescriptor<CachedAccountPart>()) == 0)
+    }
+
+    @Test func `a part of the logs is kept, read back and erased with the copy`() throws {
+        let copy = OfflineCopy(directory: folder, isProtectedDataAvailable: { true })
+        copy.open(owner: owner, now: start)
+        let context = try #require(copy.context)
+        context.insert(CachedAccountPart(part: "email:42", serverID: "42", content: Data("{}".utf8), syncedAt: start))
+        copy.save()
+
+        let kept = try context.fetch(FetchDescriptor<CachedAccountPart>())
+        #expect(kept.map(\.part) == ["email:42"])
+        #expect(kept.map(\.serverID) == ["42"])
+        #expect(kept.map(\.syncState) == [.synced])
+        #expect(kept.map(\.readAt) == [start])
+
+        copy.erase()
+        copy.open(owner: owner, now: start)
+        #expect(try copy.context?.fetchCount(FetchDescriptor<CachedAccountPart>()) == 0)
+    }
 }
