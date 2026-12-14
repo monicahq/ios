@@ -5,7 +5,7 @@
 import SwiftUI
 
 /// The floating top bar of a vault's screens: the account button, the vault's name opening the menu
-/// of vaults, and one round button on the right (search on the dashboard, more actions on People).
+/// of vaults (a sheet), and one round button on the right (search on the dashboard, more actions on People).
 /// Stateless. See `specs/007-contacts-list/research.md`, R9.
 struct VaultTopBarView<Trailing: View>: View {
     /// The vault shown; nil until it is known.
@@ -17,6 +17,8 @@ struct VaultTopBarView<Trailing: View>: View {
     let onSwitchVault: (String) -> Void
     let onAllVaults: () -> Void
     @ViewBuilder let trailing: () -> Trailing
+
+    @State private var isShowingVaults = false
 
     var body: some View {
         HStack(spacing: 8) {
@@ -44,28 +46,8 @@ struct VaultTopBarView<Trailing: View>: View {
     }
 
     private var vaultMenu: some View {
-        Menu {
-            Picker(selection: Binding(get: { vault?.id ?? "" }, set: { onSwitchVault($0) })) {
-                ForEach(vaults) { vault in
-                    Button {} label: {
-                        Text(vault.name)
-                        Text(vaultSubtitle(vault))
-                    }
-                    .tag(vault.id)
-                }
-            } label: {
-                EmptyView()
-            }
-            .pickerStyle(.inline)
-            Section {
-                Button(action: onAllVaults) {
-                    Label {
-                        Text("dashboard_all_vaults")
-                    } icon: {
-                        Image(systemName: "archivebox")
-                    }
-                }
-            }
+        Button {
+            isShowingVaults = true
         } label: {
             HStack(spacing: 8) {
                 if let vault {
@@ -87,6 +69,14 @@ struct VaultTopBarView<Trailing: View>: View {
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         }
         .buttonStyle(.plain)
+        .sheet(isPresented: $isShowingVaults) {
+            VaultSwitcherSheetView(
+                rows: VaultSwitcherRow.rows(vaults: vaults, current: vault?.id),
+                onChoose: { id in choose { onSwitchVault(id) } },
+                onAllVaults: { choose(onAllVaults) },
+                onClose: { isShowingVaults = false }
+            )
+        }
         .accessibilityLabel(vaultMenuName)
         .accessibilityHint(Text("dashboard_switch_vault"))
         .accessibilityShowsLargeContentViewer {
@@ -103,9 +93,10 @@ struct VaultTopBarView<Trailing: View>: View {
         }
     }
 
-    private func vaultSubtitle(_ vault: Vault) -> String {
-        let contacts = String(localized: "vault_contacts \(vault.contactCount)")
-        return vault.isDefault ? "\(contacts) · \(String(localized: "vault_default"))" : contacts
+    /// Closes the sheet first, then acts: a switch replaces the screen below it.
+    private func choose(_ action: () -> Void) {
+        isShowingVaults = false
+        action()
     }
 }
 
