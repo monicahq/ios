@@ -5,13 +5,12 @@
 import SwiftUI
 
 /// The vault's tabs, as they will be: Dashboard, People and Knowledge work; Things and adding
-/// somebody are shown dimmed until they exist in the app. A plain row rather than a `TabView`, which
-/// cannot show a tab that cannot be chosen (specs/007-contacts-list/research.md, R8). Stateless.
+/// somebody are shown dimmed until they exist in the app. Icons only, each named for VoiceOver. A
+/// plain row rather than a `TabView`, which cannot show a tab that cannot be chosen
+/// (specs/007-contacts-list/research.md, R8). Stateless.
 struct VaultTabBarView: View {
     let selection: VaultTab
     let onSelect: (VaultTab) -> Void
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: 10) {
@@ -60,18 +59,11 @@ struct VaultTabBarView: View {
                 onSelect(tab)
             }
         } label: {
-            VStack(spacing: 2) {
-                // The selected tab is told by its filled symbol and heavier label, not only by the
-                // capsule, too faint to be seen alone (WCAG 1.4.11).
-                Image(systemName: isSelected ? "\(symbol).fill" : symbol)
-                    .font(.title3)
-                if !dynamicTypeSize.isAccessibilitySize {
-                    Text(title)
-                        .font(.caption2.weight(isSelected ? .heavy : .regular))
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+            // Icons only. The selected tab is told by its filled symbol, not only by the capsule,
+            // too faint to be seen alone (WCAG 1.4.11). The name is spoken by VoiceOver and shown
+            // by the Large Content Viewer below.
+            Image(systemName: isSelected ? "\(symbol).fill" : symbol)
+                .font(.title3)
             .foregroundStyle(Color.ink)
             .frame(maxWidth: .infinity, minHeight: 54)
             .background(isSelected ? Color.hairline : .clear, in: Capsule())
