@@ -87,9 +87,10 @@ struct ContactRelatedPhotoTests {
 
     @Test func `the photo of a person linked is asked once, however many lines show them`() async throws {
         let viewModel = try await signedIn()
-        harness.monica.settings.dashboards["personal"]?.contacts.append(
-            FakeMonica.Contact(id: "monicageller", name: "Monica Geller", photo: Data("monica".utf8))
-        )
+        var dashboard = FakeMonica.Dashboard(contacts: FakeMonica.peopleOfTheDesign)
+        dashboard.contacts.removeAll { $0.id == "monicageller" }
+        dashboard.contacts.append(FakeMonica.Contact(id: "monicageller", name: "Monica Geller", photo: Data("monica".utf8)))
+        harness.monica.settings.dashboards["personal"] = dashboard
         await viewModel.load()
 
         await viewModel.loadAvatars()
