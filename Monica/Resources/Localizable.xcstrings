@@ -10284,23 +10284,6 @@
         }
       }
     },
-    "settings_billing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Billing"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Facturation"
-          }
-        }
-      }
-    },
     "settings_close_menu" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10331,40 +10314,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contacts et plus"
-          }
-        }
-      }
-    },
-    "settings_export" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter"
-          }
-        }
-      }
-    },
-    "settings_group_account" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Account"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compte"
           }
         }
       }
@@ -10501,23 +10450,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore disponible."
-          }
-        }
-      }
-    },
-    "settings_notifications" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifications"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifications"
           }
         }
       }
