@@ -23,17 +23,21 @@ struct InstanceDescription: Equatable, Sendable {
 /// only these two documents are at fixed places under its address.
 struct InstanceChecker: Sendable {
     let configuration: URLSessionConfiguration
+    var certificates: any CertificateSource = NoCertificate()
     let appVersion: String
     let allowsHTTP: Bool
 
-    /// Normalises what the person typed, then checks the instance at that address.
-    func check(draft: String) async throws(AuthError) -> InstanceDescription {
+    /// Normalises what the person typed, then checks the instance at that address, with
+    /// `certificate` when the person just chose one (a `PendingCertificate`) or removed it
+    /// (`NoCertificate`), else the one saved for that address.
+    func check(draft: String, certificate: (any CertificateSource)? = nil) async throws(AuthError) -> InstanceDescription {
         let base = try normalizeInstanceURL(draft, allowsHTTP: allowsHTTP).get()
-        return try await check(base: base)
+        return try await check(base: base, certificate: certificate)
     }
 
-    func check(base: String) async throws(AuthError) -> InstanceDescription {
-        let client = MonicaClient(base: base, configuration: configuration)
+    func check(base: String, certificate: (any CertificateSource)? = nil) async throws(AuthError) -> InstanceDescription {
+        let source = certificate ?? certificates
+        let client = MonicaClient(base: base, configuration: configuration, certificates: source)
         defer { client.invalidate() }
         guard let statusURL = client.url("/api/v1/status"),
               let metadataURL = client.url("/.well-known/oauth-authorization-server"),
@@ -41,6 +45,14 @@ struct InstanceChecker: Sendable {
         else { throw .invalidAddress }
 
         let statusResponse = try await client.get(statusURL)
+        // A proxy that wants a certificate may answer with its own page rather than a TLS alert.
+        if Self.proxyRefusals.contains(statusResponse.status), !statusResponse.isJSON {
+            switch source.credential(for: base) {
+            case .none: throw .certificateRequired
+            case .unavailable: throw .certificateUnavailable
+            case .ready: throw .certificateRejected
+            }
+        }
         guard statusResponse.status == 200,
               let status = try? JSONDecoder().decode(Status.self, from: statusResponse.data),
               status.status == "ok"
@@ -72,6 +84,10 @@ struct InstanceChecker: Sendable {
             revocationEndpoint: revocation
         )
     }
+
+    /// What nginx (400), Cloudflare (403, 496) and others (495, 496) answer without a valid client
+    /// certificate.
+    private static let proxyRefusals: Set<Int> = [400, 403, 495, 496]
 
     /// Whether `endpoint` is on the instance's origin and under its path: a code or a token never
     /// goes anywhere else, even if the instance's metadata says so.

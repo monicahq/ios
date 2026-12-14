@@ -155,6 +155,60 @@
       },
       "extractionState" : "manual"
     },
+    "auth_error_certificate_rejected" : {
+      "comment" : "The instance's proxy refused the chosen client certificate.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This instance did not accept your client certificate. Choose another one, or ask its administrator."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette instance n'a pas accepté votre certificat client. Choisissez-en un autre, ou demandez à son administrateur."
+          }
+        }
+      }
+    },
+    "auth_error_certificate_required" : {
+      "comment" : "The instance's proxy asked for a client certificate and none is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This instance requires a client certificate. Choose one, then try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette instance exige un certificat client. Choisissez-en un, puis réessayez."
+          }
+        }
+      }
+    },
+    "auth_error_certificate_unavailable" : {
+      "comment" : "The saved client certificate can no longer be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your client certificate is no longer available on this phone. Choose it again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre certificat client n'est plus disponible sur ce téléphone. Choisissez-le à nouveau."
+          }
+        }
+      }
+    },
     "auth_error_denied" : {
       "localizations" : {
         "en" : {
@@ -4005,6 +4059,258 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avec %@"
+          }
+        }
+      }
+    },
+    "instance_certificate_add" : {
+      "comment" : "Opens the picked certificate file with the passphrase typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter"
+          }
+        }
+      }
+    },
+    "instance_certificate_added" : {
+      "comment" : "Announced when a certificate file was opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificate added"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificat ajouté"
+          }
+        }
+      }
+    },
+    "instance_certificate_cancel" : {
+      "comment" : "Gives up choosing a certificate file, without closing the instance sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel certificate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler le certificat"
+          }
+        }
+      }
+    },
+    "instance_certificate_choose" : {
+      "comment" : "Opens the file picker to choose a certificate file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a certificate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un certificat"
+          }
+        }
+      }
+    },
+    "instance_certificate_choose_other" : {
+      "comment" : "Opens the file picker when a certificate is already chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another certificate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un autre certificat"
+          }
+        }
+      }
+    },
+    "instance_certificate_help" : {
+      "comment" : "Explains the client certificate row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For instances behind a proxy that requires a certificate. Pick the certificate file (.p12) and type its passphrase once. The browser you sign in with must be able to use the same certificate."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les instances derrière un proxy qui exige un certificat. Choisissez le fichier du certificat (.p12) et saisissez sa phrase secrète une seule fois. Le navigateur avec lequel vous vous connectez doit pouvoir utiliser le même certificat."
+          }
+        }
+      }
+    },
+    "instance_certificate_label" : {
+      "comment" : "Heading of the optional client certificate of an instance, in the instance sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client certificate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificat client"
+          }
+        }
+      }
+    },
+    "instance_certificate_none" : {
+      "comment" : "Shown when no client certificate is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun"
+          }
+        }
+      }
+    },
+    "instance_certificate_not_a_certificate" : {
+      "comment" : "Shown when the picked file cannot be used as a client certificate.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file isn't a client certificate with a private key (.p12). Choose another file."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier n'est pas un certificat client avec sa clé privée (.p12). Choisissez un autre fichier."
+          }
+        }
+      }
+    },
+    "instance_certificate_passphrase" : {
+      "comment" : "Label of the field asking the passphrase of a certificate file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificate passphrase"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phrase secrète du certificat"
+          }
+        }
+      }
+    },
+    "instance_certificate_passphrase_prompt" : {
+      "comment" : "Placeholder of the certificate passphrase field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passphrase"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phrase secrète"
+          }
+        }
+      }
+    },
+    "instance_certificate_remove" : {
+      "comment" : "Removes the chosen client certificate.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the client certificate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer le certificat client"
+          }
+        }
+      }
+    },
+    "instance_certificate_removed" : {
+      "comment" : "Announced when the client certificate is removed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificate removed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificat retiré"
+          }
+        }
+      }
+    },
+    "instance_certificate_wrong_passphrase" : {
+      "comment" : "Shown when the passphrase of a certificate file is wrong.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This passphrase doesn't open the certificate. Check it and try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette phrase secrète n'ouvre pas le certificat. Vérifiez-la et réessayez."
           }
         }
       }

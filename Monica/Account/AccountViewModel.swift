@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import Foundation
 import Observation
 
 /// The account of a signed-in person, behind the account button: who they are, the settings menu
@@ -13,12 +14,22 @@ final class AccountViewModel {
     private let sessionManager: SessionManager
     private let instanceRepository: InstanceRepository
     private let checker: InstanceChecker
+    private var certificate: CertificateEditing
+    /// What was chosen for the certificate when the person confirms a switch, kept while they decide.
+    private var confirmedCertificate = CertificateChoice.unchanged(name: nil)
     private let profiles: ProfileRepository
 
-    init(sessionManager: SessionManager, instanceRepository: InstanceRepository, checker: InstanceChecker, profiles: ProfileRepository) {
+    init(
+        sessionManager: SessionManager,
+        instanceRepository: InstanceRepository,
+        checker: InstanceChecker,
+        profiles: ProfileRepository,
+        certificates: any ClientCertificates
+    ) {
         self.sessionManager = sessionManager
         self.instanceRepository = instanceRepository
         self.checker = checker
+        certificate = CertificateEditing(certificates: certificates)
         self.profiles = profiles
         // The copy first, offline too; the session's name and address when there is none yet.
         let cached = profiles.cached()?.value
@@ -97,7 +108,8 @@ final class AccountViewModel {
     // MARK: Switching instance
 
     func openInstanceSheet() {
-        state.sheet = InstanceSheetState(draft: state.instanceURL)
+        certificate.reset()
+        state.sheet = InstanceSheetState(draft: state.instanceURL, certificate: certificate.saved(for: state.instanceURL))
     }
 
     /// A new draft clears the error. The field also reports its text when it stops being edited
@@ -106,6 +118,7 @@ final class AccountViewModel {
         guard draft != state.sheet?.draft else { return }
         state.sheet?.draft = draft
         state.sheet?.error = nil
+        editCertificate { $0.followDraft(in: &$1) }
     }
 
     func resetDraft() {
@@ -113,6 +126,7 @@ final class AccountViewModel {
     }
 
     func dismissInstanceSheet() {
+        certificate.reset()
         state.sheet = nil
     }
 
@@ -123,12 +137,17 @@ final class AccountViewModel {
         state.sheet?.isChecking = true
         state.sheet?.error = nil
         do {
-            let description = try await checker.check(draft: sheet.draft)
+            let description = try await checker.check(draft: sheet.draft, certificate: certificate.toCheck(sheet))
             guard state.sheet != nil else { return }
-            state.sheet = nil
-            if description.base != state.instanceURL {
+            if description.base == state.instanceURL {
+                // Only the certificate changes: the session stays.
+                try certificate.keep(sheet.certificate, for: description.base, current: state.instanceURL)
+                certificate.reset()
+            } else {
+                confirmedCertificate = sheet.certificate
                 state.confirmSwitchTo = description.base
             }
+            state.sheet = nil
         } catch {
             guard state.sheet != nil else { return }
             state.sheet?.isChecking = false
@@ -139,6 +158,7 @@ final class AccountViewModel {
 
     func cancelSwitch() {
         state.confirmSwitchTo = nil
+        certificate.reset()
     }
 
     /// Signs out of the current instance, then makes `url` (the confirmed one) current: the
@@ -146,7 +166,36 @@ final class AccountViewModel {
     /// state, since closing the alert clears it before this runs.
     func switchInstance(to url: String) async {
         state.confirmSwitchTo = nil
+        // The certificate goes with the address; if it cannot be saved the welcome screen says
+        // the instance requires one.
+        try? certificate.keep(confirmedCertificate, for: url, current: state.instanceURL)
+        certificate.reset()
         instanceRepository.setURL(url)
         await sessionManager.logOut(reason: .instanceChanged)
+    }
+
+    // MARK: Client certificate
+
+    func certificateFilePicked(_ url: URL) {
+        editCertificate { $0.filePicked(url, in: &$1) }
+    }
+
+    func submitCertificatePassphrase(_ passphrase: String) {
+        editCertificate { $0.submit(passphrase, in: &$1) }
+    }
+
+    func cancelCertificate() {
+        editCertificate { $0.cancel(in: &$1) }
+    }
+
+    func removeCertificate() {
+        let current = state.instanceURL
+        editCertificate { $0.remove(in: &$1, current: current) }
+    }
+
+    private func editCertificate(_ edit: (inout CertificateEditing, inout InstanceSheetState) -> Void) {
+        guard var sheet = state.sheet else { return }
+        edit(&certificate, &sheet)
+        state.sheet = sheet
     }
 }

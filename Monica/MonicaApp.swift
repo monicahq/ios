@@ -10,6 +10,7 @@ struct MonicaApp: App {
     @State private var welcome: WelcomeViewModel
     private let instanceRepository: InstanceRepository
     private let checker: InstanceChecker
+    private let certificates: KeychainClientCertificates
     private let vaultRepository: VaultRepository
     private let avatarRepository: AvatarRepository
     private let dashboardRepository: DashboardRepository
@@ -24,10 +25,16 @@ struct MonicaApp: App {
     init() {
         let defaults = UserDefaults.standard
         let keychain = KeychainSecretStore(service: "com.monicahq.ios.auth")
-        keychain.wipeIfFreshInstall(defaults: defaults)
+        let certificates = KeychainClientCertificates(store: keychain)
+        keychain.wipeIfFreshInstall(defaults: defaults, certificates: certificates)
         let configuration = URLSessionConfiguration.ephemeral
         let instanceRepository = InstanceRepository(defaults: defaults)
-        let checker = InstanceChecker(configuration: configuration, appVersion: appVersion, allowsHTTP: allowsHTTPInstances)
+        let checker = InstanceChecker(
+            configuration: configuration,
+            certificates: certificates,
+            appVersion: appVersion,
+            allowsHTTP: allowsHTTPInstances
+        )
         let offlineCopy = OfflineCopy(
             directory: URL.applicationSupportDirectory.appending(path: "OfflineCopy", directoryHint: .isDirectory),
             isProtectedDataAvailable: { UIApplication.shared.isProtectedDataAvailable }
@@ -35,11 +42,13 @@ struct MonicaApp: App {
         let sessionManager = SessionManager(
             store: keychain,
             configuration: configuration,
+            certificates: certificates,
             deviceName: Self.deviceName(),
             offlineCopy: offlineCopy
         )
         self.instanceRepository = instanceRepository
         self.checker = checker
+        self.certificates = certificates
         vaultRepository = VaultRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
         avatarRepository = AvatarRepository(sessionManager: sessionManager)
         dashboardRepository = DashboardRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
@@ -56,7 +65,8 @@ struct MonicaApp: App {
         _welcome = State(initialValue: WelcomeViewModel(
             instanceRepository: instanceRepository,
             checker: checker,
-            sessionManager: sessionManager
+            sessionManager: sessionManager,
+            certificates: certificates
         ))
     }
 
@@ -73,10 +83,10 @@ struct MonicaApp: App {
                 contactPageRepository: contactPageRepository,
                 contactFileRepository: contactFileRepository,
                 knowledgeRepository: knowledgeRepository,
-                makeAccount: { [sessionManager, instanceRepository, checker, profileRepository] in
+                makeAccount: { [sessionManager, instanceRepository, checker, profileRepository, certificates] in
                     AccountViewModel(
                         sessionManager: sessionManager, instanceRepository: instanceRepository, checker: checker,
-                        profiles: profileRepository
+                        profiles: profileRepository, certificates: certificates
                     )
                 },
                 makeProfile: { [profileRepository] in ProfileViewModel(repository: profileRepository) },

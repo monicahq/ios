@@ -62,3 +62,12 @@ func origin(of url: URL) -> String? {
     let port = url.port ?? (scheme == "https" ? 443 : scheme == "http" ? 80 : -1)
     return "\(scheme)://\(host):\(port)"
 }
+
+/// Whether the instance sheet offers a client certificate for the address being typed: a
+/// self-hosted instance over HTTPS only. Never the hosted service, which asks for none, and never
+/// an address that is not valid or not HTTPS, where there is no TLS handshake to present it in.
+func showsCertificateChoice(_ draft: String) -> Bool {
+    guard case let .success(url) = normalizeInstanceURL(draft, allowsHTTP: true), url.hasPrefix("https://"), let address = URL(string: url),
+          let hosted = URL(string: defaultInstanceURL) else { return false }
+    return origin(of: address) != origin(of: hosted)
+}

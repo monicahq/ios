@@ -14,13 +14,20 @@ final class WelcomeViewModel {
     private let instanceRepository: InstanceRepository
     private let checker: InstanceChecker
     private let sessionManager: SessionManager
+    private var certificate: CertificateEditing
     /// The session generation whose end was already explained, so it is said once.
     private var explainedGeneration: Int?
 
-    init(instanceRepository: InstanceRepository, checker: InstanceChecker, sessionManager: SessionManager) {
+    init(
+        instanceRepository: InstanceRepository,
+        checker: InstanceChecker,
+        sessionManager: SessionManager,
+        certificates: any ClientCertificates
+    ) {
         self.instanceRepository = instanceRepository
         self.checker = checker
         self.sessionManager = sessionManager
+        certificate = CertificateEditing(certificates: certificates)
         state = WelcomeUiState(instanceURL: instanceRepository.url)
         requireUsableAddress()
     }
@@ -97,7 +104,8 @@ final class WelcomeViewModel {
 
     func openInstanceSheet() {
         guard !state.signIn.isBusy else { return }
-        state.sheet = InstanceSheetState(draft: state.instanceURL)
+        certificate.reset()
+        state.sheet = InstanceSheetState(draft: state.instanceURL, certificate: certificate.saved(for: state.instanceURL))
     }
 
     /// A new draft clears the error. The field also reports its text when it stops being edited
@@ -106,6 +114,7 @@ final class WelcomeViewModel {
         guard draft != state.sheet?.draft else { return }
         state.sheet?.draft = draft
         state.sheet?.error = nil
+        editCertificate { $0.followDraft(in: &$1) }
     }
 
     /// Puts the default address in the field. Nothing is saved until `saveInstance()`.
@@ -114,6 +123,7 @@ final class WelcomeViewModel {
     }
 
     func dismissInstanceSheet() {
+        certificate.reset()
         state.sheet = nil
         requireUsableAddress()
     }
@@ -125,13 +135,15 @@ final class WelcomeViewModel {
         state.sheet?.isChecking = true
         state.sheet?.error = nil
         do {
-            let description = try await checker.check(draft: sheet.draft)
+            let description = try await checker.check(draft: sheet.draft, certificate: certificate.toCheck(sheet))
             // Closed while checking: the person changed their mind.
             guard state.sheet != nil else { return }
+            try certificate.keep(sheet.certificate, for: description.base, current: state.instanceURL)
             if description.base != state.instanceURL {
                 sessionManager.forgetPendingSignIn()
             }
             instanceRepository.setURL(description.base)
+            certificate.reset()
             state = WelcomeUiState(instanceURL: description.base)
         } catch {
             guard state.sheet != nil else { return }
@@ -139,6 +151,35 @@ final class WelcomeViewModel {
             state.sheet?.error = error
             state.sheet?.refusals += 1
         }
+    }
+
+    // MARK: Client certificate
+
+    /// The person picked a certificate file: its passphrase is asked next.
+    func certificateFilePicked(_ url: URL) {
+        editCertificate { $0.filePicked(url, in: &$1) }
+    }
+
+    /// Opens the picked file with the passphrase typed. Nothing is kept if it fails.
+    func submitCertificatePassphrase(_ passphrase: String) {
+        editCertificate { $0.submit(passphrase, in: &$1) }
+    }
+
+    /// The person gave up choosing: the sheet shows what it showed before.
+    func cancelCertificate() {
+        editCertificate { $0.cancel(in: &$1) }
+    }
+
+    /// Drops the chosen certificate, or marks the saved one to be erased when saving.
+    func removeCertificate() {
+        let current = state.instanceURL
+        editCertificate { $0.remove(in: &$1, current: current) }
+    }
+
+    private func editCertificate(_ edit: (inout CertificateEditing, inout InstanceSheetState) -> Void) {
+        guard var sheet = state.sheet else { return }
+        edit(&certificate, &sheet)
+        state.sheet = sheet
     }
 
     /// An address saved by an earlier version may be plain `http`, which this build refuses: the

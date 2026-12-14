@@ -21,7 +21,13 @@ struct WelcomeRoute: View {
             onDraftChange: { viewModel.changeDraft($0) },
             onResetDraft: { viewModel.resetDraft() },
             onDismissInstanceSheet: { viewModel.dismissInstanceSheet() },
-            onSaveInstance: { Task { await viewModel.saveInstance() } }
+            onSaveInstance: { Task { await viewModel.saveInstance() } },
+            certificate: CertificateActions(
+                onFile: { viewModel.certificateFilePicked($0) },
+                onPassphrase: { viewModel.submitCertificatePassphrase($0) },
+                onCancel: { viewModel.cancelCertificate() },
+                onRemove: { viewModel.removeCertificate() }
+            )
         )
         .onAppear { viewModel.appeared() }
         .task(id: pageToOpen) {
@@ -72,6 +78,7 @@ struct WelcomeScreen: View {
     let onResetDraft: () -> Void
     let onDismissInstanceSheet: () -> Void
     let onSaveInstance: () -> Void
+    let certificate: CertificateActions
 
     var body: some View {
         content
@@ -90,7 +97,8 @@ struct WelcomeScreen: View {
                         onDraftChange: onDraftChange,
                         onReset: onResetDraft,
                         onDismiss: onDismissInstanceSheet,
-                        onSave: onSaveInstance
+                        onSave: onSaveInstance,
+                        certificate: certificate
                     )
                 }
             }
@@ -328,7 +336,8 @@ private func welcomePreview(_ state: WelcomeUiState) -> some View {
         onDraftChange: { _ in },
         onResetDraft: {},
         onDismissInstanceSheet: {},
-        onSaveInstance: {}
+        onSaveInstance: {},
+        certificate: .inert
     )
 }
 

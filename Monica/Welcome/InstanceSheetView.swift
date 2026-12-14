@@ -17,6 +17,7 @@ struct InstanceSheetView: View {
     let onReset: () -> Void
     let onDismiss: () -> Void
     let onSave: () -> Void
+    let certificate: CertificateActions
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -34,6 +35,14 @@ struct InstanceSheetView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 AddressField(state: state, onDraftChange: onDraftChange, onSave: onSave)
+                if state.showsCertificate {
+                    CertificateRow(
+                        choice: state.certificate,
+                        attempts: state.refusals,
+                        isDisabled: state.isChecking,
+                        actions: certificate
+                    )
+                }
                 // Side by side as in the design; one under the other with the accessibility text
                 // sizes, so no label is squeezed.
                 let layout = dynamicTypeSize.isAccessibilitySize
@@ -154,11 +163,22 @@ private struct AddressField: View {
     }
 }
 
+private extension InstanceSheetView {
+    static func preview(_ state: InstanceSheetState) -> InstanceSheetView {
+        InstanceSheetView(
+            state: state,
+            onDraftChange: { _ in /* previews do nothing */ }, onReset: { /* previews do nothing */ },
+            onDismiss: { /* previews do nothing */ }, onSave: { /* previews do nothing */ },
+            certificate: .inert
+        )
+    }
+}
+
 #Preview("Light") {
     Color.page.sheet(isPresented: .constant(true)) {
         InstanceSheetView(
             state: InstanceSheetState(draft: "https://app.monicahq.com"),
-            onDraftChange: { _ in }, onReset: {}, onDismiss: {}, onSave: {}
+            onDraftChange: { _ in }, onReset: {}, onDismiss: {}, onSave: {}, certificate: .inert
         )
     }
 }
@@ -167,8 +187,64 @@ private struct AddressField: View {
     Color.page.sheet(isPresented: .constant(true)) {
         InstanceSheetView(
             state: InstanceSheetState(draft: "not an address", error: .invalidAddress),
-            onDraftChange: { _ in }, onReset: {}, onDismiss: {}, onSave: {}
+            onDraftChange: { _ in }, onReset: {}, onDismiss: {}, onSave: {}, certificate: .inert
         )
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Certificate: none, French") {
+    Color.page.sheet(isPresented: .constant(true)) {
+        InstanceSheetView.preview(InstanceSheetState(draft: "https://monica.example.com"))
+    }
+    .environment(\.locale, Locale(identifier: "fr"))
+}
+
+#Preview("Certificate: passphrase") {
+    Color.page.sheet(isPresented: .constant(true)) {
+        InstanceSheetView.preview(InstanceSheetState(
+            draft: "https://monica.example.com",
+            certificate: .askingPassphrase(file: "client.p12", error: nil)
+        ))
+    }
+}
+
+#Preview("Certificate: wrong passphrase, dark") {
+    Color.page.sheet(isPresented: .constant(true)) {
+        InstanceSheetView.preview(InstanceSheetState(
+            draft: "https://monica.example.com",
+            certificate: .askingPassphrase(file: "client.p12", error: .wrongPassphrase)
+        ))
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Certificate: chosen, largest text") {
+    Color.page.sheet(isPresented: .constant(true)) {
+        InstanceSheetView.preview(InstanceSheetState(
+            draft: "https://monica.example.com", certificate: .chosen(name: "Regis Freyd, Acme VPN")
+        ))
+    }
+    .dynamicTypeSize(.accessibility5)
+}
+
+#Preview("Certificate: wrong passphrase, French, largest text, dark") {
+    Color.page.sheet(isPresented: .constant(true)) {
+        InstanceSheetView.preview(InstanceSheetState(
+            draft: "https://monica.example.com",
+            certificate: .askingPassphrase(file: "certificat-client.p12", error: .wrongPassphrase)
+        ))
+    }
+    .environment(\.locale, Locale(identifier: "fr"))
+    .dynamicTypeSize(.accessibility5)
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Certificate: saved, dark") {
+    Color.page.sheet(isPresented: .constant(true)) {
+        InstanceSheetView.preview(InstanceSheetState(
+            draft: "https://monica.example.com", certificate: .unchanged(name: "Regis Freyd, Acme VPN")
+        ))
     }
     .preferredColorScheme(.dark)
 }

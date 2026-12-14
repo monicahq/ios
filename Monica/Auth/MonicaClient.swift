@@ -16,19 +16,27 @@ final class MonicaClient: Sendable {
         let data: Data
         /// What the answer says it is (`image/webp`), for answers that are not always JSON.
         var contentType: String?
+
+        /// Whether the answer says it is JSON: Monica's own answers always do, a proxy's page does not.
+        var isJSON: Bool {
+            contentType?.lowercased().contains("json") == true
+        }
     }
 
     /// The instance address (`https://example.com/monica`), without a trailing slash.
     let base: String
     private let baseOrigin: String?
     fileprivate let session: URLSession
+    private let certificates: any CertificateSource
     /// URLSession raises an exception, which crashes the app, when a task is created after it was
     /// invalidated: a request still on its way when the session ended must fail instead.
     fileprivate let isInvalidated = Mutex(false)
 
     /// `configuration` is `.ephemeral` in the app; tests add a stub protocol to it.
-    init(base: String, configuration: URLSessionConfiguration) {
+    /// `certificates` says which client certificate to present, to this instance's origin only.
+    init(base: String, configuration: URLSessionConfiguration, certificates: any CertificateSource = NoCertificate()) {
         self.base = base
+        self.certificates = certificates
         baseOrigin = URL(string: base).flatMap(origin(of:))
         let configuration = configuration.copy() as? URLSessionConfiguration ?? .ephemeral
         configuration.timeoutIntervalForRequest = 15
@@ -36,7 +44,11 @@ final class MonicaClient: Sendable {
         configuration.httpShouldSetCookies = false
         configuration.urlCache = nil
         configuration.urlCredentialStorage = nil
-        session = URLSession(configuration: configuration, delegate: NoRedirects(), delegateQueue: nil)
+        session = URLSession(
+            configuration: configuration,
+            delegate: SessionDelegate(base: base, certificates: certificates),
+            delegateQueue: nil
+        )
     }
 
     /// The address of an API path such as `/api/v1/status`, under the instance address.
@@ -111,7 +123,7 @@ final class MonicaClient: Sendable {
         do {
             (data, response) = try await load(request)
         } catch {
-            throw AuthError(error)
+            throw certificateError(AuthError(error))
         }
         guard let http = response as? HTTPURLResponse else { throw .unexpectedAnswer }
         if (300 ..< 400).contains(http.statusCode) {
@@ -122,6 +134,15 @@ final class MonicaClient: Sendable {
 }
 
 extension MonicaClient {
+    /// A refusal of the client certificate is "unavailable" when the certificate saved for this
+    /// instance can no longer be read: choosing it again is the way out, not a new attempt.
+    func certificateError(_ error: AuthError) -> AuthError {
+        guard error == .certificateRequired || error == .certificateRejected,
+              case .unavailable = certificates.credential(for: base)
+        else { return error }
+        return .certificateUnavailable
+    }
+
     /// Creates the task under the lock, so `invalidate()` cannot slip in between the check and the
     /// creation.
     private func load(_ request: URLRequest) async throws -> (Data, URLResponse) {
@@ -144,8 +165,27 @@ extension MonicaClient {
     }
 }
 
-/// Answers every redirect with "do not follow": the `3xx` reaches the client as it is.
-private final class NoRedirects: NSObject, URLSessionTaskDelegate {
+/// Answers every redirect with "do not follow": the `3xx` reaches the client as it is. Answers the
+/// client-certificate challenge of the instance's origin, and no other.
+private final class SessionDelegate: NSObject, URLSessionTaskDelegate {
+    private let base: String
+    private let certificates: any CertificateSource
+
+    init(base: String, certificates: any CertificateSource) {
+        self.base = base
+        self.certificates = certificates
+    }
+
+    func urlSession(
+        _: URLSession,
+        task _: URLSessionTask,
+        didReceive challenge: URLAuthenticationChallenge
+    ) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
+        clientCertificateAnswer(
+            to: challenge.protectionSpace, base: base, credential: certificates.credential(for: base)
+        )
+    }
+
     func urlSession(
         _: URLSession,
         task _: URLSessionTask,

@@ -121,6 +121,14 @@ People sign in on the instance's own web pages (OAuth 2.0 with PKCE), never in t
   cookies or cache. A client stops working once its session ends.
 - `Instance/InstanceChecker` reads the instance's status and OAuth metadata before an address is
   saved and before each sign-in: every sign-in address comes from the instance.
+- An instance behind a proxy that asks for a client certificate (mTLS): the person picks a `.p12`
+  file in the instance sheet; `Instance/KeychainClientCertificates` opens it once, keeps the
+  identity in the Keychain (this device only, never synced or backed up) and forgets the file and
+  its passphrase. `MonicaClient` answers the TLS client-certificate challenge with it, for the
+  instance's own origin only (`clientCertificateAnswer`); the check made before saving takes the
+  candidate certificate, so a failed check changes nothing. A refusal is `AuthError.certificateRequired`,
+  `.certificateRejected` or `.certificateUnavailable`: connection errors, never the end of a session.
+  The certificate is erased when the instance changes or the person removes it, not at sign-out.
 - Secrets (the session, a sign-in in progress, a logout to tell) live in the Keychain through
   `Auth/SecretStore`, readable on this device only. A fresh install wipes what an earlier install
   left there.

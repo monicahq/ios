@@ -21,6 +21,7 @@ final class SessionManager {
 
     @ObservationIgnored private let store: any SecretStore
     @ObservationIgnored private let configuration: URLSessionConfiguration
+    @ObservationIgnored private let certificates: any CertificateSource
     @ObservationIgnored private let deviceName: String
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let offlineCopy: OfflineCopy
@@ -31,12 +32,14 @@ final class SessionManager {
     init(
         store: any SecretStore,
         configuration: URLSessionConfiguration,
+        certificates: any CertificateSource = NoCertificate(),
         deviceName: String,
         offlineCopy: OfflineCopy,
         now: @escaping () -> Date = Date.init
     ) {
         self.store = store
         self.configuration = configuration
+        self.certificates = certificates
         self.deviceName = deviceName
         self.offlineCopy = offlineCopy
         self.now = now
@@ -108,7 +111,7 @@ final class SessionManager {
         guard let code = value("code"), !code.isEmpty else { throw .signInFailed }
 
         let generation = generation
-        let client = MonicaClient(base: pending.instance, configuration: configuration)
+        let client = MonicaClient(base: pending.instance, configuration: configuration, certificates: certificates)
         defer { client.invalidate() }
         let tokens = try await exchange(code, of: pending, with: client)
         let person = try await person(with: client, token: tokens.accessToken)
@@ -278,7 +281,7 @@ final class SessionManager {
         if let client, client.base == session.instance {
             return client
         }
-        let client = MonicaClient(base: session.instance, configuration: configuration)
+        let client = MonicaClient(base: session.instance, configuration: configuration, certificates: certificates)
         self.client = client
         return client
     }
@@ -371,7 +374,7 @@ extension SessionManager {
 
     /// Returns false only when the instance could not be reached, so trying again makes sense.
     private func revoke(_ revocation: PendingRevocation) async -> Bool {
-        let client = MonicaClient(base: revocation.instance, configuration: configuration)
+        let client = MonicaClient(base: revocation.instance, configuration: configuration, certificates: certificates)
         defer { client.invalidate() }
         do {
             _ = try await client.postForm(revocation.revocationEndpoint, [
