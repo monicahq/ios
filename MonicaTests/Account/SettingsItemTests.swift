@@ -7,9 +7,16 @@ import Testing
 
 struct SettingsItemTests {
     @Test func `the menu lists the web's settings, in its order`() {
-        #expect(SettingsGroup.all.map(\.id) == ["you", "contacts", "possessions", "account"])
-        #expect(SettingsGroup.all.flatMap(\.items).count == 17)
+        #expect(SettingsGroup.all.map(\.id) == ["you", "contacts", "possessions"])
+        #expect(SettingsGroup.all.flatMap(\.items).count == 14)
         #expect(SettingsGroup.all.first?.items.first?.id == "profile")
+    }
+
+    @Test func `the menu has no Notifications, Export and import or Billing, and no empty group`() {
+        let ids = SettingsGroup.all.flatMap(\.items).map(\.id)
+
+        #expect(Set(ids).isDisjoint(with: ["notifications", "export", "billing"]))
+        #expect(SettingsGroup.all.allSatisfy { !$0.items.isEmpty })
     }
 
     @Test func `Profile, Preferences and Logs open a page, the others not yet`() {

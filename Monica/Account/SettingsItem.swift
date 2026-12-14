@@ -34,16 +34,15 @@ struct SettingsGroup: Identifiable, Sendable {
 }
 
 extension SettingsGroup {
-    /// Every group of the menu, in the web's order. A later feature makes an item available by giving
-    /// it its page.
+    /// Every group of the menu, in the web's order, without Notifications, Export and import and
+    /// Billing (see `specs/023-remove-unused-settings`). A later feature makes an item available by
+    /// giving it its page.
     static let all: [SettingsGroup] = [
         SettingsGroup(id: "you", title: "settings_group_you", items: [
             SettingsItem(id: "profile", title: "settings_profile", symbol: "person.crop.circle", page: .profile),
             SettingsItem(id: "security", title: "settings_security", symbol: "lock", page: nil),
             SettingsItem(id: "preferences", title: "settings_preferences", symbol: "gearshape", page: .preferences),
-            SettingsItem(id: "notifications", title: "settings_notifications", symbol: "bell", page: nil),
             SettingsItem(id: "logs", title: "settings_logs", symbol: "clock.arrow.circlepath", page: .logs),
-            SettingsItem(id: "export", title: "settings_export", symbol: "arrow.up.arrow.down", page: nil),
         ]),
         SettingsGroup(id: "contacts", title: "settings_group_contacts", items: [
             SettingsItem(id: "contactsAndMore", title: "settings_contacts_and_more", symbol: "building.2", page: nil),
@@ -58,9 +57,6 @@ extension SettingsGroup {
             SettingsItem(id: "possessionTypes", title: "settings_possession_types", symbol: "tag", page: nil),
             SettingsItem(id: "possessionTags", title: "settings_possession_tags", symbol: "number", page: nil),
             SettingsItem(id: "possessionConditions", title: "settings_possession_conditions", symbol: "star", page: nil),
-        ]),
-        SettingsGroup(id: "account", title: "settings_group_account", items: [
-            SettingsItem(id: "billing", title: "settings_billing", symbol: "creditcard", page: nil),
         ]),
     ]
 }
