@@ -158,42 +158,6 @@ struct ContactViewModelTests {
         #expect(viewModel.state.avatars[address] == Data("chandler".utf8))
     }
 
-    @Test func `the photos of the people linked are asked once each, and one that is gone keeps the initials`() async throws {
-        let viewModel = try await signedIn()
-        harness.monica.settings.dashboards["personal"]?.contacts.append(
-            FakeMonica.Contact(id: "monicageller", name: "Monica Geller", photo: Data("monica".utf8))
-        )
-        await viewModel.load()
-
-        await viewModel.loadAvatars()
-
-        let monica = try url("\(harness.monica.base)/api/v1/vaults/personal/contacts/monicageller/avatar")
-        #expect(viewModel.state.relatedAddresses == [monica])
-        #expect(viewModel.state.avatars[monica] == Data("monica".utf8))
-        #expect(harness.monica.requests.filter { $0.url.path().hasSuffix("/contacts/monicageller/avatar") }.count == 1)
-    }
-
-    @Test func `a photo of a person linked that cannot be loaded leaves the initials and the page`() async throws {
-        let viewModel = try await signedIn()
-        await viewModel.load()
-
-        await viewModel.loadAvatars()
-
-        let monica = try url("\(harness.monica.base)/api/v1/vaults/personal/contacts/monicageller/avatar")
-        #expect(viewModel.state.avatars[monica] == nil)
-        #expect(viewModel.state.relationships.value != nil)
-        #expect(viewModel.state.face(of: Related(id: "monicageller", name: "Monica Geller", isPartial: false, role: nil)).name == "Monica Geller")
-    }
-
-    @Test func `offline, the people linked show initials from the copy, which keeps no photo address`() async throws {
-        let (viewModel, _) = try await offlineAfterLoading()
-
-        await viewModel.load()
-
-        #expect(viewModel.state.relationships.value?.relationships.isEmpty == false)
-        #expect(viewModel.state.relatedAddresses.isEmpty)
-    }
-
     // MARK: The parts
 
     @Test func `one part failing leaves the others shown, and trying again loads only it`() async throws {

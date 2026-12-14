@@ -105,7 +105,7 @@ struct ContactRoute: View {
             }
         }
         .task { await viewModel.load() }
-        .task(id: viewModel.state.faceAddresses + viewModel.state.imageAddresses + viewModel.state.relatedAddresses) { await viewModel.loadAvatars() }
+        .task(id: viewModel.state.allAddresses) { await viewModel.loadAvatars() }
     }
 }
 

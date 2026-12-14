@@ -342,11 +342,10 @@
 
         /// One side of a relationship; `photo` is nil for an instance that does not send the photo yet.
         static func side(_ id: String, _ name: String, partial: Bool = false, role: String?, photo: Bool? = nil) -> String {
-            let avatar = photo.map { hasPhoto in
-                hasPhoto ? #","avatar_colour":"#3f5fd0","avatar":{"id":"photo-\#(id)","url":"https://monica.test/files/photo-\#(id)"}"#
-                    : #","avatar_colour":"#3f5fd0","avatar":null"#
-            } ?? ""
-            return #"{"id":"\#(id)","slug":"\#(id)","name":\#(text(name)),"is_partial":\#(partial),"role":\#(role.map(text) ?? "null")\#(avatar)}"#
+            let picture = #"{"id":"photo-\#(id)","url":"https://monica.test/files/photo-\#(id)"}"#
+            let avatar = photo.map { #","avatar":\#($0 ? picture : "null")"# } ?? ""
+            let head = #"{"id":"\#(id)","slug":"\#(id)","name":\#(text(name)),"is_partial":\#(partial)"#
+            return head + #","role":\#(role.map(text) ?? "null")\#(avatar)}"#
         }
 
         static func relationship(

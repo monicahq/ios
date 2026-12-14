@@ -201,6 +201,11 @@ struct ContactUiState: Equatable {
         return PersonEntry(id: person.id, name: person.name, viewedAt: nil, hasPhoto: true).face(vaultID: vaultID, base: base)
     }
 
+    /// Every photo and image the page asks for: the face, the images of the page shown, the people linked.
+    var allAddresses: [URL] {
+        faceAddresses + imageAddresses + relatedAddresses
+    }
+
     /// The photos of the people linked to the contact, each address once.
     var relatedAddresses: [URL] {
         var seen = Set<URL>()

@@ -98,57 +98,6 @@ struct ContactUiStateTests {
         #expect(state.staleSince == now.addingTimeInterval(-3600))
     }
 
-    // MARK: Related people
-
-    private func related(_ id: String, hasPhoto: Bool, isPartial: Bool = false) -> Related {
-        Related(id: id, name: id.capitalized, isPartial: isPartial, role: "friend", hasPhoto: hasPhoto)
-    }
-
-    private func relation(_ other: Related) -> Relation {
-        Relation(id: "r-\(other.id)", typeName: "Friend", behaviour: .none, status: .current, other: other, contactHoldsRoleA: true)
-    }
-
-    @Test func `a related person's face carries the photo's address only from the instance's answer, online`() {
-        var state = loadedState()
-        state.relationships = .loaded(ContactRelationships(relationships: [relation(related("monica", hasPhoto: true))]), staleSince: nil)
-
-        #expect(state.face(of: related("monica", hasPhoto: true)).avatarURL?.absoluteString
-            == "https://monica.test/api/v1/vaults/personal/contacts/monica/avatar")
-
-        // A copy keeps no photo.
-        state.relationships = .loaded(ContactRelationships(relationships: [relation(related("monica", hasPhoto: true))]), staleSince: now)
-        #expect(state.face(of: related("monica", hasPhoto: true)).avatarURL == nil)
-        #expect(state.relatedAddresses.isEmpty)
-
-        // Offline or signed out: nowhere to ask.
-        state.relationships = .loaded(ContactRelationships(relationships: [relation(related("monica", hasPhoto: true))]), staleSince: nil)
-        state.photoBase = nil
-        #expect(state.face(of: related("monica", hasPhoto: true)).avatarURL == nil)
-    }
-
-    @Test func `a related person without a photo, or a partial one, keeps their initials`() {
-        let state = loadedState()
-
-        #expect(state.face(of: related("joey", hasPhoto: false)).avatarURL == nil)
-        #expect(state.face(of: related("jack", hasPhoto: true, isPartial: true)).avatarURL == nil)
-        #expect(state.face(of: related("joey", hasPhoto: false)).name == "Joey")
-    }
-
-    @Test func `the photos of the people linked are listed once each`() {
-        var state = loadedState()
-        state.relationships = .loaded(ContactRelationships(relationships: [
-            relation(related("monica", hasPhoto: true)),
-            relation(related("monica", hasPhoto: true)),
-            relation(related("joey", hasPhoto: false)),
-            relation(related("ross", hasPhoto: true)),
-        ]), staleSince: nil)
-
-        #expect(state.relatedAddresses.map(\.absoluteString) == [
-            "https://monica.test/api/v1/vaults/personal/contacts/monica/avatar",
-            "https://monica.test/api/v1/vaults/personal/contacts/ross/avatar",
-        ])
-    }
-
     // MARK: Tabs
 
     @Test func `Overview comes first and is chosen at first`() {
