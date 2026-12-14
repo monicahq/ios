@@ -105,7 +105,7 @@ struct ContactRoute: View {
             }
         }
         .task { await viewModel.load() }
-        .task(id: viewModel.state.faceAddresses + viewModel.state.imageAddresses) { await viewModel.loadAvatars() }
+        .task(id: viewModel.state.allAddresses) { await viewModel.loadAvatars() }
     }
 }
 
@@ -297,7 +297,12 @@ struct ContactScreen: View {
         case .relationships:
             switch state.relationships {
             case let .loaded(relationships, _):
-                RelationshipsView(relationships: relationships, onOpenContact: onOpenContact)
+                RelationshipsView(
+                    relationships: relationships,
+                    face: state.face(of:),
+                    photos: state.avatars,
+                    onOpenContact: onOpenContact
+                )
             case let .failed(error):
                 PartPlaceholder(error: error, name: "contact_tab_relationships") { onRetry(.relationships) }
             default:

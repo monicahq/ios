@@ -192,6 +192,28 @@ struct ContactUiState: Equatable {
         [face?.avatarURL].compactMap(\.self)
     }
 
+    /// The face of somebody linked to the contact: with their photo's address only when the
+    /// relationships are the instance's answer (a copy keeps no photo), they have one, and photos
+    /// can be asked (online).
+    func face(of person: Related) -> Face {
+        let plain = Face(id: person.id, name: person.name)
+        guard relationships.isFresh, person.hasPhoto, !person.isPartial, let base = photoBase else { return plain }
+        return PersonEntry(id: person.id, name: person.name, viewedAt: nil, hasPhoto: true).face(vaultID: vaultID, base: base)
+    }
+
+    /// Every photo and image the page asks for: the face, the images of the page shown, the people linked.
+    var allAddresses: [URL] {
+        faceAddresses + imageAddresses + relatedAddresses
+    }
+
+    /// The photos of the people linked to the contact, each address once.
+    var relatedAddresses: [URL] {
+        var seen = Set<URL>()
+        return (relationships.value?.relationships ?? [])
+            .compactMap { face(of: $0.other).avatarURL }
+            .filter { seen.insert($0).inserted }
+    }
+
     /// The images of the page shown, and its avatar fields, still to load.
     var imageAddresses: [URL] {
         guard let page = selectedPage else { return [] }

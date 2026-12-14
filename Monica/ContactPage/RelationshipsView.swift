@@ -8,6 +8,10 @@ import SwiftUI
 /// "Ended". A contact of the vault opens their page. Stateless.
 struct RelationshipsView: View {
     let relationships: ContactRelationships
+    /// The face of a person: with their photo's address when it can be asked.
+    let face: (Related) -> Face
+    /// The photos loaded so far, by address.
+    let photos: [URL: Data]
     let onOpenContact: (String) -> Void
 
     @Environment(\.locale) private var locale
@@ -28,7 +32,14 @@ struct RelationshipsView: View {
                     .padding(.top, 4)
                 ContactCard {
                     ForEach(Array(type.relations.enumerated()), id: \.element.id) { index, relation in
-                        RelatedRowView(person: relation.other, detail: detail(relation), isFirst: index == 0, onOpen: onOpenContact)
+                        RelatedRowView(
+                            person: relation.other,
+                            face: face(relation.other),
+                            photo: face(relation.other).avatarURL.flatMap { photos[$0] },
+                            detail: detail(relation),
+                            isFirst: index == 0,
+                            onOpen: onOpenContact
+                        )
                     }
                 }
             }

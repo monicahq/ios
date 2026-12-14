@@ -340,8 +340,12 @@
             #"{"type":"reminder","id":"\#(id)","attributes":{"cadence":"\#(cadence)","interval":\#(interval)}}"#
         }
 
-        static func side(_ id: String, _ name: String, partial: Bool = false, role: String?) -> String {
-            #"{"id":"\#(id)","slug":"\#(id)","name":\#(text(name)),"is_partial":\#(partial),"role":\#(role.map(text) ?? "null")}"#
+        /// One side of a relationship; `photo` is nil for an instance that does not send the photo yet.
+        static func side(_ id: String, _ name: String, partial: Bool = false, role: String?, photo: Bool? = nil) -> String {
+            let picture = #"{"id":"photo-\#(id)","url":"https://monica.test/files/photo-\#(id)"}"#
+            let avatar = photo.map { #","avatar":\#($0 ? picture : "null")"# } ?? ""
+            let head = #"{"id":"\#(id)","slug":"\#(id)","name":\#(text(name)),"is_partial":\#(partial)"#
+            return head + #","role":\#(role.map(text) ?? "null")\#(avatar)}"#
         }
 
         static func relationship(

@@ -109,7 +109,14 @@ struct ContactOverviewView: View {
                 .padding(.top, 4)
             ContactCard {
                 ForEach(Array(people.enumerated()), id: \.element.id) { index, person in
-                    RelatedRowView(person: person, detail: nil, isFirst: index == 0, onOpen: onOpenContact)
+                    RelatedRowView(
+                        person: person,
+                        face: state.face(of: person),
+                        photo: state.face(of: person).avatarURL.flatMap { state.avatars[$0] },
+                        detail: nil,
+                        isFirst: index == 0,
+                        onOpen: onOpenContact
+                    )
                 }
             }
         }

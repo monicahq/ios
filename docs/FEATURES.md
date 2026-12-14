@@ -119,3 +119,4 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Instance: An instance behind a proxy that requires a client certificate can now be used: the instance sheet offers an optional Client certificate, chosen from a .p12 file with its passphrase, presented to that instance only and forgotten when the instance changes.
 * Instance: When the instance requires, refuses or can no longer find the certificate, the sheet says so and offers to choose another one, without signing you out.
 * Account: The settings menu no longer lists Notifications, Export and import and Billing, which opened nothing yet, nor the Account heading that stood above Billing.
+* Contact: The people linked to a contact (partner, parents, children, friends) now show their profile photo in the Relationships tab and the Immediate family block, with their initials when they have none; photos are never kept in the copy used without a connection.

@@ -305,6 +305,24 @@ struct Related: Hashable, Codable, Sendable, Identifiable {
     let isPartial: Bool
     /// What they are to the contact ("father", "partner"); nil when the type gives no role.
     let role: String?
+    /// Whether the instance holds a photo of them. Only its presence is kept, never an address nor
+    /// bytes; false in a copy written before it was kept.
+    var hasPhoto = false
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, isPartial, role, hasPhoto
+    }
+}
+
+extension Related {
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        name = try values.decode(String.self, forKey: .name)
+        isPartial = try values.decode(Bool.self, forKey: .isPartial)
+        role = try values.decodeIfPresent(String.self, forKey: .role)
+        hasPhoto = try values.decodeIfPresent(Bool.self, forKey: .hasPhoto) ?? false
+    }
 }
 
 // MARK: groups
