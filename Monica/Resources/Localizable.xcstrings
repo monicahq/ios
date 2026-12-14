@@ -10815,6 +10815,42 @@
         }
       }
     },
+    "vault_switcher_close" : {
+      "comment" : "Button closing the sheet opened by the vault switcher.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
+          }
+        }
+      }
+    },
+    "vault_switcher_title" : {
+      "comment" : "Title of the sheet opened by the vault switcher.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaults"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffres"
+          }
+        }
+      }
+    },
     "vaults_contact_deleted" : {
       "comment" : "Announced to VoiceOver once a contact is deleted; the value is their name.",
       "extractionState" : "manual",

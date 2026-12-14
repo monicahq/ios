@@ -114,3 +114,4 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Knowledge: Tapping a note opens it, with its folder, when it was edited and its text: headings, lists, tasks, quotes, code, rules, tables and links.
 * Knowledge: HTML written in a note stays plain text, an image shows its description only, and only web links open, in the browser.
 * Knowledge: Without a connection, the folders and every note already opened stay readable from the copy on the phone, with "Not up to date".
+* Vaults: The vault switcher at the top of a vault now opens a full-width sheet listing your vaults, their contacts count and the current one checked, instead of a small menu, so long names stay readable.
