@@ -64,7 +64,7 @@ as in spec.md US1.
 
 - [X] T011 [P] Add one line to `docs/FEATURES.md` with the `feature-documentator` skill
 - [ ] T012 [P] Take screenshots (light, dark, accessibility size) with the `take-screenshot` skill for the pull request
-- [ ] T013 Follow the `definition-of-done` skill: `xcodegen generate && swiftformat . && swiftlint --strict`, unit tests, `scripts/check-coverage.sh` (80%), release build
+- [x] T013 Follow the `definition-of-done` skill: `xcodegen generate && swiftformat . && swiftlint --strict`, unit tests, `scripts/check-coverage.sh` (80%), release build
 
 ---
 

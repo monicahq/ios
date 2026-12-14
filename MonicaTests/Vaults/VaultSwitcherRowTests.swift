@@ -31,7 +31,7 @@ struct VaultSwitcherRowTests {
         #expect(VaultSwitcherRow.rows(vaults: [work], current: "work").count == 1)
     }
 
-    @Test func `the default vault says so after its contacts`() throws {
+    @Test func `the default vault says so after its contacts`() {
         let rows = VaultSwitcherRow.rows(vaults: [personal, work], current: nil)
         let defaultSubtitle = rows[0].subtitle
         let plainSubtitle = rows[1].subtitle
