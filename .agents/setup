@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Monica Team and contributors <https://github.com/monicahq/ios/graphs/contributors>
+#
+# SPDX-License-Identifier: MPL-2.0
+
+# Prepares a fresh Linux machine to format-check and licence-check the repository.
+# Building, testing and SwiftLint need Xcode and a Swift toolchain, so they run on a Mac, not here.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+export PATH="$HOME/.local/bin:$PATH"
+
+step() { printf '==> %s\n' "$1"; }
+
+# SwiftFormat, at the version pinned in mise.toml.
+if ! command -v mise >/dev/null 2>&1; then
+  step "Installing mise"
+  curl -fsSL --compressed https://mise.run | MISE_INSTALL_PATH="$HOME/.local/bin/mise" sh
+fi
+step "Installing SwiftFormat"
+mise trust --quiet
+mise install swiftformat
+# ~/.local/bin is on PATH in every shell, unlike the mise shims directory.
+ln -sf "$(mise which swiftformat)" "$HOME/.local/bin/swiftformat"
+
+# reuse lint, as in CI.
+if ! command -v reuse >/dev/null 2>&1; then
+  step "Installing reuse"
+  uv tool install reuse
+fi
