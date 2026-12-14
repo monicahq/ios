@@ -54,7 +54,7 @@ as in spec.md US1.
 
 **Independent Test**: spec.md US2 scenarios on the simulator.
 
-- [ ] T008 [US2] Run the `accessibility-reviewer` agent on `VaultSwitcherSheetView.swift` and `VaultTopBarView.swift` and fix every finding
+- [x] T008 [US2] Run the `accessibility-reviewer` agent on `VaultSwitcherSheetView.swift` and `VaultTopBarView.swift` and fix every finding
 - [ ] T009 [US2] Check by hand on an iPhone 17 simulator: largest accessibility text size, very long name, more vaults than fit, landscape and rotation with the sheet open, light and dark, French, Reduce Motion, Accessibility Inspector audit, and VoiceOver (focus enters the sheet, rows read name, count, Default and selected, closing returns focus to the switcher, escape gesture closes). Note the results for the pull request
 - [ ] T010 [US2] Check the sheet from the dashboard, People and Knowledge, offline (the copy's vaults) and with one vault only
 

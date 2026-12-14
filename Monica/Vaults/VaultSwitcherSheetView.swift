@@ -22,8 +22,8 @@ struct VaultSwitcherSheetView: View {
                     ForEach(rows) { row in
                         Button { onChoose(row.id) } label: { vaultRow(row) }
                             .buttonStyle(.plain)
-                            .accessibilityElement(children: .combine)
-                            .accessibilityAddTraits(row.isCurrent ? [.isButton, .isSelected] : .isButton)
+                            .accessibilityLabel(Text(row.accessibilityLabel))
+                            .accessibilityAddTraits(row.isCurrent ? .isSelected : [])
                     }
                 }
                 Section {

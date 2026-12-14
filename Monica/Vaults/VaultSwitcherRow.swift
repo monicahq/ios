@@ -16,8 +16,17 @@ struct VaultSwitcherRow: Identifiable, Equatable {
 
     /// "12 contacts", then "· Default" for the account's default vault.
     var subtitle: String {
+        parts.joined(separator: " · ")
+    }
+
+    /// What VoiceOver reads: "Personal, 12 contacts, Default", with pauses instead of the dot.
+    var accessibilityLabel: String {
+        ([vault.name] + parts).joined(separator: ", ")
+    }
+
+    private var parts: [String] {
         let contacts = String(localized: "vault_contacts \(vault.contactCount)")
-        return vault.isDefault ? "\(contacts) · \(String(localized: "vault_default"))" : contacts
+        return vault.isDefault ? [contacts, String(localized: "vault_default")] : [contacts]
     }
 
     /// One row per vault, in the list's order; `current` is the id of the vault shown, if known.

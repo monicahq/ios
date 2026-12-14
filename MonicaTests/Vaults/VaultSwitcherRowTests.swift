@@ -40,4 +40,13 @@ struct VaultSwitcherRowTests {
         #expect(!plainSubtitle.contains(" · "))
         #expect(defaultSubtitle.count > plainSubtitle.count)
     }
+
+    @Test func `VoiceOver reads the name and the subtitle with pauses instead of the dot`() {
+        let rows = VaultSwitcherRow.rows(vaults: [personal, work], current: nil)
+
+        #expect(rows[0].accessibilityLabel.hasPrefix("Personal, "))
+        #expect(!rows[0].accessibilityLabel.contains("·"))
+        #expect(rows[0].accessibilityLabel.components(separatedBy: ", ").count == 3)
+        #expect(rows[1].accessibilityLabel == "Work, \(rows[1].subtitle)")
+    }
 }
