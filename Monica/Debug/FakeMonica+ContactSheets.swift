@@ -174,7 +174,7 @@
                     type: "t-partner",
                     "Partner",
                     from: side("chandlerbing", "Chandler Bing", role: "partner"),
-                    to: side("monicageller", "Monica Geller", role: "partner")
+                    to: side("monicageller", "Monica Geller", role: "partner", photo: true)
                 ),
                 relationship(
                     "l6",

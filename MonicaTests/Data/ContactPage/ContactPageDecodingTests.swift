@@ -268,6 +268,33 @@ struct ContactPageDecodingTests {
         #expect(links[1].other.isPartial)
     }
 
+    @Test func `a related person has a photo only when the instance says so, and never a partial one`() throws {
+        let links = try relationships().relationships
+
+        // Monica Geller has one; Helena and Nora (partial) come without the field: no photo.
+        #expect(links.first { $0.other.id == "monicageller" }?.other.hasPhoto == true)
+        #expect(links.first { $0.other.id == "helenabing" }?.other.hasPhoto == false)
+        #expect(links.first { $0.other.id == "norabing" }?.other.hasPhoto == false)
+    }
+
+    @Test func `a person of a relationship answered without the photo fields has none`() throws {
+        let side = try decode(RelationshipSide.self, #"{"id":"p","name":"Pam","is_partial":false,"role":"partner"}"#)
+        let withPhoto = try decode(
+            RelationshipSide.self, #"{"id":"p","name":"Pam","is_partial":true,"role":"partner","avatar":{"id":"f","url":"u"}}"#
+        )
+
+        #expect(side.avatar == nil)
+        #expect(withPhoto.avatar != nil)
+    }
+
+    @Test func `a copy written before the photo was kept reads back without one`() throws {
+        let old = try decode(Related.self, #"{"id":"p","name":"Pam","isPartial":false,"role":"partner"}"#)
+        let kept = try JSONDecoder().decode(Related.self, from: JSONEncoder().encode(Related(id: "p", name: "Pam", isPartial: false, role: nil, hasPhoto: true)))
+
+        #expect(old == Related(id: "p", name: "Pam", isPartial: false, role: "partner"))
+        #expect(kept.hasPhoto)
+    }
+
     @Test func `each relationship takes its type's behaviour and status`() throws {
         let links = try relationships().relationships
 

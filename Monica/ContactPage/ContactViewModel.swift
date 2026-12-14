@@ -78,10 +78,10 @@ final class ContactViewModel {
         state.notice = nil
     }
 
-    /// Loads the photo of the face, and the images of the page shown, when not loaded yet. A photo
-    /// that cannot be loaded leaves the initials; an image, its placeholder.
+    /// Loads the photo of the face, the photos of the people linked, and the images of the page shown,
+    /// when not loaded yet. A photo that cannot be loaded leaves the initials; an image, its placeholder.
     func loadAvatars() async {
-        for address in state.faceAddresses + state.imageAddresses where state.avatars[address] == nil {
+        for address in state.faceAddresses + state.imageAddresses + state.relatedAddresses where state.avatars[address] == nil {
             if let data = await avatars.avatar(at: address) {
                 state.avatars[address] = data
             }

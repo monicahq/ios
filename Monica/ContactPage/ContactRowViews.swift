@@ -69,10 +69,13 @@ struct ReminderRowView: View {
     }
 }
 
-/// Somebody linked to the contact: initials, name and role. A contact of the vault opens their page;
+/// Somebody linked to the contact: photo or initials, name and role. A contact of the vault opens their page;
 /// somebody named only is read as text. Stateless.
 struct RelatedRowView: View {
     let person: Related
+    /// Their face and photo, once loaded; initials without a photo.
+    let face: Face
+    let photo: Data?
     /// A second line: the role, "Ended"...
     let detail: String?
     let isFirst: Bool
@@ -96,7 +99,7 @@ struct RelatedRowView: View {
 
     private func content(showsChevron: Bool) -> some View {
         HStack(spacing: 12) {
-            FaceView(face: Face(id: person.id, name: person.name), photo: nil)
+            FaceView(face: face, photo: photo)
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: person.name)

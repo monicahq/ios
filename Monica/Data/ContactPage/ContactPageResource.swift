@@ -178,9 +178,12 @@ struct RelationshipSide: Decodable, Sendable {
     let name: String?
     let isPartial: Bool?
     let role: String?
+    /// Only its presence matters: the photo is read at the contact's avatar address. Absent from an
+    /// instance that does not send it yet.
+    let avatar: AnyPresence?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, role
+        case id, name, role, avatar
         case isPartial = "is_partial"
     }
 }
@@ -250,7 +253,13 @@ func contactRelationships(
             typeName: attributes.relationshipType?.name ?? "",
             behaviour: attributes.relationshipType.flatMap { behaviours[$0.id] } ?? .none,
             status: attributes.status == "ended" ? .ended : .current,
-            other: Related(id: other.id, name: other.name ?? "", isPartial: other.isPartial ?? false, role: other.role),
+            other: Related(
+                id: other.id,
+                name: other.name ?? "",
+                isPartial: other.isPartial ?? false,
+                role: other.role,
+                hasPhoto: other.avatar != nil && other.isPartial != true
+            ),
             contactHoldsRoleA: holdsA
         )
     })
