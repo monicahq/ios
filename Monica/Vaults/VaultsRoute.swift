@@ -97,6 +97,12 @@ struct VaultsRoute: View {
             onResetDraft: { account.resetDraft() },
             onDismissInstanceSheet: { account.dismissInstanceSheet() },
             onSaveInstance: { Task { await account.saveInstance() } },
+            certificate: CertificateActions(
+                onFile: { account.certificateFilePicked($0) },
+                onPassphrase: { account.submitCertificatePassphrase($0) },
+                onCancel: { account.cancelCertificate() },
+                onRemove: { account.removeCertificate() }
+            ),
             onConfirmSwitch: { url in Task { await account.switchInstance(to: url) } },
             onCancelSwitch: { account.cancelSwitch() }
         )

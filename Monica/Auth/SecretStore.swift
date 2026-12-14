@@ -84,12 +84,12 @@ struct KeychainSecretStore: SecretStore {
     /// iOS keeps Keychain items after the app is deleted, but deletes its preferences. With no
     /// marker in the preferences, this is a fresh install: whatever an earlier install left in the
     /// Keychain is deleted, so a reinstalled app starts signed out.
-    func wipeIfFreshInstall(defaults: UserDefaults, alsoErase: () -> Void = {}) {
+    func wipeIfFreshInstall(defaults: UserDefaults, certificates: (any ClientCertificates)? = nil) {
         guard !defaults.bool(forKey: Self.installedKey) else { return }
         for key in SecretKey.allCases {
             delete(key)
         }
-        alsoErase()
+        certificates?.erase()
         defaults.set(true, forKey: Self.installedKey)
     }
 }

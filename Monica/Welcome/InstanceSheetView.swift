@@ -17,10 +17,7 @@ struct InstanceSheetView: View {
     let onReset: () -> Void
     let onDismiss: () -> Void
     let onSave: () -> Void
-    var onCertificateFile: (URL) -> Void = { _ in }
-    var onCertificatePassphrase: (String) -> Void = { _ in }
-    var onCertificateCancel: () -> Void = {}
-    var onCertificateRemove: () -> Void = {}
+    let certificate: CertificateActions
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -43,10 +40,7 @@ struct InstanceSheetView: View {
                         choice: state.certificate,
                         attempts: state.refusals,
                         isDisabled: state.isChecking,
-                        onFile: onCertificateFile,
-                        onPassphrase: onCertificatePassphrase,
-                        onCancel: onCertificateCancel,
-                        onRemove: onCertificateRemove
+                        actions: certificate
                     )
                 }
                 // Side by side as in the design; one under the other with the accessibility text
@@ -171,7 +165,12 @@ private struct AddressField: View {
 
 private extension InstanceSheetView {
     static func preview(_ state: InstanceSheetState) -> InstanceSheetView {
-        InstanceSheetView(state: state, onDraftChange: { _ in }, onReset: {}, onDismiss: {}, onSave: {})
+        InstanceSheetView(
+            state: state,
+            onDraftChange: { _ in /* previews do nothing */ }, onReset: { /* previews do nothing */ },
+            onDismiss: { /* previews do nothing */ }, onSave: { /* previews do nothing */ },
+            certificate: .inert
+        )
     }
 }
 
@@ -179,7 +178,7 @@ private extension InstanceSheetView {
     Color.page.sheet(isPresented: .constant(true)) {
         InstanceSheetView(
             state: InstanceSheetState(draft: "https://app.monicahq.com"),
-            onDraftChange: { _ in }, onReset: {}, onDismiss: {}, onSave: {}
+            onDraftChange: { _ in }, onReset: {}, onDismiss: {}, onSave: {}, certificate: .inert
         )
     }
 }
@@ -188,7 +187,7 @@ private extension InstanceSheetView {
     Color.page.sheet(isPresented: .constant(true)) {
         InstanceSheetView(
             state: InstanceSheetState(draft: "not an address", error: .invalidAddress),
-            onDraftChange: { _ in }, onReset: {}, onDismiss: {}, onSave: {}
+            onDraftChange: { _ in }, onReset: {}, onDismiss: {}, onSave: {}, certificate: .inert
         )
     }
     .preferredColorScheme(.dark)

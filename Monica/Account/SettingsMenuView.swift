@@ -22,6 +22,7 @@ struct SettingsMenuView: View {
     let onResetDraft: () -> Void
     let onDismissInstanceSheet: () -> Void
     let onSaveInstance: () -> Void
+    let certificate: CertificateActions
     let onConfirmSwitch: (String) -> Void
     let onCancelSwitch: () -> Void
 
@@ -121,7 +122,8 @@ struct SettingsMenuView: View {
                     onDraftChange: onDraftChange,
                     onReset: onResetDraft,
                     onDismiss: onDismissInstanceSheet,
-                    onSave: onSaveInstance
+                    onSave: onSaveInstance,
+                    certificate: certificate
                 )
             }
         }
@@ -285,7 +287,7 @@ private func menuPreview(_ state: AccountUiState) -> some View {
             SettingsMenuView(
                 state: state, onClose: {}, onOpen: { _ in }, onBackToVaults: {},
                 onLogOut: {}, onConfirmLogOut: {}, onCancelLogOut: {}, onOpenInstanceSheet: {},
-                onDraftChange: { _ in }, onResetDraft: {}, onDismissInstanceSheet: {}, onSaveInstance: {},
+                onDraftChange: { _ in }, onResetDraft: {}, onDismissInstanceSheet: {}, onSaveInstance: {}, certificate: .inert,
                 onConfirmSwitch: { _ in }, onCancelSwitch: {}
             )
             .frame(width: SettingsMenuView.width(in: geometry.size.width))

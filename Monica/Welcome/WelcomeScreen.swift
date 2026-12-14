@@ -22,10 +22,12 @@ struct WelcomeRoute: View {
             onResetDraft: { viewModel.resetDraft() },
             onDismissInstanceSheet: { viewModel.dismissInstanceSheet() },
             onSaveInstance: { Task { await viewModel.saveInstance() } },
-            onCertificateFile: { viewModel.certificateFilePicked($0) },
-            onCertificatePassphrase: { viewModel.submitCertificatePassphrase($0) },
-            onCertificateCancel: { viewModel.cancelCertificate() },
-            onCertificateRemove: { viewModel.removeCertificate() }
+            certificate: CertificateActions(
+                onFile: { viewModel.certificateFilePicked($0) },
+                onPassphrase: { viewModel.submitCertificatePassphrase($0) },
+                onCancel: { viewModel.cancelCertificate() },
+                onRemove: { viewModel.removeCertificate() }
+            )
         )
         .onAppear { viewModel.appeared() }
         .task(id: pageToOpen) {
@@ -76,10 +78,7 @@ struct WelcomeScreen: View {
     let onResetDraft: () -> Void
     let onDismissInstanceSheet: () -> Void
     let onSaveInstance: () -> Void
-    var onCertificateFile: (URL) -> Void = { _ in }
-    var onCertificatePassphrase: (String) -> Void = { _ in }
-    var onCertificateCancel: () -> Void = {}
-    var onCertificateRemove: () -> Void = {}
+    let certificate: CertificateActions
 
     var body: some View {
         content
@@ -99,10 +98,7 @@ struct WelcomeScreen: View {
                         onReset: onResetDraft,
                         onDismiss: onDismissInstanceSheet,
                         onSave: onSaveInstance,
-                        onCertificateFile: onCertificateFile,
-                        onCertificatePassphrase: onCertificatePassphrase,
-                        onCertificateCancel: onCertificateCancel,
-                        onCertificateRemove: onCertificateRemove
+                        certificate: certificate
                     )
                 }
             }
@@ -340,7 +336,8 @@ private func welcomePreview(_ state: WelcomeUiState) -> some View {
         onDraftChange: { _ in },
         onResetDraft: {},
         onDismissInstanceSheet: {},
-        onSaveInstance: {}
+        onSaveInstance: {},
+        certificate: .inert
     )
 }
 

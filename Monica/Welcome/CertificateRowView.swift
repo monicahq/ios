@@ -5,6 +5,25 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// What the client certificate row reports: the file picked, the passphrase typed, giving up, and
+/// removing the certificate. One value for the sheet, whichever screen shows it.
+struct CertificateActions {
+    let onFile: (URL) -> Void
+    let onPassphrase: (String) -> Void
+    let onCancel: () -> Void
+    let onRemove: () -> Void
+
+    /// For previews: a sheet that does nothing.
+    static var inert: CertificateActions {
+        CertificateActions(
+            onFile: { _ in /* previews do nothing */ },
+            onPassphrase: { _ in /* previews do nothing */ },
+            onCancel: { /* previews do nothing */ },
+            onRemove: { /* previews do nothing */ }
+        )
+    }
+}
+
 /// The optional client certificate of an instance behind a proxy that asks for one: what is chosen,
 /// how to choose or remove it, and the passphrase of a file just picked. Stateless but for the
 /// passphrase being typed and the file picker being open.
@@ -13,10 +32,7 @@ struct CertificateRow: View {
     /// Counts the refusals of the sheet, so a second wrong passphrase is announced like the first.
     let attempts: Int
     let isDisabled: Bool
-    let onFile: (URL) -> Void
-    let onPassphrase: (String) -> Void
-    let onCancel: () -> Void
-    let onRemove: () -> Void
+    let actions: CertificateActions
 
     @State private var isImporting = false
     @State private var passphrase = ""
@@ -50,7 +66,7 @@ struct CertificateRow: View {
         .fileImporter(isPresented: $isImporting, allowedContentTypes: [.pkcs12]) { result in
             if case let .success(url) = result {
                 passphrase = ""
-                onFile(url)
+                actions.onFile(url)
             }
         }
         .onChange(of: choice) { old, new in
@@ -114,7 +130,7 @@ struct CertificateRow: View {
     }
 
     private var removeButton: some View {
-        Button("instance_certificate_remove", action: onRemove)
+        Button("instance_certificate_remove", action: actions.onRemove)
             .buttonStyle(TextButtonStyle())
             .disabled(isDisabled)
     }
@@ -144,7 +160,7 @@ struct CertificateRow: View {
             .textContentType(.password)
             .focused($isPassphraseFocused)
             .submitLabel(.done)
-            .onSubmit { onPassphrase(passphrase) }
+            .onSubmit { actions.onPassphrase(passphrase) }
             .accessibilityLabel(Text("instance_certificate_passphrase"))
             if let error {
                 ErrorText(message: String(localized: error.message))
@@ -163,12 +179,12 @@ struct CertificateRow: View {
     }
 
     private var addButton: some View {
-        Button("instance_certificate_add") { onPassphrase(passphrase) }
+        Button("instance_certificate_add") { actions.onPassphrase(passphrase) }
             .buttonStyle(PrimaryButtonStyle())
     }
 
     private var cancelButton: some View {
-        Button("instance_certificate_cancel", action: onCancel)
+        Button("instance_certificate_cancel", action: actions.onCancel)
             .buttonStyle(TextButtonStyle())
     }
 }

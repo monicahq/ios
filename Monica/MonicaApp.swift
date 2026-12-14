@@ -10,6 +10,7 @@ struct MonicaApp: App {
     @State private var welcome: WelcomeViewModel
     private let instanceRepository: InstanceRepository
     private let checker: InstanceChecker
+    private let certificates: KeychainClientCertificates
     private let vaultRepository: VaultRepository
     private let avatarRepository: AvatarRepository
     private let dashboardRepository: DashboardRepository
@@ -25,7 +26,7 @@ struct MonicaApp: App {
         let defaults = UserDefaults.standard
         let keychain = KeychainSecretStore(service: "com.monicahq.ios.auth")
         let certificates = KeychainClientCertificates(store: keychain)
-        keychain.wipeIfFreshInstall(defaults: defaults) { certificates.erase() }
+        keychain.wipeIfFreshInstall(defaults: defaults, certificates: certificates)
         let configuration = URLSessionConfiguration.ephemeral
         let instanceRepository = InstanceRepository(defaults: defaults)
         let checker = InstanceChecker(
@@ -47,6 +48,7 @@ struct MonicaApp: App {
         )
         self.instanceRepository = instanceRepository
         self.checker = checker
+        self.certificates = certificates
         vaultRepository = VaultRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
         avatarRepository = AvatarRepository(sessionManager: sessionManager)
         dashboardRepository = DashboardRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
@@ -81,10 +83,10 @@ struct MonicaApp: App {
                 contactPageRepository: contactPageRepository,
                 contactFileRepository: contactFileRepository,
                 knowledgeRepository: knowledgeRepository,
-                makeAccount: { [sessionManager, instanceRepository, checker, profileRepository] in
+                makeAccount: { [sessionManager, instanceRepository, checker, profileRepository, certificates] in
                     AccountViewModel(
                         sessionManager: sessionManager, instanceRepository: instanceRepository, checker: checker,
-                        profiles: profileRepository
+                        profiles: profileRepository, certificates: certificates
                     )
                 },
                 makeProfile: { [profileRepository] in ProfileViewModel(repository: profileRepository) },

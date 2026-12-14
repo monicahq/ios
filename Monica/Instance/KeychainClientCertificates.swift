@@ -51,10 +51,15 @@ struct KeychainClientCertificates: ClientCertificates {
 
     func save(_ pending: PendingCertificate, for base: String) throws {
         removeIdentity()
+        // No user presence is asked: a renewal runs in the background. The item is still readable
+        // only after the first unlock, on this device, by this app.
+        guard let access = SecAccessControlCreateWithFlags(
+            nil, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly, [], nil
+        ) else { throw WriteError(status: errSecParam) }
         let status = SecItemAdd([
             kSecValueRef: pending.identity,
             kSecAttrLabel: label,
-            kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+            kSecAttrAccessControl: access,
         ] as CFDictionary, nil)
         guard status == errSecSuccess else { throw WriteError(status: status) }
         try store.write(Record(instance: base, name: pending.name), for: .clientCertificate)

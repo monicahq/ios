@@ -14,7 +14,7 @@ struct AccountViewModelTests {
         try await harness.signIn()
         return AccountViewModel(
             sessionManager: harness.sessionManager, instanceRepository: harness.repository, checker: harness.checker,
-            profiles: harness.profileRepository
+            profiles: harness.profileRepository, certificates: harness.certificates
         )
     }
 
@@ -267,7 +267,7 @@ struct AccountViewModelTests {
 
         let viewModel = AccountViewModel(
             sessionManager: harness.sessionManager, instanceRepository: harness.repository, checker: harness.checker,
-            profiles: harness.profileRepository
+            profiles: harness.profileRepository, certificates: harness.certificates
         )
 
         #expect(viewModel.state.name == "Jan Scott")
