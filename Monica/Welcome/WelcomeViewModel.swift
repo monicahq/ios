@@ -14,13 +14,25 @@ final class WelcomeViewModel {
     private let instanceRepository: InstanceRepository
     private let checker: InstanceChecker
     private let sessionManager: SessionManager
+    private let certificates: any ClientCertificates
+    /// The certificate just opened, until it is saved with the address or dropped.
+    private var pendingCertificate: PendingCertificate?
+    /// The picked file, until its passphrase opens it, and what the sheet showed before.
+    private var pickedFile: Data?
+    private var choiceBeforePicking = CertificateChoice.unchanged(name: nil)
     /// The session generation whose end was already explained, so it is said once.
     private var explainedGeneration: Int?
 
-    init(instanceRepository: InstanceRepository, checker: InstanceChecker, sessionManager: SessionManager) {
+    init(
+        instanceRepository: InstanceRepository,
+        checker: InstanceChecker,
+        sessionManager: SessionManager,
+        certificates: any ClientCertificates
+    ) {
         self.instanceRepository = instanceRepository
         self.checker = checker
         self.sessionManager = sessionManager
+        self.certificates = certificates
         state = WelcomeUiState(instanceURL: instanceRepository.url)
         requireUsableAddress()
     }
@@ -97,7 +109,9 @@ final class WelcomeViewModel {
 
     func openInstanceSheet() {
         guard !state.signIn.isBusy else { return }
-        state.sheet = InstanceSheetState(draft: state.instanceURL)
+        pendingCertificate = nil
+        pickedFile = nil
+        state.sheet = InstanceSheetState(draft: state.instanceURL, certificate: savedChoice(for: state.instanceURL))
     }
 
     /// A new draft clears the error. The field also reports its text when it stops being edited
@@ -106,6 +120,7 @@ final class WelcomeViewModel {
         guard draft != state.sheet?.draft else { return }
         state.sheet?.draft = draft
         state.sheet?.error = nil
+        followDraftWithCertificate()
     }
 
     /// Puts the default address in the field. Nothing is saved until `saveInstance()`.
@@ -114,6 +129,8 @@ final class WelcomeViewModel {
     }
 
     func dismissInstanceSheet() {
+        pendingCertificate = nil
+        pickedFile = nil
         state.sheet = nil
         requireUsableAddress()
     }
@@ -125,19 +142,124 @@ final class WelcomeViewModel {
         state.sheet?.isChecking = true
         state.sheet?.error = nil
         do {
-            let description = try await checker.check(draft: sheet.draft)
+            let description = try await checker.check(draft: sheet.draft, certificate: certificateToCheck(sheet))
             // Closed while checking: the person changed their mind.
             guard state.sheet != nil else { return }
+            try keepCertificate(of: sheet, for: description.base)
             if description.base != state.instanceURL {
                 sessionManager.forgetPendingSignIn()
             }
             instanceRepository.setURL(description.base)
+            pendingCertificate = nil
             state = WelcomeUiState(instanceURL: description.base)
         } catch {
             guard state.sheet != nil else { return }
             state.sheet?.isChecking = false
             state.sheet?.error = error
             state.sheet?.refusals += 1
+        }
+    }
+
+    // MARK: Client certificate
+
+    /// The person picked a certificate file: its passphrase is asked next.
+    func certificateFilePicked(_ url: URL) {
+        guard let sheet = state.sheet, sheet.showsCertificate, !sheet.isChecking else { return }
+        if !sheet.certificate.isAskingPassphrase {
+            choiceBeforePicking = sheet.certificate
+        }
+        pickedFile = readPickedFile(url)
+        state.sheet?.certificate = .askingPassphrase(
+            file: url.lastPathComponent, error: pickedFile == nil ? .notACertificate : nil
+        )
+    }
+
+    /// Opens the picked file with the passphrase typed. Nothing is kept if it fails.
+    func submitCertificatePassphrase(_ passphrase: String) {
+        guard let pickedFile, case let .askingPassphrase(file, _) = state.sheet?.certificate else { return }
+        do {
+            let opened = try certificates.open(pickedFile, passphrase: passphrase)
+            pendingCertificate = opened
+            self.pickedFile = nil
+            state.sheet?.certificate = .chosen(name: opened.name)
+        } catch {
+            state.sheet?.certificate = .askingPassphrase(file: file, error: error)
+            state.sheet?.refusals += 1
+        }
+    }
+
+    /// The person gave up choosing: the sheet shows what it showed before.
+    func cancelCertificate() {
+        pickedFile = nil
+        state.sheet?.certificate = choiceBeforePicking
+        followDraftWithCertificate()
+    }
+
+    /// Drops the chosen certificate, or marks the saved one to be erased when saving.
+    func removeCertificate() {
+        guard let sheet = state.sheet, !sheet.isChecking else { return }
+        switch sheet.certificate {
+        case .chosen:
+            pendingCertificate = nil
+            let saved = savedChoice(for: state.instanceURL)
+            state.sheet?.certificate = saved
+            followDraftWithCertificate()
+        case .unchanged(name: .some):
+            state.sheet?.certificate = .removed
+        case .unchanged(name: nil), .askingPassphrase, .removed:
+            break
+        }
+    }
+
+    /// What the sheet shows for `address` when nothing was done to the certificate.
+    private func savedChoice(for address: String) -> CertificateChoice {
+        .unchanged(name: certificates.name(for: address))
+    }
+
+    /// The address being typed decides whether the row exists, and what is saved for it: a
+    /// certificate chosen for one address never goes to the hosted service (it is dropped), and
+    /// an unchanged row shows what is saved for the address typed, which is nothing for another one.
+    private func followDraftWithCertificate() {
+        guard let sheet = state.sheet else { return }
+        guard sheet.showsCertificate else {
+            pendingCertificate = nil
+            pickedFile = nil
+            state.sheet?.certificate = .unchanged(name: nil)
+            return
+        }
+        if case .unchanged = sheet.certificate,
+           case let .success(address) = normalizeInstanceURL(sheet.draft, allowsHTTP: checker.allowsHTTP)
+        {
+            state.sheet?.certificate = savedChoice(for: address)
+        }
+    }
+
+    /// What the check presents: the new certificate, none when it is removed, else the saved one.
+    private func certificateToCheck(_ sheet: InstanceSheetState) -> (any CertificateSource)? {
+        switch sheet.certificate {
+        case .chosen: pendingCertificate
+        case .removed: NoCertificate()
+        case .unchanged, .askingPassphrase: nil
+        }
+    }
+
+    /// Once the instance accepted the address: saves the chosen certificate with it, erases the
+    /// removed one, and erases the one of an instance the person leaves.
+    private func keepCertificate(of sheet: InstanceSheetState, for base: String) throws(AuthError) {
+        switch sheet.certificate {
+        case .chosen:
+            guard let pendingCertificate else { return }
+            do {
+                try certificates.save(pendingCertificate, for: base)
+            } catch {
+                throw .certificateUnavailable
+            }
+        case .removed:
+            certificates.erase()
+        case .unchanged, .askingPassphrase:
+            if base != state.instanceURL {
+                certificates.erase()
+            }
         }
     }
 

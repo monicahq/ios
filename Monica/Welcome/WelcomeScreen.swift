@@ -21,7 +21,11 @@ struct WelcomeRoute: View {
             onDraftChange: { viewModel.changeDraft($0) },
             onResetDraft: { viewModel.resetDraft() },
             onDismissInstanceSheet: { viewModel.dismissInstanceSheet() },
-            onSaveInstance: { Task { await viewModel.saveInstance() } }
+            onSaveInstance: { Task { await viewModel.saveInstance() } },
+            onCertificateFile: { viewModel.certificateFilePicked($0) },
+            onCertificatePassphrase: { viewModel.submitCertificatePassphrase($0) },
+            onCertificateCancel: { viewModel.cancelCertificate() },
+            onCertificateRemove: { viewModel.removeCertificate() }
         )
         .onAppear { viewModel.appeared() }
         .task(id: pageToOpen) {
@@ -72,6 +76,10 @@ struct WelcomeScreen: View {
     let onResetDraft: () -> Void
     let onDismissInstanceSheet: () -> Void
     let onSaveInstance: () -> Void
+    var onCertificateFile: (URL) -> Void = { _ in }
+    var onCertificatePassphrase: (String) -> Void = { _ in }
+    var onCertificateCancel: () -> Void = {}
+    var onCertificateRemove: () -> Void = {}
 
     var body: some View {
         content
@@ -90,7 +98,11 @@ struct WelcomeScreen: View {
                         onDraftChange: onDraftChange,
                         onReset: onResetDraft,
                         onDismiss: onDismissInstanceSheet,
-                        onSave: onSaveInstance
+                        onSave: onSaveInstance,
+                        onCertificateFile: onCertificateFile,
+                        onCertificatePassphrase: onCertificatePassphrase,
+                        onCertificateCancel: onCertificateCancel,
+                        onCertificateRemove: onCertificateRemove
                     )
                 }
             }

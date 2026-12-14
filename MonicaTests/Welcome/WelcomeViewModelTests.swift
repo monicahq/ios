@@ -11,7 +11,10 @@ struct WelcomeViewModelTests {
     private let harness = Harness()
 
     private func viewModel() -> WelcomeViewModel {
-        WelcomeViewModel(instanceRepository: harness.repository, checker: harness.checker, sessionManager: harness.sessionManager)
+        WelcomeViewModel(
+            instanceRepository: harness.repository, checker: harness.checker, sessionManager: harness.sessionManager,
+            certificates: harness.certificates
+        )
     }
 
     private func viewModelWithOpenSheet() -> WelcomeViewModel {

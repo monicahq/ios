@@ -116,3 +116,5 @@ Chronological list of every feature and improvement. Maintained with the `featur
 * Knowledge: Without a connection, the folders and every note already opened stay readable from the copy on the phone, with "Not up to date".
 * Vaults: The vault switcher at the top of a vault now opens a full-width sheet listing your vaults, their contacts count and the current one checked, instead of a small menu, so long names stay readable.
 * Vaults: The tab bar at the bottom of a vault now shows only icons, without the text under them. VoiceOver still reads each name, and the current tab keeps its filled icon.
+* Instance: An instance behind a proxy that requires a client certificate can now be used: the instance sheet offers an optional Client certificate, chosen from a .p12 file with its passphrase, presented to that instance only and forgotten when the instance changes.
+* Instance: When the instance requires, refuses or can no longer find the certificate, the sheet says so and offers to choose another one, without signing you out.

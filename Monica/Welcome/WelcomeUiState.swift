@@ -15,6 +15,33 @@ struct InstanceSheetState: Equatable {
     /// How many times saving was refused while the sheet is open. Each refusal is announced to
     /// VoiceOver, even when the same error was already shown.
     var refusals = 0
+    /// The client certificate: the saved one, or what the person is doing with it.
+    var certificate = CertificateChoice.unchanged(name: nil)
+
+    /// Whether the sheet offers a client certificate for this address.
+    var showsCertificate: Bool {
+        showsCertificateChoice(draft)
+    }
+}
+
+/// What the instance sheet shows about the client certificate, and what saving will do with it.
+enum CertificateChoice: Equatable {
+    /// What is saved for the address (`nil`: none). Saving leaves it as it is.
+    case unchanged(name: String?)
+    /// A file was picked and its passphrase is asked, after a refusal with its reason.
+    case askingPassphrase(file: String, error: CertificateImportError?)
+    /// Opened and ready: saved with the address once the instance accepts it.
+    case chosen(name: String)
+    /// The saved one is erased when the sheet is saved.
+    case removed
+
+    var isAskingPassphrase: Bool {
+        if case .askingPassphrase = self {
+            true
+        } else {
+            false
+        }
+    }
 }
 
 /// Where logging in or signing up stands.

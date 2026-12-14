@@ -13,6 +13,12 @@ enum AuthError: Error, Equatable {
     case unreachable
     case timeout
     case certificate
+    /// The instance asks for a client certificate and none is chosen.
+    case certificateRequired
+    /// The instance did not accept the client certificate that was chosen.
+    case certificateRejected
+    /// The chosen client certificate can no longer be read on this phone.
+    case certificateUnavailable
     case moved
     case notMonica
     case monicaTooOld
@@ -45,6 +51,9 @@ enum AuthError: Error, Equatable {
         case .unreachable: "auth_error_unreachable"
         case .timeout: "auth_error_timeout"
         case .certificate: "auth_error_certificate"
+        case .certificateRequired: "auth_error_certificate_required"
+        case .certificateRejected: "auth_error_certificate_rejected"
+        case .certificateUnavailable: "auth_error_certificate_unavailable"
         case .moved: "auth_error_moved"
         case .notMonica: "auth_error_not_monica"
         case .monicaTooOld: "auth_error_monica_too_old"
@@ -66,10 +75,10 @@ enum AuthError: Error, Equatable {
         }
     }
 
-    /// True when the instance could not be reached at all: the session is kept and the request can
-    /// be tried again later.
+    /// True when the instance could not be reached at all, or its proxy refused the client
+    /// certificate: the session is kept and the request can be tried again later.
     var isNetwork: Bool {
-        [.unreachable, .timeout].contains(self)
+        [.unreachable, .timeout, .certificateRequired, .certificateRejected, .certificateUnavailable].contains(self)
     }
 
     /// The error a failed request stands for. Network failures keep their kind; anything else
@@ -89,9 +98,12 @@ enum AuthError: Error, Equatable {
         case .cannotFindHost, .cannotConnectToHost, .notConnectedToInternet, .networkConnectionLost,
              .dnsLookupFailed, .internationalRoamingOff, .dataNotAllowed, .callIsActive:
             self = .unreachable
+        case .clientCertificateRequired:
+            self = .certificateRequired
+        case .clientCertificateRejected:
+            self = .certificateRejected
         case .serverCertificateHasBadDate, .serverCertificateUntrusted, .serverCertificateHasUnknownRoot,
-             .serverCertificateNotYetValid, .clientCertificateRejected, .clientCertificateRequired,
-             .secureConnectionFailed, .appTransportSecurityRequiresSecureConnection:
+             .serverCertificateNotYetValid, .secureConnectionFailed, .appTransportSecurityRequiresSecureConnection:
             self = .certificate
         case .cancelled:
             self = .cancelled

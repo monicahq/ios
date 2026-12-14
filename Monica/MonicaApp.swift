@@ -24,10 +24,16 @@ struct MonicaApp: App {
     init() {
         let defaults = UserDefaults.standard
         let keychain = KeychainSecretStore(service: "com.monicahq.ios.auth")
-        keychain.wipeIfFreshInstall(defaults: defaults)
+        let certificates = KeychainClientCertificates(store: keychain)
+        keychain.wipeIfFreshInstall(defaults: defaults) { certificates.erase() }
         let configuration = URLSessionConfiguration.ephemeral
         let instanceRepository = InstanceRepository(defaults: defaults)
-        let checker = InstanceChecker(configuration: configuration, appVersion: appVersion, allowsHTTP: allowsHTTPInstances)
+        let checker = InstanceChecker(
+            configuration: configuration,
+            certificates: certificates,
+            appVersion: appVersion,
+            allowsHTTP: allowsHTTPInstances
+        )
         let offlineCopy = OfflineCopy(
             directory: URL.applicationSupportDirectory.appending(path: "OfflineCopy", directoryHint: .isDirectory),
             isProtectedDataAvailable: { UIApplication.shared.isProtectedDataAvailable }
@@ -35,6 +41,7 @@ struct MonicaApp: App {
         let sessionManager = SessionManager(
             store: keychain,
             configuration: configuration,
+            certificates: certificates,
             deviceName: Self.deviceName(),
             offlineCopy: offlineCopy
         )
@@ -56,7 +63,8 @@ struct MonicaApp: App {
         _welcome = State(initialValue: WelcomeViewModel(
             instanceRepository: instanceRepository,
             checker: checker,
-            sessionManager: sessionManager
+            sessionManager: sessionManager,
+            certificates: certificates
         ))
     }
 

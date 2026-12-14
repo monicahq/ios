@@ -41,6 +41,78 @@ final class FakeSecretStore: SecretStore {
 
 private struct Refused: Error {}
 
+/// The client certificate, in memory: what the sheet saves and the clients present, without the
+/// Keychain. Opening a file works on the test certificates only, so `PendingCertificate`s are real.
+final class FakeClientCertificates: ClientCertificates {
+    private struct Saved {
+        var base: String
+        var pending: PendingCertificate
+    }
+
+    private struct State {
+        var saved: Saved?
+        var unavailable = false
+        var saves = 0
+        var erases = 0
+    }
+
+    private let state = Mutex(State())
+    private let real = KeychainClientCertificates(store: FakeSecretStore(), label: "com.monicahq.ios.tests.\(UUID().uuidString)")
+    private let failsSaves: Bool
+
+    init(failsSaves: Bool = false) {
+        self.failsSaves = failsSaves
+    }
+
+    /// Makes the saved certificate unreadable, like a Keychain that lost it.
+    var isUnavailable: Bool {
+        get { state.withLock { $0.unavailable } }
+        set { state.withLock { $0.unavailable = newValue } }
+    }
+
+    var saveCount: Int {
+        state.withLock { $0.saves }
+    }
+
+    var eraseCount: Int {
+        state.withLock { $0.erases }
+    }
+
+    var savedBase: String? {
+        state.withLock { $0.saved?.base }
+    }
+
+    func open(_ file: Data, passphrase: String) throws(CertificateImportError) -> PendingCertificate {
+        try real.open(file, passphrase: passphrase)
+    }
+
+    func save(_ pending: PendingCertificate, for base: String) throws {
+        if failsSaves {
+            throw Refused()
+        }
+        state.withLock {
+            $0.saved = Saved(base: base, pending: pending)
+            $0.saves += 1
+        }
+    }
+
+    func erase() {
+        state.withLock {
+            $0.saved = nil
+            $0.erases += 1
+        }
+    }
+
+    func name(for base: String) -> String? {
+        state.withLock { $0.saved }.flatMap { $0.base == base ? $0.pending.name : nil }
+    }
+
+    func credential(for base: String) -> CertificateCredential {
+        guard let saved = state.withLock({ $0.saved }), saved.base == base else { return .none }
+        return isUnavailable ? .unavailable : .ready(saved.pending.credential)
+    }
+}
+
 /// Whether the phone has been unlocked since its restart, set by the test.
 final class ProtectedData: Sendable {
     private let available = Mutex(true)
@@ -69,6 +141,7 @@ final class FakeClock: Sendable {
 struct Harness {
     let monica: FakeMonica
     let store: FakeSecretStore
+    let certificates = FakeClientCertificates()
     let clock: FakeClock
     let repository: InstanceRepository
     let checker: InstanceChecker
@@ -102,11 +175,17 @@ struct Harness {
         self.clock = clock
         repository = InstanceRepository(defaults: temporaryDefaults())
         repository.setURL(monica.base)
-        checker = InstanceChecker(configuration: FakeMonica.configuration, appVersion: appVersion, allowsHTTP: false)
+        checker = InstanceChecker(
+            configuration: FakeMonica.configuration,
+            certificates: certificates,
+            appVersion: appVersion,
+            allowsHTTP: false
+        )
         offlineCopy = OfflineCopy(directory: copyFolder, isProtectedDataAvailable: { [protectedData] in protectedData.isAvailable })
         sessionManager = SessionManager(
             store: store,
             configuration: FakeMonica.configuration,
+            certificates: certificates,
             deviceName: "iPhone · iOS 26.1",
             offlineCopy: offlineCopy,
             now: { [clock] in clock.now }
