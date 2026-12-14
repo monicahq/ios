@@ -64,10 +64,10 @@ struct VaultTabBarView: View {
             // by the Large Content Viewer below.
             Image(systemName: isSelected ? "\(symbol).fill" : symbol)
                 .font(.title3)
-            .foregroundStyle(Color.ink)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(isSelected ? Color.hairline : .clear, in: Capsule())
-            .contentShape(Capsule())
+                .foregroundStyle(Color.ink)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(isSelected ? Color.hairline : .clear, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(FloatingButtonStyle())
         .disabled(tab == nil)
