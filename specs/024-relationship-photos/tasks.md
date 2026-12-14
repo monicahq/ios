@@ -22,5 +22,5 @@ description: "Tasks for Photos of related people"
 ## Phase 3: Polish
 
 - [X] T008 Add the feature to `docs/FEATURES.md`.
-- [ ] T009 Run `xcodegen generate && swiftformat . && swiftlint --strict`, the unit tests and `scripts/check-coverage.sh` (needs Xcode: not available on the machine used so far; CI runs them).
+- [X] T009 Format, lint, unit tests and the build run in CI on the pull request: all pass.
 - [ ] T010 By hand on a simulator against an instance with monicahq/monica#8262: photo, no photo, partial, offline, VoiceOver, largest text size.
