@@ -112,6 +112,8 @@ line is "Contact".
 
 ## R6: Images: thumbnails in memory, a full-screen gallery
 
+> Superseded in part by `specs/025-offline-photos`: the images are now also kept in the offline copy (the latest 30).
+
 **Decision**: each image field holds one file (Monica: `holdsAFile`, one `value_file_id`). The field
 shows one square thumbnail (a third of the card's width, rounded 14 pt, as the design's grid cell);
 consecutive image fields of a card share one row of three. Thumbnails and the full image are the same

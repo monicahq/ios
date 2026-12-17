@@ -52,6 +52,8 @@ Every decision below was taken by reading the app's code (`Data/Vaults`, `Data/O
 
 ## R4. Where photos live: memory only
 
+> Superseded by `specs/025-offline-photos`: photos are now also kept in the offline copy.
+
 - **Decision**: a new `Data/Contacts/AvatarRepository` (`@MainActor final class`) returns a photo's
   bytes for an address. It keeps what it fetched in a dictionary in memory, keyed by address, for at
   most one hour (the instance's `max-age=3600`), up to 200 entries (the oldest dropped first), and

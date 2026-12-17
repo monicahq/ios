@@ -60,9 +60,10 @@ repository also removes each file as soon as its preview closes.
   the `PendingChange` queue and the API's idempotency key and precondition).
 - Keep instance data on the phone anywhere else (`UserDefaults`, files outside `downloads`,
   Keychain, logs).
-- Keep a contact's photo, or its address, in the copy: photos live in memory only
-  (`AvatarRepository`, `specs/005-vaults-list-details`), and offline faces show initials. The
-  images of a template page follow the same rule (`specs/010-contact-page-fields`).
+- Keep a photo anywhere but the copy. Photos are `CachedPhoto` rows (since
+  `specs/025-offline-photos`), written only by `AvatarRepository`: the latest 200 faces and 30
+  pictures, an hour of freshness, dropped on a 404, erased with the copy. (They stayed in memory
+  only before: `specs/005-vaults-list-details`, `specs/010-contact-page-fields`.)
 - Open, erase or move the store itself.
 
 ## Strings (English / French)

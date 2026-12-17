@@ -170,6 +170,9 @@ and brings the vault screens in line. Same rules as the Android app's Principle 
   without a successful contact with the instance (or when the phone's clock is earlier than that
   contact). Erasure is done in one place and covers every kind of data kept: no feature erases its
   own copy.
+- Photos (faces, the person's own photo, pictures held by a contact's fields) are instance data like
+  any other: they are kept only in the copy, with the same protection and the same erasure, never
+  in memory beyond the session nor anywhere else on the phone.
 - Exceptions, which a spec MUST name explicitly when it uses them: searches answered by the server,
   billing, instance administration, and any action that writes.
 - Unit tests cover, for each such screen, the copy shown offline, the "not up to date" state, the
@@ -223,4 +226,4 @@ never outlives the session that loaded it.
 - Versioning follows semantic versioning: MAJOR for removing or redefining a principle, MINOR for
   adding a principle or materially expanding guidance, PATCH for wording and clarifications.
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-11-27
+**Version**: 2.1.1 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-17
