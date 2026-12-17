@@ -44,15 +44,15 @@ struct ContactUiStateTests {
 
     // MARK: Header
 
-    @Test func `the face carries the photo's address only from the instance's answer`() {
+    @Test func `the face carries the photo's address, from the copy too`() {
         var state = loadedState()
 
         #expect(state.face?.avatarURL?.absoluteString == "https://monica.test/api/v1/vaults/personal/contacts/chandlerbing/avatar")
         #expect(state.faceAddresses.count == 1)
 
         state.contact = .loaded(summary(), staleSince: now)
-        #expect(state.face?.avatarURL == nil)
-        #expect(state.faceAddresses.isEmpty)
+        #expect(state.face?.avatarURL?.absoluteString == "https://monica.test/api/v1/vaults/personal/contacts/chandlerbing/avatar")
+        #expect(state.faceAddresses.count == 1)
 
         state.contact = .loaded(summary(hasPhoto: false), staleSince: nil)
         #expect(state.face?.avatarURL == nil)

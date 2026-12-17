@@ -206,13 +206,14 @@ struct OfflineCopyTests {
         context.insert(CachedKnowledgeNote(
             serverID: "n1", vaultID: "v1", folderID: "f1", title: "Paint", createdAt: start, serverUpdatedAt: nil, syncedAt: start
         ))
+        context.insert(CachedPhoto(address: "https://monica.test/photo", kind: "face", content: Data("photo".utf8), syncedAt: start))
         copy.save()
 
         copy.erase()
         copy.open(owner: owner, now: start)
 
         let reopened = try #require(copy.context)
-        #expect(OfflineSchema.models.count == 10)
+        #expect(OfflineSchema.models.count == 11)
         #expect(try reopened.fetchCount(FetchDescriptor<CachedContactPart>()) == 0)
         #expect(try reopened.fetchCount(FetchDescriptor<CachedContact>()) == 0)
         #expect(try reopened.fetchCount(FetchDescriptor<CachedVault>()) == 0)
@@ -222,6 +223,7 @@ struct OfflineCopyTests {
         #expect(try reopened.fetchCount(FetchDescriptor<CachedAccountPart>()) == 0)
         #expect(try reopened.fetchCount(FetchDescriptor<CachedKnowledgeFolder>()) == 0)
         #expect(try reopened.fetchCount(FetchDescriptor<CachedKnowledgeNote>()) == 0)
+        #expect(try reopened.fetchCount(FetchDescriptor<CachedPhoto>()) == 0)
         #expect(try reopened.fetch(FetchDescriptor<CopyInfo>()).map(\.lastContactAt) == [start])
     }
 

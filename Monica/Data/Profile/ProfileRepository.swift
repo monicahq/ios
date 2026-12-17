@@ -137,7 +137,6 @@ final class ProfileRepository {
     /// already ended every token, and the offline copy is erased.
     func deleteAccount(password: String) async throws(ApiError) {
         try await send("DELETE", "", json: Self.json(["password": password])).succeeded()
-        photos = [:]
         sessionManager.accountDeleted()
     }
 
@@ -175,8 +174,8 @@ final class ProfileRepository {
         }
         if previous?.hasPhoto != profile.hasPhoto || previous?.updatedAt != profile.updatedAt {
             // A new, removed or replaced photo: fetched again rather than waiting for the hour the
-            // instance allows, since the app keeps no URL cache.
-            photos = [:]
+            // kept one is trusted.
+            avatars.forget(PhotoSize.allCases.compactMap(photoAddress))
         }
         store(profile)
         sessionManager.updatePerson(name: profile.name, email: profile.email)
@@ -201,14 +200,6 @@ final class ProfileRepository {
         var descriptor = FetchDescriptor<CachedProfile>()
         descriptor.fetchLimit = 1
         return try? offlineCopy.context?.fetch(descriptor).first
-    }
-
-    /// Empties the photos when they belong to another session than the current one, or to none.
-    private func forgetAnotherSession() {
-        let current = sessionManager.session?.copyOwner
-        guard current != photoOwner else { return }
-        photos = [:]
-        photoOwner = current
     }
 
     private static func json(_ body: [String: String]) -> Data {

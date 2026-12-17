@@ -144,7 +144,7 @@ struct AvatarRepositoryOfflineTests {
     @Test func `several photos are read from the copy at once`() async throws {
         try await signedIn(photos: 2)
         _ = try await harness.avatarRepository.avatar(at: address("p1"))
-        let known = try await relaunchedRepository().cached(at: [address("p1"), address("p2")])
+        let known = try relaunchedRepository().cached(at: [address("p1"), address("p2")])
 
         #expect(try known == [address("p1"): photo])
     }

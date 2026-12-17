@@ -229,7 +229,7 @@ struct ContactViewModelTests {
         #expect(state.pages.staleSince == loadedAt)
         #expect(state.timeline.staleSince == loadedAt)
         #expect(state.staleSince == loadedAt)
-        #expect(state.faceAddresses.isEmpty)
+        #expect(state.faceAddresses.count == 1)
     }
 
     @Test func `offline, a part never kept says why, alone`() async throws {
