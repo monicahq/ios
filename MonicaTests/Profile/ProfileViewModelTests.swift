@@ -273,4 +273,18 @@ struct ProfileViewModelTests {
         #expect(harness.profileRepository.cached() == nil)
         #expect(ProfileViewModel(repository: harness.profileRepository).state.profile == nil)
     }
+
+    @Test func `offline, the page shows the photo the phone holds`() async throws {
+        harness.monica.settings.person.photo = Data([4, 5])
+        let first = try await loadedViewModel()
+        #expect(first.state.photo == Data([4, 5]))
+        harness.clock.advance(by: 7200)
+        harness.monica.settings.unreachable = true
+
+        let viewModel = ProfileViewModel(repository: harness.profileRepository)
+        await viewModel.load()
+
+        #expect(viewModel.state.photo == Data([4, 5]))
+        #expect(viewModel.state.staleSince != nil)
+    }
 }

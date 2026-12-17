@@ -13,7 +13,9 @@ struct AvatarRepositoryTests {
     private let repository: AvatarRepository
 
     init() {
-        repository = AvatarRepository(sessionManager: harness.sessionManager, now: { [clock = harness.clock] in clock.now })
+        repository = AvatarRepository(
+            sessionManager: harness.sessionManager, offlineCopy: harness.offlineCopy, now: { [clock = harness.clock] in clock.now }
+        )
     }
 
     /// Signs in to an account whose one vault has `count` faces with a photo, `p1`, `p2`…
@@ -59,6 +61,7 @@ struct AvatarRepositoryTests {
 
         for contact in 1 ... 201 {
             _ = try await repository.avatar(at: address("p\(contact)"))
+            harness.clock.advance(by: 1)
         }
         _ = try await repository.avatar(at: address("p201"))
         _ = try await repository.avatar(at: address("p2"))
