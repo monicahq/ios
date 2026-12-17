@@ -69,7 +69,7 @@ struct ProfileUiState: Equatable {
 
     /// The profile as last known; nil before the first answer when none was kept.
     var profile: Profile?
-    /// The 192 pixel photo, in memory only.
+    /// The 192 pixel photo, kept with the photos in the offline copy.
     var photo: Data?
     /// Set when the page shows the copy kept on the phone because the instance cannot be reached.
     var staleSince: Date?

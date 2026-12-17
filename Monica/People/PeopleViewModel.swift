@@ -129,13 +129,18 @@ final class PeopleViewModel {
         await loadMore()
     }
 
-    /// Loads the photo of a person's face as their row appears, once. A photo that cannot be
-    /// loaded leaves the face's initials.
+    /// Loads the photo of a person's face as their row appears, once; one already shown is asked
+    /// again when its hour is over. A photo that cannot be loaded leaves the face's initials (or the
+    /// photo the phone holds).
     func loadAvatar(for row: ContactRow) async {
-        guard let address = state.face(of: row).avatarURL, state.avatars[address] == nil,
-              let data = await avatars.avatar(at: address)
-        else { return }
+        guard let address = state.face(of: row).avatarURL, let data = await avatars.avatar(at: address) else { return }
         state.avatars[address] = data
+    }
+
+    /// Shows at once the photos of the people listed that the phone already holds.
+    private func seedPhotos() {
+        let missing = state.rows.compactMap { state.face(of: $0).avatarURL }.filter { state.avatars[$0] == nil }
+        state.avatars.merge(avatars.cached(at: missing)) { current, _ in current }
     }
 
     // MARK: Loading
@@ -153,12 +158,14 @@ final class PeopleViewModel {
         if !keepingRows || state.rows.isEmpty {
             // A "not up to date" line already shown stays until the instance answers.
             state.list = cached.map { copy(of: $0, staleSince: state.staleSince) } ?? .loading
+            seedPhotos()
         }
         do {
             let page = try await contacts.page(vaultID: id, filter: state.filter, query: state.query, page: 1)
             guard asked == generation else { return }
             pagesLoaded = 1
             state.list = .loaded(rows: page.rows, total: page.total, staleSince: nil)
+            seedPhotos()
         } catch {
             guard asked == generation else { return }
             switch error {

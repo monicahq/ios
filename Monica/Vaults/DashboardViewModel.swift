@@ -56,6 +56,12 @@ final class DashboardViewModel {
         }
     }
 
+    /// Shows at once the photos of the faces shown that the phone already holds.
+    private func seedPhotos() {
+        let missing = state.faceAddresses.filter { state.avatars[$0] == nil }
+        state.avatars.merge(avatars.cached(at: missing)) { current, _ in current }
+    }
+
     /// Loads the photos of the faces shown that are not loaded yet, each shown as it arrives. A
     /// photo that cannot be loaded leaves the face's initials.
     func loadAvatars() async {
@@ -81,9 +87,11 @@ final class DashboardViewModel {
         // A "not up to date" line already shown stays until the instance answers.
         let shownStale = state.vault.staleSince
         state.vault = cached.map { .loaded($0.value, staleSince: shownStale) } ?? .loading
+        seedPhotos()
         do {
             let vault = try await vaults.vault(id: id)
             state.vault = .loaded(vault, staleSince: nil)
+            seedPhotos()
             if state.vaults.isEmpty {
                 state.vaults = [vault]
             }
@@ -113,8 +121,10 @@ final class DashboardViewModel {
         let cached = dashboard.cachedSection(kind, vaultID: id)
         let shownStale = state.sections[kind]?.staleSince
         state.sections[kind] = cached.map { .loaded($0.value, staleSince: shownStale) } ?? .loading
+        seedPhotos()
         do {
             state.sections[kind] = try await .loaded(dashboard.section(kind, vaultID: id), staleSince: nil)
+            seedPhotos()
         } catch {
             switch error {
             case .failed(.sessionEnded), .failed(.sessionExpired), .failed(.cancelled):

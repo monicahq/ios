@@ -20,6 +20,11 @@ final class VaultRepository {
     private let offlineCopy: OfflineCopy
     private let now: () -> Date
 
+    /// The instance address, under which contacts' photos are asked; nil while signed out.
+    var instanceBase: String? {
+        sessionManager.session?.instance
+    }
+
     init(sessionManager: SessionManager, offlineCopy: OfflineCopy, now: @escaping () -> Date = Date.init) {
         self.sessionManager = sessionManager
         self.offlineCopy = offlineCopy
@@ -196,7 +201,7 @@ private extension CachedVault {
             contactCount: contactCount,
             updatedAt: serverUpdatedAt,
             lastVisitedAt: lastVisitedAt,
-            // No photo address is kept: offline, faces show initials and no photo is asked.
+            // No photo address is kept: the photo kept with the photos is found again by its address.
             faces: faces?.map { Face(id: $0.id, name: $0.name) },
             upcomingReminderCount: upcomingReminderCount
         )

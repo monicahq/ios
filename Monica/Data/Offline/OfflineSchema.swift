@@ -112,7 +112,7 @@ enum OfflineSchemaV2: VersionedSchema {
         [OfflineSchemaV1.CopyInfo.self, OfflineSchemaV1.Freshness.self, CachedVault.self]
     }
 
-    /// One face of a vault, without its photo's address: no photo is kept on the phone.
+    /// One face of a vault, without its photo's address: the photo itself is a `CachedPhoto`, found again by its address.
     struct CachedFace: Codable, Hashable {
         var id: String
         var name: String
@@ -262,7 +262,7 @@ enum OfflineSchemaV4: VersionedSchema {
         var lastSpokeYear: Int?
         var lastSpokeMonth: Int?
         var lastSpokeDay: Int?
-        /// Whether the instance holds a photo; never the photo itself.
+        /// Whether the instance holds a photo; the photo itself is a `CachedPhoto`.
         var hasPhoto: Bool
         /// Its index in Everybody, Favourites and Partial; nil when not in that list.
         var allPosition: Int?
@@ -345,7 +345,7 @@ enum OfflineSchemaV4: VersionedSchema {
 }
 
 /// The current version of the offline copy.
-typealias OfflineSchema = OfflineSchemaV8
+typealias OfflineSchema = OfflineSchemaV9
 typealias CopyInfo = OfflineSchemaV1.CopyInfo
 typealias Freshness = OfflineSchemaV1.Freshness
 typealias CachedVault = OfflineSchemaV2.CachedVault
@@ -357,13 +357,14 @@ typealias CachedProfile = OfflineSchemaV6.CachedProfile
 typealias CachedAccountPart = OfflineSchemaV7.CachedAccountPart
 typealias CachedKnowledgeFolder = OfflineSchemaV8.CachedKnowledgeFolder
 typealias CachedKnowledgeNote = OfflineSchemaV8.CachedKnowledgeNote
+typealias CachedPhoto = OfflineSchemaV9.CachedPhoto
 
 /// How a store of an older schema becomes the current one.
 enum OfflineMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
         [
             OfflineSchemaV1.self, OfflineSchemaV2.self, OfflineSchemaV3.self, OfflineSchemaV4.self, OfflineSchemaV5.self,
-            OfflineSchemaV6.self, OfflineSchemaV7.self, OfflineSchemaV8.self,
+            OfflineSchemaV6.self, OfflineSchemaV7.self, OfflineSchemaV8.self, OfflineSchemaV9.self,
         ]
     }
 
@@ -376,6 +377,7 @@ enum OfflineMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: OfflineSchemaV5.self, toVersion: OfflineSchemaV6.self),
             .lightweight(fromVersion: OfflineSchemaV6.self, toVersion: OfflineSchemaV7.self),
             .lightweight(fromVersion: OfflineSchemaV7.self, toVersion: OfflineSchemaV8.self),
+            .lightweight(fromVersion: OfflineSchemaV8.self, toVersion: OfflineSchemaV9.self),
         ]
     }
 }

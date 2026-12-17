@@ -21,7 +21,7 @@ enum OfflineSchemaV6: VersionedSchema {
     }
 
     /// The person as the instance last answered `/api/v1/me`, with the five sync fields every record
-    /// carries. Replaced whole at each answer, so kept as JSON. Never the photo: photos stay in memory.
+    /// carries. Replaced whole at each answer, so kept as JSON. Never the photo: photos are rows of their own (`OfflineSchemaV9.CachedPhoto`).
     @Model
     final class CachedProfile {
         @Attribute(.unique) var localID: UUID

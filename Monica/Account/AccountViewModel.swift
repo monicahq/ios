@@ -38,6 +38,7 @@ final class AccountViewModel {
             instanceURL: sessionManager.session?.instance ?? instanceRepository.url,
             email: cached?.email ?? sessionManager.session?.email ?? ""
         )
+        state.photo = profiles.cachedPhoto(.small)
     }
 
     /// Reloads who the person is, and their photo. Renews access on the way when it expired; an ended

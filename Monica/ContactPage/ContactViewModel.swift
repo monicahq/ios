@@ -81,11 +81,18 @@ final class ContactViewModel {
     /// Loads the photo of the face, the photos of the people linked, and the images of the page shown,
     /// when not loaded yet. A photo that cannot be loaded leaves the initials; an image, its placeholder.
     func loadAvatars() async {
-        for address in state.allAddresses where state.avatars[address] == nil {
-            if let data = await avatars.avatar(at: address) {
+        let pictures = Set(state.pictureAddresses)
+        for address in state.allAddresses {
+            if let data = await avatars.avatar(at: address, kind: pictures.contains(address) ? .picture : .face) {
                 state.avatars[address] = data
             }
         }
+    }
+
+    /// Shows at once the photos and images of the page that the phone already holds.
+    private func seedPhotos() {
+        let missing = state.allAddresses.filter { state.avatars[$0] == nil }
+        state.avatars.merge(avatars.cached(at: missing)) { current, _ in current }
     }
 
     // MARK: Favourite
@@ -226,8 +233,10 @@ final class ContactViewModel {
         // A "not up to date" line already shown stays until the instance answers.
         let shownStale = staleSince(of: part)
         show(cached.map { .loaded($0.value, staleSince: shownStale) } ?? .loading, part: part)
+        seedPhotos()
         do {
             try await show(.loaded(repository.part(part, vaultID: vaultID, contactID: contactID), staleSince: nil), part: part)
+            seedPhotos()
         } catch {
             switch error {
             case .failed(.sessionEnded), .failed(.sessionExpired), .failed(.cancelled):
