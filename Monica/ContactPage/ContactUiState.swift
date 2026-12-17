@@ -181,29 +181,28 @@ struct ContactUiState: Equatable {
         ].compactMap(\.self).min()
     }
 
-    /// The contact's face: with their photo's address only when the contact is the instance's
-    /// answer (a copy keeps no photo) and they have one.
+    /// The contact's face: with their photo's address when they have one, from the copy too: its
+    /// photo may be kept on the phone.
     var face: Face? {
         guard let summary = contact.value else { return nil }
-        return contact.isFresh ? summary.face(vaultID: vaultID, base: photoBase) : Face(id: summary.id, name: summary.name)
+        return summary.face(vaultID: vaultID, base: photoBase)
     }
 
     var faceAddresses: [URL] {
         [face?.avatarURL].compactMap(\.self)
     }
 
-    /// The face of somebody linked to the contact: with their photo's address only when the
-    /// relationships are the instance's answer (a copy keeps no photo), they have one, and photos
-    /// can be asked (online).
+    /// The face of somebody linked to the contact: with their photo's address when they have one and
+    /// they are not partial, from the copy too: its photo may be kept on the phone.
     func face(of person: Related) -> Face {
         let plain = Face(id: person.id, name: person.name)
-        guard relationships.isFresh, person.hasPhoto, !person.isPartial, let base = photoBase else { return plain }
+        guard person.hasPhoto, !person.isPartial, let base = photoBase else { return plain }
         return PersonEntry(id: person.id, name: person.name, viewedAt: nil, hasPhoto: true).face(vaultID: vaultID, base: base)
     }
 
     /// Every photo and image the page asks for: the face, the images of the page shown, the people linked.
     var allAddresses: [URL] {
-        faceAddresses + imageAddresses + relatedAddresses
+        faceAddresses + pictureAddresses + relatedAddresses
     }
 
     /// The photos of the people linked to the contact, each address once.
@@ -216,6 +215,11 @@ struct ContactUiState: Equatable {
 
     /// The images of the page shown, and its avatar fields, still to load.
     var imageAddresses: [URL] {
+        pictureAddresses.filter { avatars[$0] == nil }
+    }
+
+    /// The images of the page shown, and its avatar fields, loaded or not: the pictures the phone keeps.
+    var pictureAddresses: [URL] {
         guard let page = selectedPage else { return [] }
         var addresses = page.images.map(\.address)
         for field in page.sections.flatMap(\.fields) {
@@ -223,7 +227,7 @@ struct ContactUiState: Equatable {
                 addresses.append(address)
             }
         }
-        return addresses.filter { avatars[$0] == nil }
+        return addresses
     }
 
     /// The facts card: Last in touch, then Reminders once they are known, then Template when

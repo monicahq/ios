@@ -33,7 +33,7 @@ final class VaultsViewModel {
         }
         var copyDate = state.staleSince
         if !wasShown, let cached = repository.cachedVaults() {
-            state.content = .loaded(cached.value)
+            state.content = .loaded(restoringPhotos(in: cached.value))
             copyDate = cached.updatedAt
         } else if wasShown {
             copyDate = copyDate ?? repository.cachedVaults()?.updatedAt
@@ -46,6 +46,7 @@ final class VaultsViewModel {
         defer { state.isRefreshing = false }
         do {
             state.content = try await .loaded(repository.vaults())
+            state.avatars.merge(avatars.cached(at: state.faceAddresses)) { current, _ in current }
             state.refreshFailed = false
             state.staleSince = nil
         } catch {
@@ -56,6 +57,28 @@ final class VaultsViewModel {
             } else {
                 state.content = .failed(shown)
             }
+        }
+    }
+
+    /// Gives back to the faces of a copy the address of the photo the phone holds, and shows that
+    /// photo: the copy keeps no address, and a face with no photo kept stays without one, so nothing
+    /// is asked for it.
+    private func restoringPhotos(in vaults: [Vault]) -> [Vault] {
+        guard let base = repository.instanceBase else { return vaults }
+        func address(_ face: Face, in vault: Vault) -> URL? {
+            URL(string: "\(base)/api/v1/vaults/\(vault.id)/contacts/\(face.id)/avatar")
+        }
+        let candidates = vaults.flatMap { vault in (vault.faces ?? []).compactMap { address($0, in: vault) } }
+        let known = avatars.cached(at: candidates)
+        guard !known.isEmpty else { return vaults }
+        state.avatars.merge(known) { current, _ in current }
+        return vaults.map { vault in
+            var restored = vault
+            restored.faces = vault.faces?.map { face in
+                guard face.avatarURL == nil, let found = address(face, in: vault), known[found] != nil else { return face }
+                return Face(id: face.id, name: face.name, avatarURL: found)
+            }
+            return restored
         }
     }
 

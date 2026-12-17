@@ -30,15 +30,15 @@ struct ContactRelatedPhotoTests {
 
     // MARK: State
 
-    @Test func `a face carries the photo's address only from the instance's answer, online`() {
+    @Test func `a face carries the photo's address, from the copy too`() {
         let monica = related("monica", hasPhoto: true)
         let address = "https://monica.test/api/v1/vaults/personal/contacts/monica/avatar"
 
         #expect(state([monica]).face(of: monica).avatarURL?.absoluteString == address)
-        // A copy keeps no photo.
-        #expect(state([monica], staleSince: now).face(of: monica).avatarURL == nil)
-        #expect(state([monica], staleSince: now).relatedAddresses.isEmpty)
-        // Offline or signed out: nowhere to ask.
+        // A copy keeps the photo on the phone: its address is asked of the copy.
+        #expect(state([monica], staleSince: now).face(of: monica).avatarURL?.absoluteString == address)
+        #expect(state([monica], staleSince: now).relatedAddresses.map(\.absoluteString) == [address])
+        // Signed out: nowhere to ask.
         #expect(state([monica], base: nil).face(of: monica).avatarURL == nil)
     }
 
@@ -112,16 +112,23 @@ struct ContactRelatedPhotoTests {
         #expect(viewModel.state.relationships.value != nil)
     }
 
-    @Test func `offline, the people linked show initials from the copy, which keeps no photo address`() async throws {
+    @Test func `offline, the people linked show the photos the phone holds, from the first state`() async throws {
         let online = try await signedIn()
+        var dashboard = FakeMonica.Dashboard(contacts: FakeMonica.peopleOfTheDesign)
+        dashboard.contacts.removeAll { $0.id == "monicageller" }
+        dashboard.contacts.append(FakeMonica.Contact(id: "monicageller", name: "Monica Geller", photo: Data("monica".utf8)))
+        harness.monica.settings.dashboards["personal"] = dashboard
         await online.load()
-        harness.clock.advance(by: 600)
+        await online.loadAvatars()
+        harness.clock.advance(by: 7200)
         harness.monica.settings.unreachable = true
 
         let offline = viewModel()
         await offline.load()
 
         #expect(offline.state.relationships.value?.relationships.isEmpty == false)
-        #expect(offline.state.relatedAddresses.isEmpty)
+        let address = try monicaAddress()
+        #expect(offline.state.relatedAddresses == [address])
+        #expect(offline.state.avatars[address] == Data("monica".utf8))
     }
 }

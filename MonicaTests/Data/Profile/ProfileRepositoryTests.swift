@@ -4,6 +4,7 @@
 
 import Foundation
 @testable import Monica
+import SwiftData
 import Testing
 
 @MainActor
@@ -69,7 +70,7 @@ struct ProfileRepositoryTests {
 
     // MARK: The photo
 
-    @Test func `the photo is fetched once and kept in memory`() async throws {
+    @Test func `the photo is fetched once and kept`() async throws {
         harness.monica.settings.person.photo = Data([1, 2, 3])
         try await signedIn()
         _ = try await repository.profile()
@@ -254,5 +255,33 @@ struct ProfileRepositoryTests {
         await #expect(throws: ApiError.failed(.unreachable)) { try await repository.deleteAccount(password: "secret") }
 
         #expect(harness.sessionManager.session != nil)
+    }
+
+    // MARK: The photo, offline
+
+    @Test func `the photo the phone holds is read without asking the instance`() async throws {
+        harness.monica.settings.person.photo = Data([1, 2, 3])
+        try await signedIn()
+        _ = try await repository.profile()
+        #expect(repository.cachedPhoto(.small) == nil)
+
+        _ = await repository.photo(.small)
+        harness.monica.settings.unreachable = true
+
+        #expect(repository.cachedPhoto(.small) == Data([1, 2, 3]))
+        #expect(await repository.photo(.small) == Data([1, 2, 3]))
+        #expect(repository.cachedPhoto(.large) == nil)
+    }
+
+    @Test func `a removed photo is gone from the copy`() async throws {
+        harness.monica.settings.person.photo = Data([1])
+        try await signedIn()
+        _ = try await repository.profile()
+        _ = await repository.photo(.small)
+
+        _ = try await repository.removePhoto()
+
+        #expect(repository.cachedPhoto(.small) == nil)
+        #expect((try? harness.offlineCopy.context?.fetchCount(FetchDescriptor<CachedPhoto>())) == 0)
     }
 }

@@ -155,8 +155,8 @@ rules are in `specs/004-offline-reading/contracts/offline-copy.md`; in short:
 
 - `Data/Offline/OfflineCopy` is one SwiftData store (`Application Support/OfflineCopy/`), protected
   by Data Protection until the first unlock after a restart and excluded from backups. Its models
-  are all in `Data/Offline/OfflineSchema.swift` (version 5 in `OfflineSchemaV5.swift`), so erasing the folder erases every kind of data at
-  once. The store has shipped: a change to a model adds a schema version (`OfflineSchemaV5` today,
+  are all in `Data/Offline/OfflineSchema.swift` (later versions in `OfflineSchemaV5.swift` to `OfflineSchemaV9.swift`), so erasing the folder erases every kind of data at
+  once. The store has shipped: a change to a model adds a schema version (`OfflineSchemaV9` today,
   aliased `OfflineSchema`) and a stage to `OfflineMigrationPlan` (a lightweight one when it only adds
   optional properties), keeps the earlier versions unchanged, and is covered by a test opening a
   store written with the version before (`OfflineMigrationTests`).
@@ -197,13 +197,17 @@ Monica/Offline/        StaleNotice (text), StaleNoticeView (the shared line), Re
 
 ## Photos
 
-Contacts' photos are never kept on the phone, not even in the offline copy: offline, faces show
-initials. `Data/Contacts/AvatarRepository` fetches a photo through
+Photos are kept in the offline copy (`CachedPhoto`, schema version 9, `specs/025-offline-photos`):
+the latest 200 faces and 30 field pictures, erased with the copy, so they show offline and after a
+restart. `Data/Contacts/AvatarRepository` is their only source. It fetches a photo through
 `SessionManager.authorizedImage(at:)`, which sends the token only to an address under the
-signed-in instance's (and refuses any other before asking), and keeps it in memory for an hour, two
-hundred at most, emptied when the session changes. A view model asks for the photos of what it shows
-with `.task(id:)`, apart from its load, and holds them in its state by address; the view decodes
-them, and draws initials when there is none. `Contacts/FaceView` draws one face, photo or
+signed-in instance's (and refuses any other before asking), keeps it in memory and in the copy, does
+not ask again within an hour, keeps the old one when the instance cannot be reached and drops it on a
+404. Addresses are derived from ids and `hasPhoto`, so rows of the copy keep none. A view model fills
+its state's photos synchronously from `cached(at:)` when it shows rows, so no initials flash, then
+asks for fresh ones with `.task(id:)`, apart from its load; the view decodes them, and draws
+initials when there is none. The person's own photo goes through the same repository
+(`ProfileRepository.photo(_:)`). `Contacts/FaceView` draws one face, photo or
 initials, for every screen that shows people.
 
 The images of a contact's template page follow the same path: `ContactUiState.imageAddresses` are

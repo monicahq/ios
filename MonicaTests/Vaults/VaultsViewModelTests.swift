@@ -154,7 +154,7 @@ struct VaultsViewModelTests {
         let copy = harness.relaunchedCopy()
         let relaunched = harness.relaunched(copy: copy)
         let repository = VaultRepository(sessionManager: relaunched, offlineCopy: copy, now: { [harness] in harness.clock.now })
-        return (VaultsViewModel(repository: repository, avatars: AvatarRepository(sessionManager: relaunched)), loadedAt)
+        return (VaultsViewModel(repository: repository, avatars: AvatarRepository(sessionManager: relaunched, offlineCopy: copy)), loadedAt)
     }
 
     @Test func `offline, the copy is shown and said not up to date since it was loaded`() async throws {
@@ -264,6 +264,24 @@ struct VaultsViewModelTests {
 
         #expect(viewModel.state.faceAddresses.isEmpty)
         #expect(avatarRequests == 0)
+    }
+
+    @Test func `offline, the faces of the copy show the photos the phone holds`() async throws {
+        let first = try await signedIn(with: vaultsWithFaces)
+        await first.load()
+        await first.loadAvatars()
+        harness.clock.advance(by: 7200)
+        harness.monica.settings.unreachable = true
+        let copy = harness.relaunchedCopy()
+        let relaunched = harness.relaunched(copy: copy)
+        let repository = VaultRepository(sessionManager: relaunched, offlineCopy: copy, now: { [harness] in harness.clock.now })
+        let viewModel = VaultsViewModel(repository: repository, avatars: AvatarRepository(sessionManager: relaunched, offlineCopy: copy))
+
+        await viewModel.load()
+
+        #expect(viewModel.state.staleSince != nil)
+        #expect(try viewModel.state.faceAddresses == [address("work", "pam"), address("home", "pam")])
+        #expect(try viewModel.state.avatars == [address("work", "pam"): photo, address("home", "pam"): photo])
     }
 
     @Test func `loads the photos of the faces shown, leaving out those that are gone`() async throws {

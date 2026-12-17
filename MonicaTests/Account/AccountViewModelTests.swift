@@ -272,4 +272,20 @@ struct AccountViewModelTests {
 
         #expect(viewModel.state.name == "Jan Scott")
     }
+
+    @Test func `the account button shows the photo the phone holds, from the start and offline`() async throws {
+        harness.monica.settings.person.photo = Data([1, 2, 3])
+        let first = try await signedInViewModel()
+        await first.refresh()
+        #expect(first.state.photo == Data([1, 2, 3]))
+        harness.clock.advance(by: 7200)
+        harness.monica.settings.unreachable = true
+
+        let relaunched = AccountViewModel(
+            sessionManager: harness.sessionManager, instanceRepository: harness.repository, checker: harness.checker,
+            profiles: harness.profileRepository, certificates: harness.certificates
+        )
+
+        #expect(relaunched.state.photo == Data([1, 2, 3]))
+    }
 }

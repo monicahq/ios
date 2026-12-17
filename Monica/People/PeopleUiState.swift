@@ -93,10 +93,10 @@ struct PeopleUiState: Equatable {
         groups.first { $0.letter == letter }
     }
 
-    /// The face of a person: with their photo's address only when the list is the instance's answer
-    /// (a copy keeps no photo) and they have one.
+    /// The face of a person: with their photo's address when they have one, from the copy too: its
+    /// photo may be kept on the phone.
     func face(of row: ContactRow) -> Face {
-        guard let vault = vault.vault, staleSince == nil else { return Face(id: row.id, name: row.name) }
+        guard let vault = vault.vault else { return Face(id: row.id, name: row.name) }
         return row.face(vaultID: vault.id, base: photoBase)
     }
 }

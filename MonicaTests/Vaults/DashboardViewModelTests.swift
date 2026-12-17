@@ -152,7 +152,7 @@ struct DashboardViewModelTests {
         #expect(viewModel.state.sections[.timeline] == .failed(.unexpectedAnswer))
     }
 
-    @Test func `photos are asked for the faces that have one, only online`() async throws {
+    @Test func `photos are asked for the faces that have one`() async throws {
         let viewModel = try await signedIn()
         await viewModel.load()
 
@@ -212,6 +212,7 @@ struct DashboardViewModelTests {
         let first = try await signedIn()
         _ = try await harness.vaultRepository.vaults()
         await first.load()
+        await first.loadAvatars()
         let loadedAt = harness.clock.now
         harness.clock.advance(by: 3600)
         harness.monica.settings.unreachable = true
@@ -230,12 +231,14 @@ struct DashboardViewModelTests {
         #expect(viewModel.state.staleSince == loadedAt)
     }
 
-    @Test func `offline, faces show initials: no photo is asked`() async throws {
+    @Test func `offline, a photo seen online shows from the copy`() async throws {
         let (viewModel, _) = try await offlineAfterLoading()
 
         await viewModel.load()
 
-        #expect(viewModel.state.faceAddresses.isEmpty)
+        let address = try url("\(harness.monica.base)/api/v1/vaults/personal/contacts/phoebe/avatar")
+        #expect(viewModel.state.faceAddresses == [address])
+        #expect(viewModel.state.avatars[address] == Data("phoebe".utf8))
     }
 
     @Test func `the copy shows at once, before the instance answers`() async throws {

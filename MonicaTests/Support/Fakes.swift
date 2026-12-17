@@ -191,7 +191,7 @@ struct Harness {
             now: { [clock] in clock.now }
         )
         vaultRepository = VaultRepository(sessionManager: sessionManager, offlineCopy: offlineCopy, now: { [clock] in clock.now })
-        avatarRepository = AvatarRepository(sessionManager: sessionManager, now: { [clock] in clock.now })
+        avatarRepository = AvatarRepository(sessionManager: sessionManager, offlineCopy: offlineCopy, now: { [clock] in clock.now })
         dashboardRepository = DashboardRepository(
             sessionManager: sessionManager, offlineCopy: offlineCopy, now: { [clock] in clock.now }, calendar: Day.calendar
         )
@@ -202,7 +202,9 @@ struct Harness {
             now: { [clock] in clock.now }, calendar: Day.calendar
         )
         contactFileRepository = ContactFileRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
-        profileRepository = ProfileRepository(sessionManager: sessionManager, offlineCopy: offlineCopy, now: { [clock] in clock.now })
+        profileRepository = ProfileRepository(
+            sessionManager: sessionManager, offlineCopy: offlineCopy, avatars: avatarRepository, now: { [clock] in clock.now }
+        )
         logsRepository = AccountLogsRepository(sessionManager: sessionManager, offlineCopy: offlineCopy, now: { [clock] in clock.now })
         knowledgeRepository = KnowledgeRepository(sessionManager: sessionManager, offlineCopy: offlineCopy, now: { [clock] in clock.now })
     }

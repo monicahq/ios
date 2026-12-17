@@ -6,8 +6,8 @@ import Foundation
 import SwiftData
 
 /// The single source of truth for the signed-in person's profile: read from `/api/v1/me`, kept in the
-/// offline copy, and changed only through the instance. Their photo stays in memory, for the session
-/// that fetched it. Passwords pass through and are never kept. See
+/// offline copy, and changed only through the instance. Their photo is kept with the other photos
+/// (`AvatarRepository`). Passwords pass through and are never kept. See
 /// `specs/017-settings-menu-profile/contracts/monica-api.md` and `research.md`, R4, R5 and R7.
 @MainActor
 final class ProfileRepository {
@@ -19,14 +19,13 @@ final class ProfileRepository {
 
     private let sessionManager: SessionManager
     private let offlineCopy: OfflineCopy
+    private let avatars: AvatarRepository
     private let now: () -> Date
-    private var photos: [PhotoSize: Data] = [:]
-    /// The session the photos kept belong to.
-    private var photoOwner: UUID?
 
-    init(sessionManager: SessionManager, offlineCopy: OfflineCopy, now: @escaping () -> Date = Date.init) {
+    init(sessionManager: SessionManager, offlineCopy: OfflineCopy, avatars: AvatarRepository, now: @escaping () -> Date = Date.init) {
         self.sessionManager = sessionManager
         self.offlineCopy = offlineCopy
+        self.avatars = avatars
         self.now = now
     }
 
@@ -43,25 +42,22 @@ final class ProfileRepository {
         try await keep(send("GET", "", json: nil))
     }
 
-    /// The person's photo at `size`, fetched once per session and change; nil without a photo, or when
-    /// the instance cannot be reached.
+    /// The person's photo at `size`, asked again after an hour; nil without a photo, or when the
+    /// instance cannot be reached and none was kept.
     func photo(_ size: PhotoSize) async -> Data? {
-        forgetAnotherSession()
-        guard cached()?.value.hasPhoto == true else { return nil }
-        if let photo = photos[size] {
-            return photo
-        }
-        guard let base = sessionManager.session?.instance,
-              let address = URL(string: "\(base)/api/v1/me/photo/\(size.rawValue)"),
-              let response = try? await sessionManager.authorizedImage(at: address),
-              response.status == 200,
-              response.contentType?.lowercased().hasPrefix("image/") == true
-        else { return nil }
-        // The session may have changed while the photo came: it is not kept for the next one.
-        forgetAnotherSession()
-        guard photoOwner != nil else { return nil }
-        photos[size] = response.data
-        return response.data
+        guard let address = photoAddress(size) else { return nil }
+        return await avatars.avatar(at: address)
+    }
+
+    /// The person's photo at `size` as the phone holds it, without asking the instance.
+    func cachedPhoto(_ size: PhotoSize) -> Data? {
+        photoAddress(size).flatMap { avatars.cached(at: $0) }
+    }
+
+    /// Where the photo at `size` is read; nil without a photo or without a session.
+    private func photoAddress(_ size: PhotoSize) -> URL? {
+        guard cached()?.value.hasPhoto == true, let base = sessionManager.session?.instance else { return nil }
+        return URL(string: "\(base)/api/v1/me/photo/\(size.rawValue)")
     }
 
     /// The languages the instance offers, named in the app's language. 404 on an instance older than
@@ -104,13 +100,16 @@ final class ProfileRepository {
         )])
         let profile = try await keep(send("POST", "/photo", json: body.data, contentType: body.contentType))
         // The address stays the same when the photo is replaced: the new one is fetched next time.
-        photos = [:]
+        avatars.forget(PhotoSize.allCases.compactMap(photoAddress))
         return profile
     }
 
     /// Removes the photo, so the initials show again.
     func removePhoto() async throws(ApiError) -> Profile {
-        try await keep(send("DELETE", "/photo", json: nil))
+        let addresses = PhotoSize.allCases.compactMap(photoAddress)
+        let profile = try await keep(send("DELETE", "/photo", json: nil))
+        avatars.forget(addresses)
+        return profile
     }
 
     /// Changes the address the person signs in with; the instance checks the password first.
@@ -138,7 +137,6 @@ final class ProfileRepository {
     /// already ended every token, and the offline copy is erased.
     func deleteAccount(password: String) async throws(ApiError) {
         try await send("DELETE", "", json: Self.json(["password": password])).succeeded()
-        photos = [:]
         sessionManager.accountDeleted()
     }
 
@@ -176,8 +174,8 @@ final class ProfileRepository {
         }
         if previous?.hasPhoto != profile.hasPhoto || previous?.updatedAt != profile.updatedAt {
             // A new, removed or replaced photo: fetched again rather than waiting for the hour the
-            // instance allows, since the app keeps no URL cache.
-            photos = [:]
+            // kept one is trusted.
+            avatars.forget(PhotoSize.allCases.compactMap(photoAddress))
         }
         store(profile)
         sessionManager.updatePerson(name: profile.name, email: profile.email)
@@ -202,14 +200,6 @@ final class ProfileRepository {
         var descriptor = FetchDescriptor<CachedProfile>()
         descriptor.fetchLimit = 1
         return try? offlineCopy.context?.fetch(descriptor).first
-    }
-
-    /// Empties the photos when they belong to another session than the current one, or to none.
-    private func forgetAnotherSession() {
-        let current = sessionManager.session?.copyOwner
-        guard current != photoOwner else { return }
-        photos = [:]
-        photoOwner = current
     }
 
     private static func json(_ body: [String: String]) -> Data {

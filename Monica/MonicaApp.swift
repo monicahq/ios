@@ -50,7 +50,7 @@ struct MonicaApp: App {
         self.checker = checker
         self.certificates = certificates
         vaultRepository = VaultRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
-        avatarRepository = AvatarRepository(sessionManager: sessionManager)
+        avatarRepository = AvatarRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
         dashboardRepository = DashboardRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
         contactRepository = ContactRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
         searchRepository = SearchRepository(sessionManager: sessionManager)
@@ -58,7 +58,7 @@ struct MonicaApp: App {
             sessionManager: sessionManager, offlineCopy: offlineCopy, contacts: contactRepository, dashboard: dashboardRepository
         )
         contactFileRepository = ContactFileRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
-        profileRepository = ProfileRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
+        profileRepository = ProfileRepository(sessionManager: sessionManager, offlineCopy: offlineCopy, avatars: avatarRepository)
         logsRepository = AccountLogsRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
         knowledgeRepository = KnowledgeRepository(sessionManager: sessionManager, offlineCopy: offlineCopy)
         _sessionManager = State(initialValue: sessionManager)

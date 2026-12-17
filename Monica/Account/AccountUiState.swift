@@ -10,7 +10,7 @@ struct AccountUiState: Equatable {
     var name: String
     var instanceURL: String
     var email = ""
-    /// The 96 pixel photo, kept in memory only; nil shows the initials.
+    /// The 96 pixel photo, kept with the photos in the offline copy; nil shows the initials.
     var photo: Data?
     var isMenuOpen = false
     /// The settings page shown in place of the vaults; nil shows the vaults.

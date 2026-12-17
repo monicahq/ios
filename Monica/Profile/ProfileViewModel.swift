@@ -26,6 +26,9 @@ final class ProfileViewModel {
     /// Reads the profile from the instance. Fields being edited keep what was typed; offline, the
     /// copy shows with the day it was read.
     func load() async {
+        if state.photo == nil {
+            state.photo = repository.cachedPhoto(.large)
+        }
         do {
             let profile = try await repository.profile()
             let wasEdited = state.profile.map { edited(from: $0) } ?? (names: false, email: false)

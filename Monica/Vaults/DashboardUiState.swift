@@ -15,7 +15,7 @@ struct DashboardUiState: Equatable {
     var folded: Set<DashboardSectionKind> = []
     /// The vaults of the vault menu, in the list's order.
     var vaults: [Vault] = []
-    /// The instance address photos are asked under; nil offline or signed out.
+    /// The instance address photos are asked under; nil when signed out.
     var photoBase: String?
     /// The faces' photos loaded so far, by address. A face whose photo is not here shows initials.
     var avatars: [URL: Data] = [:]
@@ -36,10 +36,10 @@ struct DashboardUiState: Equatable {
         folded.contains(kind)
     }
 
-    /// The face of a person of a section: with their photo's address only when the section is the
-    /// instance's answer (a copy keeps no photo) and they have one.
+    /// The face of a person of a section: with their photo's address when they have one and the
+    /// vault and the section are known, from the copy too: its photo may be kept on the phone.
     func face(of person: PersonEntry, in kind: DashboardSectionKind) -> Face {
-        guard case let .loaded(vault, nil) = vault, case .loaded(_, nil) = sections[kind] else {
+        guard case let .loaded(vault, _) = vault, case .loaded = sections[kind] else {
             return Face(id: person.id, name: person.name)
         }
         return person.face(vaultID: vault.id, base: photoBase)

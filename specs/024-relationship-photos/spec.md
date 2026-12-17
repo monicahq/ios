@@ -53,6 +53,8 @@ Regis as partner, open Regis: the Relationships tab and the Overview show Lorrai
 
 ### User Story 2 - Photos stay off the offline copy (Priority: P2)
 
+> Superseded by `specs/025-offline-photos`: photos, those of related people included, are now kept in the offline copy, and only there.
+
 Photos of related people follow the rules of every other photo in the app: they are not stored in the
 offline copy and are only held in memory while shown.
 

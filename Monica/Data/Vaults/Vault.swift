@@ -42,7 +42,8 @@ struct Face: Hashable, Sendable {
     let id: String
     let name: String
     /// The API address of its small photo, which answers only to the session's token; nil without a
-    /// photo, and always nil when read from the offline copy, which keeps no photo.
+    /// photo, and nil when read from the offline copy, which keeps no address (a view model gives it
+    /// back to a face whose photo the phone holds).
     var avatarURL: URL?
 }
 
