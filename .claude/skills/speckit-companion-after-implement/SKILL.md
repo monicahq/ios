@@ -1,12 +1,17 @@
 ---
 name: speckit-companion-after-implement
-description: Record implement progress from tasks.md in .spec-context.json for the Companion GUI
+description: Record implement progress from tasks.md in .spec-context.json for the
+  Companion GUI
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
-  source: companion:commands/speckit.companion.after-implement.md
+  author: alfredoperez
+  source: extension:companion
+  version: 0.45.0
 user-invocable: true
 disable-model-invocation: false
 ---
+
+# Companion After Implement Skill
 
 # Capture Implement Finish
 
