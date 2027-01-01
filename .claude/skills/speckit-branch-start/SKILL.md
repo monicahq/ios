@@ -3,10 +3,14 @@ name: speckit-branch-start
 description: Update main and create the feature branch before writing a specification
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
-  source: branch:commands/speckit.branch.start.md
+  author: monicahq
+  source: extension:branch
+  version: 1.0.0
 user-invocable: true
 disable-model-invocation: false
 ---
+
+# Branch Start Skill
 
 # Start a feature branch
 
